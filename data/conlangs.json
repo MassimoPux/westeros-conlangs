@@ -844,9 +844,9 @@
    "dates": {
     "start": -7700,
     "end": -7350,
-    "label": "c. 7,700 – 7,350 BC (the Prince's Pass crossed; the Whispering Sound settled c. 7,550 BC; until the Westerlands are settled)"
+    "label": "c. 7,700 – 7,350 BC (the Prince's Pass crossed; the Whispering Sound settled c. 7,500 BC; until the Westerlands are settled)"
    },
-   "summary": "The speech of the First Men who crossed the Red Mountains by the Prince's Pass into the Reach, c. 7,700 BC, a century after the eastern settlers left by the Boneway. A daughter of Late Proto-Oldtongue, it has every change of Late Proto-Oldtongue, the vowel echo included. Settlers bound for the Whispering Sound part from it c. 7,550 BC; it ends c. 7,350 BC, when the Westerlands are settled from the Mander. The mother of the western Oldtongue languages.",
+   "summary": "The speech of the First Men who crossed the Red Mountains by the Prince's Pass into the Reach, c. 7,700 BC, a century after the eastern settlers left by the Boneway. A daughter of Late Proto-Oldtongue, it has every change of Late Proto-Oldtongue, the vowel echo included. Settlers bound for the Whispering Sound part from it c. 7,500 BC; it ends c. 7,350 BC, when the Westerlands are settled from the Mander. The mother of the western Oldtongue languages.",
    "sources": [],
    "tables": {},
    "sections": [],
@@ -892,14 +892,14 @@
    "kind": "planned",
    "status": "planned",
    "place": "The Whispering Sound, the Honeywine and the Arbor",
-   "splitYear": -7550,
+   "splitYear": -7500,
    "year": -3500,
    "dates": {
-    "start": -7550,
+    "start": -7500,
     "end": -3500,
-    "label": "split off c. 7,550 BC; described-at date not set"
+    "label": "split off c. 7,500 BC; described-at date not set"
    },
-   "summary": "The Oldtongue of the Whispering Sound, the Honeywine and the Arbor, in the far south-west of the Reach, settled c. 7,550 BC by people who turned west from the Prince's Pass while the rest went on down the Mander.",
+   "summary": "The Oldtongue of the Whispering Sound, the Honeywine and the Arbor, in the far south-west of the Reach, settled c. 7,500 BC by people who turned west from the Prince's Pass while the rest went on down the Mander.",
    "sources": [],
    "tables": {},
    "sections": [],
@@ -2981,7 +2981,7 @@
        }
       ]
      },
-     "date": -5550
+     "date": -6850
     },
     {
      "id": "2",
@@ -3013,7 +3013,7 @@
        }
       ]
      },
-     "date": -5500
+     "date": -6800
     },
     {
      "id": "3",
@@ -3032,7 +3032,7 @@
      "engine": {
       "kind": "hiatus"
      },
-     "date": -5450
+     "date": -6750
     },
     {
      "id": "4",
@@ -3052,7 +3052,7 @@
       "kind": "rootSyncope",
       "guard": true
      },
-     "date": -5400
+     "date": -6700
     },
     {
      "id": "5",
@@ -3085,7 +3085,7 @@
       "minSyl": 2,
       "guard": true
      },
-     "date": -5350
+     "date": -6650
     },
     {
      "id": "6",
@@ -3107,7 +3107,7 @@
        }
       ]
      },
-     "date": -5300
+     "date": -6600
     },
     {
      "id": "7",
@@ -3144,7 +3144,7 @@
        }
       ]
      },
-     "date": -5250
+     "date": -6550
     },
     {
      "id": "8",
@@ -3171,7 +3171,7 @@
        }
       ]
      },
-     "date": -5200
+     "date": -6500
     },
     {
      "id": "9",
@@ -3196,7 +3196,7 @@
        }
       ]
      },
-     "date": -5150
+     "date": -6450
     }
    ],
    "grammarChanges": [
@@ -62058,7 +62058,7 @@
    "id": "pyk:θronm",
    "lang": "pyk",
    "needsReview": false,
-   "notes": "Worked out by the sound changes. Semantic change in Proto-Eldwykish c. 6,000 BC (pejoration): after the Pact of the Isle of Faces, the great forests are where the Old Gods, demons to the islanders, are worshipped. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
+   "notes": "Worked out by the sound changes. Semantic change in Proto-Eldwykish c. 6,350 BC (pejoration): as the faith of the Drowned God took shape, the great forests of the mainland, where the First Men worship the Old Gods at their weirwoods, became the haunt of demons. The islands have no weirwoods. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
    "pos": "noun",
    "reviewed": true
   },
@@ -70648,7 +70648,7 @@
    "needsReview": false,
    "pos": "noun",
    "reviewed": true,
-   "notes": "Worked out by the sound changes. Semantic change in Proto-Wykish c. 4,950 BC (narrowing): the Long Night reached the islands as thirty years of winter, a great famine and coastal waters frozen solid; the Others and the walking dead were known only from mainland tales. Afterwards any winter that kills was called by the word for \"bitter cold\", and the priests taught that the long winter was the gods' punishment on the men of the world for bowing to the Old Gods. Plain cold is now the everyday word for \"cold\" (bitter cold with \"very\"), and frost."
+   "notes": "Worked out by the sound changes. Semantic change in Old Pykish c. 4,950 BC (narrowing), on Pyke itself: the Long Night reached the islands as thirty years of winter, a great famine and coastal waters frozen solid; the Others and the walking dead were known only from mainland tales. Afterwards any winter that kills was called by the word for \"bitter cold\", and the priests taught that the long winter was the gods' punishment on the men of the world for bowing to the Old Gods. Plain cold is now the everyday word for \"cold\" (bitter cold with \"very\"), and frost."
   },
   {
    "etymology": {
@@ -79728,11 +79728,11 @@
    "form": "frēge",
    "gender": "c",
    "generated": true,
-   "gloss": "killing winter, hunger-winter; in the tales, the long winter the gods sent on the men of the world",
+   "gloss": "bitter cold, cold as a force",
    "id": "pw:frēge",
    "lang": "pw",
    "needsReview": false,
-   "notes": "Worked out by the sound changes. Meaning carried over from Proto-Eldwykish. Semantic change c. 4,950 BC (narrowing): the Long Night reached the islands as thirty years of winter, a great famine and coastal waters frozen solid; the Others and the walking dead were known only from mainland tales. Afterwards any winter that kills was called by the word for \"bitter cold\", and the priests taught that the long winter was the gods' punishment on the men of the world for bowing to the Old Gods. Plain cold is now the everyday word for \"cold\" (bitter cold with \"very\"), and frost.",
+   "notes": "Worked out by the sound changes. Meaning carried over from Proto-Eldwykish.",
    "pos": "noun",
    "reviewed": true,
    "descendants": [
@@ -112187,7 +112187,7 @@
    "id": "pe:θronm",
    "lang": "pe",
    "needsReview": false,
-   "notes": "Worked out by the sound changes. Semantic change c. 6,000 BC (pejoration): after the Pact of the Isle of Faces, the great forests are where the Old Gods, demons to the islanders, are worshipped. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
+   "notes": "Worked out by the sound changes. Semantic change c. 6,350 BC (pejoration): as the faith of the Drowned God took shape, the great forests of the mainland, where the First Men worship the Old Gods at their weirwoods, became the haunt of demons. The islands have no weirwoods. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
    "pos": "noun",
    "reviewed": true
   },
@@ -133540,7 +133540,7 @@
    "id": "pw:θronm",
    "lang": "pw",
    "needsReview": false,
-   "notes": "Worked out by the sound changes. Semantic change in Proto-Eldwykish c. 6,000 BC (pejoration): after the Pact of the Isle of Faces, the great forests are where the Old Gods, demons to the islanders, are worshipped. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
+   "notes": "Worked out by the sound changes. Semantic change in Proto-Eldwykish c. 6,350 BC (pejoration): as the faith of the Drowned God took shape, the great forests of the mainland, where the First Men worship the Old Gods at their weirwoods, became the haunt of demons. The islands have no weirwoods. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
    "pos": "noun",
    "reviewed": true
   },
@@ -147852,7 +147852,7 @@
    "gender": "n",
    "structure": "espom+gram",
    "generated": true,
-   "notes": "\"Tree\" + the collective ending (from the word for \"multitude\"), first said as an open phrase \"many trees\". Coined c. 6,000 BC, as in \"fleet\", for the islands' own woods once the word for \"forest\" meant the demon-haunted forests of the mainland. Each island built the same word from its own parts.",
+   "notes": "\"Tree\" + the collective ending (from the word for \"multitude\"), first said as an open phrase \"many trees\". Coined c. 6,100 BC, as in \"fleet\", for the islands' own woods once the word for \"forest\" meant the demon-haunted forests of the mainland. Each island built the same word from its own parts.",
    "descendants": [
     "ow:espomgram",
     "pyk:espomgram",
@@ -151443,7 +151443,7 @@
    "id": "ow:fri",
    "lang": "ow",
    "needsReview": false,
-   "notes": "Worked out by the Old Wykish sound changes from Proto-Wykish frēge. Semantic change in Proto-Wykish c. 4,950 BC (narrowing): the Long Night reached the islands as thirty years of winter, a great famine and coastal waters frozen solid; the Others and the walking dead were known only from mainland tales. Afterwards any winter that kills was called by the word for \"bitter cold\", and the priests taught that the long winter was the gods' punishment on the men of the world for bowing to the Old Gods. Plain cold is now the everyday word for \"cold\" (bitter cold with \"very\"), and frost.",
+   "notes": "Worked out by the Old Wykish sound changes from Proto-Wykish frēge. Semantic change in Old Wykish c. 4,950 BC (narrowing), on Great Wyk itself: the Long Night reached the islands as thirty years of winter, a great famine and coastal waters frozen solid; the Others and the walking dead were known only from mainland tales. Afterwards any winter that kills was called by the word for \"bitter cold\", and the priests taught that the long winter was the gods' punishment on the men of the world for bowing to the Old Gods. Plain cold is now the everyday word for \"cold\" (bitter cold with \"very\"), and frost.",
    "pos": "noun",
    "reviewed": true
   },
@@ -155531,7 +155531,7 @@
    "id": "ow:tronm",
    "lang": "ow",
    "needsReview": false,
-   "notes": "Worked out by the sound changes. Semantic change in Proto-Eldwykish c. 6,000 BC (pejoration): after the Pact of the Isle of Faces, the great forests are where the Old Gods, demons to the islanders, are worshipped. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
+   "notes": "Worked out by the sound changes. Semantic change in Proto-Eldwykish c. 6,350 BC (pejoration): as the faith of the Drowned God took shape, the great forests of the mainland, where the First Men worship the Old Gods at their weirwoods, became the haunt of demons. The islands have no weirwoods. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
    "pos": "noun",
    "reviewed": true
   },
@@ -173606,7 +173606,7 @@
    "id": "oe:θronm",
    "lang": "oe",
    "needsReview": false,
-   "notes": "Worked out by the sound changes. Semantic change in Proto-Eldwykish c. 6,000 BC (pejoration): after the Pact of the Isle of Faces, the great forests are where the Old Gods, demons to the islanders, are worshipped. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
+   "notes": "Worked out by the sound changes. Semantic change in Proto-Eldwykish c. 6,350 BC (pejoration): as the faith of the Drowned God took shape, the great forests of the mainland, where the First Men worship the Old Gods at their weirwoods, became the haunt of demons. The islands have no weirwoods. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
    "pos": "noun",
    "reviewed": true
   },
@@ -185715,7 +185715,7 @@
     "changes": [],
     "from": "ods:fnȫθ",
     "fromId": "ods:fnȫθ",
-    "loanDate": -5000,
+    "loanDate": -6050,
     "type": "loan"
    },
    "form": "fnø̄θ sevra",
@@ -185723,7 +185723,7 @@
    "gloss": "the fnȫth rite: the holy drowning, in which a priest drowns one of the faithful and brings him back",
    "id": "oe:fnø̄θ sevra",
    "lang": "oe",
-   "notes": "An open compound: \"fnȫth\" + the word for \"rite\". The first part was borrowed from the speech of the drowned priests c. 5,000 BC, as the name of their rite spread through the islands; the verb itself stayed with the priests, and everyday speech still says \"drown\" for any drowning, holy or not.",
+   "notes": "An open compound: \"fnȫth\" + the word for \"rite\". The first part was borrowed from the speech of the drowned priests c. 6,050 BC, as the name of their rite spread through the islands; the verb itself stayed with the priests, and everyday speech still says \"drown\" for any drowning, holy or not.",
    "pos": "noun",
    "derivation": {
     "input": "fnø̄θ",
@@ -187281,7 +187281,7 @@
    "gender": "n",
    "structure": "espom+gram",
    "generated": true,
-   "notes": "\"Tree\" + the collective ending (from the word for \"multitude\"), first said as an open phrase \"many trees\". Coined c. 6,000 BC, as in \"fleet\", for the islands' own woods once the word for \"forest\" meant the demon-haunted forests of the mainland. Each island built the same word from its own parts.",
+   "notes": "\"Tree\" + the collective ending (from the word for \"multitude\"), first said as an open phrase \"many trees\". Coined c. 6,100 BC, as in \"fleet\", for the islands' own woods once the word for \"forest\" meant the demon-haunted forests of the mainland. Each island built the same word from its own parts.",
    "descendants": []
   },
   {
@@ -190344,7 +190344,7 @@
    "id": "sal:friege",
    "lang": "sal",
    "needsReview": false,
-   "notes": "Worked out by the Old Saltish sound changes from Proto-Wykish frēge. Semantic change in Proto-Wykish c. 4,950 BC (narrowing): the Long Night reached the islands as thirty years of winter, a great famine and coastal waters frozen solid; the Others and the walking dead were known only from mainland tales. Afterwards any winter that kills was called by the word for \"bitter cold\", and the priests taught that the long winter was the gods' punishment on the men of the world for bowing to the Old Gods. Plain cold is now the everyday word for \"cold\" (bitter cold with \"very\"), and frost.",
+   "notes": "Worked out by the Old Saltish sound changes from Proto-Wykish frēge. Semantic change in Old Saltish c. 4,950 BC (narrowing), on Saltcliffe itself: the Long Night reached the islands as thirty years of winter, a great famine and coastal waters frozen solid; the Others and the walking dead were known only from mainland tales. Afterwards any winter that kills was called by the word for \"bitter cold\", and the priests taught that the long winter was the gods' punishment on the men of the world for bowing to the Old Gods. Plain cold is now the everyday word for \"cold\" (bitter cold with \"very\"), and frost.",
    "pos": "noun",
    "reviewed": true
   },
@@ -193249,7 +193249,7 @@
    "id": "sal:fronm",
    "lang": "sal",
    "needsReview": false,
-   "notes": "Worked out by the sound changes. Semantic change in Proto-Eldwykish c. 6,000 BC (pejoration): after the Pact of the Isle of Faces, the great forests are where the Old Gods, demons to the islanders, are worshipped. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
+   "notes": "Worked out by the sound changes. Semantic change in Proto-Eldwykish c. 6,350 BC (pejoration): as the faith of the Drowned God took shape, the great forests of the mainland, where the First Men worship the Old Gods at their weirwoods, became the haunt of demons. The islands have no weirwoods. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
    "pos": "noun",
    "reviewed": true
   },
@@ -209114,7 +209114,7 @@
     ]
    },
    "generated": true,
-   "notes": "Worked out by the Proto-Orkish sound changes from Proto-Eldwykish ⟦pe:θronm⟧. Semantic change in Proto-Eldwykish c. 6,000 BC (pejoration): after the Pact of the Isle of Faces, the great forests are where the Old Gods, demons to the islanders, are worshipped. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
+   "notes": "Worked out by the Proto-Orkish sound changes from Proto-Eldwykish ⟦pe:θronm⟧. Semantic change in Proto-Eldwykish c. 6,350 BC (pejoration): as the faith of the Drowned God took shape, the great forests of the mainland, where the First Men worship the Old Gods at their weirwoods, became the haunt of demons. The islands have no weirwoods. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
    "gender": "n",
    "derivation": {
     "input": "θronm",
@@ -209443,7 +209443,7 @@
    "lang": "ork",
    "form": "sovmases",
    "pos": "noun",
-   "gloss": "killing winter, hunger-winter",
+   "gloss": "winter (formal)",
    "etymology": {
     "type": "inherited",
     "from": "pe:sovomases",
@@ -209454,7 +209454,7 @@
     ]
    },
    "generated": true,
-   "notes": "Worked out by the Proto-Orkish sound changes from Proto-Eldwykish ⟦pe:sovomases⟧. Semantic change c. 4,950 BC (narrowing): after the Long Night, thirty years of winter, famine and frozen coasts, the formal word for winter was kept for a winter that kills. Plain winter is the everyday word. Harlaw had already split off, so Old Harlish keeps \"winter\".",
+   "notes": "Worked out by the Proto-Orkish sound changes from Proto-Eldwykish ⟦pe:sovomases⟧. Meaning carried over from Proto-Eldwykish.",
    "gender": "m",
    "derivation": {
     "input": "sovomases",
@@ -220230,7 +220230,7 @@
    "lang": "ork",
    "form": "āðid",
    "pos": "noun",
-   "gloss": "winter",
+   "gloss": "winter (everyday)",
    "etymology": {
     "type": "inherited",
     "from": "pe:āðid",
@@ -220238,7 +220238,7 @@
     "changes": []
    },
    "generated": true,
-   "notes": "Worked out by the Proto-Orkish sound changes from Proto-Eldwykish ⟦pe:āðid⟧. c. 4,950 BC this everyday word became the only plain word for \"winter\", once the formal one had narrowed to \"a killing winter\".",
+   "notes": "Worked out by the Proto-Orkish sound changes from Proto-Eldwykish ⟦pe:āðid⟧. Meaning carried over from Proto-Eldwykish.",
    "gender": "m",
    "derivation": {
     "input": "āðid",
@@ -222452,7 +222452,7 @@
    "gender": "n",
    "structure": "espem+gram",
    "generated": true,
-   "notes": "\"Tree\" + the collective ending (from the word for \"multitude\"), first said as an open phrase \"many trees\". Coined c. 6,000 BC, as in \"fleet\", for the islands' own woods once the word for \"forest\" meant the demon-haunted forests of the mainland. Each island built the same word from its own parts.",
+   "notes": "\"Tree\" + the collective ending (from the word for \"multitude\"), first said as an open phrase \"many trees\". Coined c. 6,100 BC, as in \"fleet\", for the islands' own woods once the word for \"forest\" meant the demon-haunted forests of the mainland. Each island built the same word from its own parts.",
    "descendants": [
     "okk:æspemgram",
     "har:espemgram",
@@ -230456,7 +230456,7 @@
     "changes": []
    },
    "generated": true,
-   "notes": "Worked out by the Old Orkish sound changes from Proto-Orkish ⟦ork:tronm⟧. Semantic change in Proto-Eldwykish c. 6,000 BC (pejoration): after the Pact of the Isle of Faces, the great forests are where the Old Gods, demons to the islanders, are worshipped. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
+   "notes": "Worked out by the Old Orkish sound changes from Proto-Orkish ⟦ork:tronm⟧. Semantic change in Proto-Eldwykish c. 6,350 BC (pejoration): as the faith of the Drowned God took shape, the great forests of the mainland, where the First Men worship the Old Gods at their weirwoods, became the haunt of demons. The islands have no weirwoods. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
    "gender": "n",
    "derivation": {
     "input": "tronm",
@@ -230744,7 +230744,7 @@
     ]
    },
    "generated": true,
-   "notes": "Worked out by the Old Orkish sound changes from Proto-Orkish ⟦ork:sovmases⟧. Semantic change in Proto-Orkish c. 4,950 BC (narrowing): after the Long Night, thirty years of winter, famine and frozen coasts, the formal word for winter was kept for a winter that kills. Plain winter is the everyday word. Harlaw had already split off, so Old Harlish keeps \"winter\".",
+   "notes": "Worked out by the Old Orkish sound changes from Proto-Orkish ⟦ork:sovmases⟧. Semantic change in Old Orkish c. 4,950 BC (narrowing), on Orkmont itself: after the Long Night, thirty years of winter, famine and frozen coasts, the formal word for winter was kept for a winter that kills. Plain winter is the everyday word. Old Harlish never made this change and keeps plain \"winter\".",
    "gender": "m",
    "derivation": {
     "input": "sovmases",
@@ -241995,7 +241995,7 @@
     ]
    },
    "generated": true,
-   "notes": "Worked out by the Old Orkish sound changes from Proto-Orkish ⟦ork:āðid⟧. In Proto-Orkish c. 4,950 BC this everyday word became the only plain word for \"winter\", once the formal one had narrowed to \"a killing winter\".",
+   "notes": "Worked out by the Old Orkish sound changes from Proto-Orkish ⟦ork:āðid⟧. In Old Orkish c. 4,950 BC this everyday word became the only plain word for \"winter\", once the formal one had narrowed to \"a killing winter\".",
    "gender": "m",
    "derivation": {
     "input": "āðid",
@@ -249174,7 +249174,7 @@
    "id": "ods:θronm",
    "lang": "ods",
    "needsReview": false,
-   "notes": "Worked out by the sound changes. Semantic change in Proto-Eldwykish c. 6,000 BC (pejoration): after the Pact of the Isle of Faces, the great forests are where the Old Gods, demons to the islanders, are worshipped. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
+   "notes": "Worked out by the sound changes. Semantic change in Proto-Eldwykish c. 6,350 BC (pejoration): as the faith of the Drowned God took shape, the great forests of the mainland, where the First Men worship the Old Gods at their weirwoods, became the haunt of demons. The islands have no weirwoods. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
    "pos": "noun",
    "reviewed": true
   },
@@ -260016,7 +260016,7 @@
    "gender": "n",
    "structure": "espom+gram",
    "generated": true,
-   "notes": "\"Tree\" + the collective ending (from the word for \"multitude\"), first said as an open phrase \"many trees\". Coined c. 6,000 BC, as in \"fleet\", for the islands' own woods once the word for \"forest\" meant the demon-haunted forests of the mainland. Each island built the same word from its own parts.",
+   "notes": "\"Tree\" + the collective ending (from the word for \"multitude\"), first said as an open phrase \"many trees\". Coined c. 6,100 BC, as in \"fleet\", for the islands' own woods once the word for \"forest\" meant the demon-haunted forests of the mainland. Each island built the same word from its own parts.",
    "descendants": []
   },
   {
@@ -267689,7 +267689,7 @@
     ]
    },
    "generated": true,
-   "notes": "Worked out by the Old Harlish sound changes from Proto-Orkish ⟦ork:tronm⟧. Semantic change in Proto-Eldwykish c. 6,000 BC (pejoration): after the Pact of the Isle of Faces, the great forests are where the Old Gods, demons to the islanders, are worshipped. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
+   "notes": "Worked out by the Old Harlish sound changes from Proto-Orkish ⟦ork:tronm⟧. Semantic change in Proto-Eldwykish c. 6,350 BC (pejoration): as the faith of the Drowned God took shape, the great forests of the mainland, where the First Men worship the Old Gods at their weirwoods, became the haunt of demons. The islands have no weirwoods. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
    "derivation": {
     "input": "tronm",
     "got": "tronem",
@@ -268024,7 +268024,7 @@
     ]
    },
    "generated": true,
-   "notes": "Worked out by the Old Harlish sound changes from Proto-Orkish ⟦ork:sovmases⟧. Harlaw had split off before c. 4,950 BC, when Proto-Orkish narrowed this word to \"a killing winter\", so here it still means plain \"winter\".",
+   "notes": "Worked out by the Old Harlish sound changes from Proto-Orkish ⟦ork:sovmases⟧. Old Harlish never narrowed it: Old Tydish and Old Orkish each narrowed their word to \"a killing winter\" after the Long Night (c. 4,950 BC), so here it still means plain \"winter\".",
    "derivation": {
     "input": "sovmases",
     "got": "sovmazes",
@@ -289851,7 +289851,7 @@
     "changes": []
    },
    "generated": true,
-   "notes": "Worked out by the Old Tydish sound changes from Proto-Orkish ⟦ork:tronm⟧. Semantic change in Proto-Eldwykish c. 6,000 BC (pejoration): after the Pact of the Isle of Faces, the great forests are where the Old Gods, demons to the islanders, are worshipped. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
+   "notes": "Worked out by the Old Tydish sound changes from Proto-Orkish ⟦ork:tronm⟧. Semantic change in Proto-Eldwykish c. 6,350 BC (pejoration): as the faith of the Drowned God took shape, the great forests of the mainland, where the First Men worship the Old Gods at their weirwoods, became the haunt of demons. The islands have no weirwoods. The islands' own woods are \"many trees\" instead. Older compounds such as \"the deep wood\" and \"the Children of the Forest\" keep the plain sense.",
    "derivation": {
     "input": "tronm",
     "got": "tronm",
@@ -290109,7 +290109,7 @@
     "changes": []
    },
    "generated": true,
-   "notes": "Worked out by the Old Tydish sound changes from Proto-Orkish ⟦ork:sovmases⟧. Semantic change in Proto-Orkish c. 4,950 BC (narrowing): after the Long Night, thirty years of winter, famine and frozen coasts, the formal word for winter was kept for a winter that kills. Plain winter is the everyday word. Harlaw had already split off, so Old Harlish keeps \"winter\".",
+   "notes": "Worked out by the Old Tydish sound changes from Proto-Orkish ⟦ork:sovmases⟧. Semantic change in Old Tydish c. 4,950 BC (narrowing), on Blacktyde itself: after the Long Night, thirty years of winter, famine and frozen coasts, the formal word for winter was kept for a winter that kills. Plain winter is the everyday word. Old Harlish never made this change and keeps plain \"winter\".",
    "derivation": {
     "input": "sovmases",
     "got": "sovmases",
@@ -300739,7 +300739,7 @@
     ]
    },
    "generated": true,
-   "notes": "Worked out by the Old Tydish sound changes from Proto-Orkish ⟦ork:āðid⟧. In Proto-Orkish c. 4,950 BC this everyday word became the only plain word for \"winter\", once the formal one had narrowed to \"a killing winter\".",
+   "notes": "Worked out by the Old Tydish sound changes from Proto-Orkish ⟦ork:āðid⟧. In Old Tydish c. 4,950 BC this everyday word became the only plain word for \"winter\", once the formal one had narrowed to \"a killing winter\".",
    "derivation": {
     "input": "āðid",
     "got": "āzid",
@@ -333293,7 +333293,7 @@
     "y": -7500,
     "y2": -7300,
     "t": "The Whispering Sound is settled",
-    "x": "Settlers who turned west from the Prince's Pass settle the Whispering Sound, the Honeywine and the Arbor. Their speech becomes Honeywine Oldtongue.",
+    "x": "Settlers who turned west from the Prince's Pass settle the Whispering Sound, the Honeywine and the Arbor. Their speech parts from Western Oldtongue c. 7,500 BC as Honeywine Oldtongue.",
     "r": [
      "The Reach"
     ],
