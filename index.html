@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Westeros Conlangs</title>
+<meta name="claude:search" content="A catalogue of the constructed languages of a reimagined Westeros, styled as an Archmaester's tome. Readers browse language families, word lists with etymologies, dated sound and grammar changes, a translator and a historical timeline of events from the Dawn Age onward. It works like a reference grammar, dictionary and chronicle in one.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap">
@@ -1891,7 +1892,7 @@ const CRUMB='<p class="crumb"><a href="#overview">A Comprehensive Survey of The 
 const FAMILIES=[{id:'ironmen',name:'Ironmen Languages',root:'pe',about:'The languages of the Iron Islands, all descended from Proto-Eldwykish, with their own family tree.'}];
 function ironmenView(){
  const ib=[L.pe,...descLangs('pe')].filter(Boolean);
- return `<div>${CRUMB}<h2>Ironmen Languages</h2><p class="lede">The languages of the Iron Islands all go back to Proto-Eldwykish, the mixed speech that formed on Old Wyk after the First Men landed there c. 5,600 BC and married into the people already living on the island.</p></div>
+ return `<div>${CRUMB}<h2>Ironmen Languages</h2><p class="lede">The languages of the Iron Islands all go back to Proto-Eldwykish, the mixed speech that formed on Old Wyk after the First Men landed there c. 6,500 BC and married into the people already living on the island.</p></div>
  <section class="block"><h3>Family tree, by date</h3>${dendroBlock('pe')}
  <p class="ety" style="margin-top:10px">${TREENOTE} The dotted line is the Unknown Western Substrate, the language of Old Wyk before the Landing.</p></section>
  <section class="block"><h3>The languages</h3><div class="explore">${ib.map(l=>`<a href="#${l.id}"><b>${esc(l.name)}</b><span>${esc(l.place||'')}${l.kind==='planned'?' · planned':''}</span></a>`).join('')}${L.sub?`<a href="#sub"><b>${esc(L.sub.name)}</b><span>contact language of Old Wyk</span></a>`:''}</div></section>`;
@@ -2297,7 +2298,7 @@ const AU_NOTES=[
   text:'Forms set by hand on purpose, explained in their notes (Proto-Norteric possessives lost their i when unstressed, G1; Old Pykish fe → fei, G4). Proto-Norteric *lors* follows the same G1 change but is not marked as a hand-set exception yet.'},
  {key:'pw-compound',verdict:'word',title:'Proto-Wykish compounds that escaped lenition and umlaut',
   ids:['pw:slorekilir','pw:slorekylr','pw:drunilrekh','pw:eiðruilrekh','pw:drøsikovaðe'],
-  text:'Lenition (1, complete by 5,375 BC) and i-umlaut (5, by 5,200 BC) reach across compound boundaries, and these compounds were coined c. 5,450 BC, before either. The stored forms keep k and u as if the compounds were made later. Tested: stopping both rules at compound boundaries fixes these 5 but changes 11 other words (fega → feka, hemstuga → hemstuka, loxega → loxeka), so the rules look right. Either the words should be *sloregilir*, *drynilrekh* … (their descendants follow), or the compounds were coined after 5,200 BC.'},
+  text:'Lenition (1, complete by 6,275 BC) and i-umlaut (5, by 6,160 BC) reach across compound boundaries, and these compounds were coined c. 6,350 BC, before either. The stored forms keep k and u as if the compounds were made later. Tested: stopping both rules at compound boundaries fixes these 5 but changes 11 other words (fega → feka, hemstuga → hemstuka, loxega → loxeka), so the rules look right. Either the words should be *sloregilir*, *drynilrekh* … (their descendants follow), or the compounds were coined after 6,160 BC.'},
  {key:'boundary-rules',verdict:'rule',title:'Saltish and Old Eldwykish rules that should stop at a compound boundary',
   ids:['sal:ranare','sal:drũilrekh','oe:hruzasentørika','oe:dø̄kskin','sal:moleshentørige','sal:rusehentørige'],
   rowNote:{'sal:ranare':'Rounding of a before nasals (2) reaches across ra-nare. Tested: stopping it at the boundary fixes this and changes nothing else.',

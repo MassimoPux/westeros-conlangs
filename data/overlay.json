@@ -391,7 +391,7 @@
      "changes": [],
      "from": "sub:dakruba",
      "fromId": "sub:dakruba",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "dakruba",
@@ -598,7 +598,7 @@
      "changes": [],
      "from": "ods:fnȫθ",
      "fromId": "ods:fnȫθ",
-     "loanDate": -5000,
+     "loanDate": -6050,
      "type": "loan"
     },
     "form": "fnø̄θ sevre",
@@ -606,7 +606,7 @@
     "gloss": "the fnȫth rite: the holy drowning, in which a priest drowns one of the faithful and brings him back",
     "id": "pw:fnø̄θ sevre",
     "lang": "pw",
-    "notes": "An open compound: \"fnȫth\" + the word for \"rite\". The first part was borrowed from the speech of the drowned priests c. 5,000 BC, as the name of their rite spread through the islands; the verb itself stayed with the priests, and everyday speech still says \"drown\" for any drowning, holy or not.",
+    "notes": "An open compound: \"fnȫth\" + the word for \"rite\". The first part was borrowed from the speech of the drowned priests c. 6,050 BC, as the name of their rite spread through the islands; the verb itself stayed with the priests, and everyday speech still says \"drown\" for any drowning, holy or not.",
     "pos": "noun"
    },
    "id": "pw:fnø̄θ sevre"
@@ -668,7 +668,7 @@
     "gloss": "salt king: the kinsman to whom the rock king gives command of the island's longships and fleets",
     "id": "ods:kistasakon",
     "lang": "ods",
-    "notes": "A compound: \"salt\" + \"king\". The last part is the head. Coined c. 5,250 BC, when the kings of Old Wyk first gave command of their ships to a kinsman. Each island built the same compound from its own words.",
+    "notes": "A compound: \"salt\" + \"king\". The last part is the head. Coined c. 6,100 BC, when the kings of Old Wyk first gave command of their ships to a kinsman. Each island built the same compound from its own words.",
     "pos": "noun",
     "structure": "kista-sakon"
    },
@@ -997,7 +997,7 @@
      "changes": [],
      "from": "sub:irk",
      "fromId": "sub:irk",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "irk",
@@ -1007,7 +1007,7 @@
     "id": "pe:irk",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word slol, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word slol, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -1589,7 +1589,7 @@
      "changes": [],
      "from": "sub:mort",
      "fromId": "sub:mort",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "mort",
@@ -1599,7 +1599,7 @@
     "id": "pe:mort",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word esfel, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word esfel, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -2207,7 +2207,7 @@
      "changes": [],
      "from": "sub:sjeidra",
      "fromId": "sub:sjeidra",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "sjeidra",
@@ -2217,7 +2217,7 @@
     "id": "pe:sjeidra",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word stringri, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word stringri, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -2897,7 +2897,7 @@
      "changes": [],
      "from": "sub:hrusvit",
      "fromId": "sub:hrusvit",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "hrusvit",
@@ -3043,7 +3043,7 @@
      "changes": [],
      "from": "sub:eik",
      "fromId": "sub:eik",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eik",
@@ -3086,7 +3086,7 @@
      "changes": [],
      "from": "sub:grīnd",
      "fromId": "sub:grīnd",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "grīnd",
@@ -3995,7 +3995,7 @@
      "changes": [],
      "from": "sub:ikkillat",
      "fromId": "sub:ikkillat",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ikkillat",
@@ -4733,7 +4733,7 @@
      "changes": [],
      "from": "sub:svaukner",
      "fromId": "sub:svaukner",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "svaukner",
@@ -4742,7 +4742,7 @@
     "gloss": "cloud (general)",
     "id": "pe:svaukner",
     "lang": "pe",
-    "notes": "Borrowed c. 5,560 BC. The general word for a cloud. The Aquiline Oldtongue word strestran survives as a euphemism for a storm cloud.",
+    "notes": "Borrowed c. 6,460 BC. The general word for a cloud. The Aquiline Oldtongue word strestran survives as a euphemism for a storm cloud.",
     "pos": "noun"
    },
    "id": "pe:svaukner"
@@ -5172,7 +5172,7 @@
     "gloss": "salt king: the kinsman to whom the rock king gives command of the island's longships and fleets",
     "id": "ork:kistasaken",
     "lang": "ork",
-    "notes": "A compound: \"salt\" + \"king\". The last part is the head. Coined c. 5,250 BC, when the kings of Orkmont first gave command of their ships to a kinsman. Each island built the same compound from its own words.",
+    "notes": "A compound: \"salt\" + \"king\". The last part is the head. Coined c. 6,100 BC, when the kings of Orkmont first gave command of their ships to a kinsman. Each island built the same compound from its own words.",
     "pos": "noun",
     "structure": "kista-saken"
    },
@@ -6141,7 +6141,7 @@
      "changes": [],
      "from": "sub:ulfi",
      "fromId": "sub:ulfi",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ulf",
@@ -6165,7 +6165,7 @@
      "changes": [],
      "from": "sub:auverit",
      "fromId": "sub:auverit",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "auvrit",
@@ -6393,7 +6393,7 @@
      "changes": [],
      "from": "sub:eikne",
      "fromId": "sub:eikne",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eikne",
@@ -7314,7 +7314,7 @@
      "changes": [],
      "from": "sub:sjȫ",
      "fromId": "sub:sjȫ",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "sjø̄",
@@ -7323,7 +7323,7 @@
     "gloss": "rain (general)",
     "id": "pe:sjȫ",
     "lang": "pe",
-    "notes": "Borrowed c. 5,560 BC. The general word for rain. The Aquiline Oldtongue word stromp survives as a euphemism for heavy rain.",
+    "notes": "Borrowed c. 6,460 BC. The general word for rain. The Aquiline Oldtongue word stromp survives as a euphemism for heavy rain.",
     "pos": "noun"
    },
    "id": "pe:sjȫ"
@@ -7763,7 +7763,7 @@
      "changes": [],
      "from": "sub:ēpis",
      "fromId": "sub:ēpis",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ēpis",
@@ -8148,7 +8148,7 @@
      ],
      "from": "sub:harrendu",
      "fromId": "sub:harrendu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "harrend",
@@ -8157,7 +8157,7 @@
     "gloss": "the One Above: the Storm God (said instead of his name)",
     "id": "pe:harrend",
     "lang": "pe",
-    "notes": "Borrowed c. 5,540 BC from the native speech of Old Wyk, with the native fear of naming the Storm God. A way of not saying his name: \"the one above\".",
+    "notes": "Borrowed c. 6,440 BC from the native speech of Old Wyk, with the native fear of naming the Storm God. A way of not saying his name: \"the one above\".",
     "pos": "noun"
    },
    "id": "pe:harrend"
@@ -8197,7 +8197,7 @@
      "changes": [],
      "from": "sub:hūskik",
      "fromId": "sub:hūskik",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "hūskik",
@@ -8207,7 +8207,7 @@
     "id": "pe:hūskik",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word frelfrokh, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word frelfrokh, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -8226,7 +8226,7 @@
      "changes": [],
      "from": "sub:ad",
      "fromId": "sub:ad",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ad",
@@ -8236,7 +8236,7 @@
     "id": "pe:ad",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word stur, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word stur, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -8738,7 +8738,7 @@
     "gloss": "inherit (literally \"take as heir\")",
     "id": "pe:hevikovato",
     "lang": "pe",
-    "notes": "A compound: \"heir\" + \"take\". The last part is the head. Coined c. 5,550 BC, after the kingship of Old Wyk passed from the Grey King to his son.",
+    "notes": "A compound: \"heir\" + \"take\". The last part is the head. Coined c. 6,450 BC, after the kingship of Old Wyk passed from the Grey King to his son.",
     "pos": "verb",
     "structure": "hevi-kovato"
    },
@@ -10705,7 +10705,7 @@
      "changes": [],
      "from": "sub:īm",
      "fromId": "sub:īm",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "īm",
@@ -10715,7 +10715,7 @@
     "id": "pe:īm",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is fenspek.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is fenspek.",
     "pos": "noun",
     "reviewed": true
    },
@@ -10756,7 +10756,7 @@
      "changes": [],
      "from": "sub:hraust",
      "fromId": "sub:hraust",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "hraust",
@@ -10765,7 +10765,7 @@
     "id": "pe:hraust",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word straskem, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word straskem, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -13501,7 +13501,7 @@
      "changes": [],
      "from": "sub:āðid",
      "fromId": "sub:āðid",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "āðid",
@@ -13511,7 +13511,7 @@
     "id": "pe:āðid",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is sovomases.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is sovomases.",
     "pos": "noun",
     "reviewed": true
    },
@@ -13969,7 +13969,7 @@
      "changes": [],
      "from": "sub:liknu",
      "fromId": "sub:liknu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "liknu",
@@ -13979,7 +13979,7 @@
     "id": "pe:liknu",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is ristelk.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is ristelk.",
     "pos": "noun",
     "reviewed": true
    },
@@ -15496,7 +15496,7 @@
      "changes": [],
      "from": "sub:aup",
      "fromId": "sub:aup",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "aup",
@@ -15519,7 +15519,7 @@
      "changes": [],
      "from": "sub:eikrenne",
      "fromId": "sub:eikrenne",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eikrenne",
@@ -17172,7 +17172,7 @@
     "gloss": "kingdom, petty kingdom (the realm of one island's king)",
     "id": "oe:sakonθelewa",
     "lang": "oe",
-    "notes": "A compound: \"king\" + \"realm\". The last part is the head. Coined c. 5,250 BC, when each island became a kingdom of its own under a rock king and a salt king. Each island built the same compound from its own words. By c. 3,500 BC it is no longer felt as a compound: the sound changes now act across the old join, so it is a single word.",
+    "notes": "A compound: \"king\" + \"realm\". The last part is the head. Coined c. 6,100 BC, when each island became a kingdom of its own under a rock king and a salt king. Each island built the same compound from its own words. By c. 3,500 BC it is no longer felt as a compound: the sound changes now act across the old join, so it is a single word.",
     "pos": "noun"
    },
    "id": "oe:sakonθelewa"
@@ -17392,7 +17392,7 @@
      "changes": [],
      "from": "sub:taula",
      "fromId": "sub:taula",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "taula",
@@ -18262,7 +18262,7 @@
      "changes": [],
      "from": "sub:fnellid",
      "fromId": "sub:fnellid",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "fnellid",
@@ -18272,7 +18272,7 @@
     "id": "pe:fnellid",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word strurθre, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word strurθre, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -18354,7 +18354,7 @@
      "changes": [],
      "from": "sub:grøk",
      "fromId": "sub:grøk",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "grøk",
@@ -18363,7 +18363,7 @@
     "gloss": "bird",
     "id": "pe:grøk",
     "lang": "pe",
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word axeme, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word axeme, which went out of use.",
     "pos": "noun"
    },
    "id": "pe:grøk"
@@ -18649,7 +18649,7 @@
      "changes": [],
      "from": "sub:ūgilli",
      "fromId": "sub:ūgilli",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ūgill",
@@ -19588,7 +19588,7 @@
      "changes": [],
      "from": "sub:ǖklallu",
      "fromId": "sub:ǖklallu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ȳklall",
@@ -20515,7 +20515,7 @@
      "changes": [],
      "from": "sub:skeimur",
      "fromId": "sub:skeimur",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "skeimur",
@@ -20938,7 +20938,7 @@
     "etymology": {
      "from": "sub:mōvu",
      "fromId": "sub:mōvu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "mōv",
@@ -20948,7 +20948,7 @@
     "id": "pe:mōv",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC: learned by children from their mothers. Worked out by the sound changes.",
+    "notes": "Borrowed c. 6,440 BC: learned by children from their mothers. Worked out by the sound changes.",
     "pos": "noun",
     "reviewed": true
    },
@@ -21147,7 +21147,7 @@
      "changes": [],
      "from": "sub:ūlt",
      "fromId": "sub:ūlt",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ūlt",
@@ -22142,7 +22142,7 @@
      "changes": [],
      "from": "sub:gȫgrir",
      "fromId": "sub:gȫgrir",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "gø̄grir",
@@ -22551,7 +22551,7 @@
      "changes": [],
      "from": "sub:dȫgnan",
      "fromId": "sub:dȫgnan",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "dø̄gnan",
@@ -22561,7 +22561,7 @@
     "id": "pe:dȫgnan",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word stroso, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word stroso, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -22646,7 +22646,7 @@
     "gloss": "fleet",
     "id": "ods:petagram",
     "lang": "ods",
-    "notes": "\"Ship\" + the collective ending (from the word for \"multitude\"), literally \"the whole body of ships\". Coined c. 5,250 BC, when the salt kings took command of the fleets of Old Wyk. Each island built the same word from its own parts.",
+    "notes": "\"Ship\" + the collective ending (from the word for \"multitude\"), literally \"the whole body of ships\". Coined c. 6,100 BC, when the salt kings took command of the fleets of Old Wyk. Each island built the same word from its own parts.",
     "pos": "noun",
     "structure": "peta+gram"
    },
@@ -23590,7 +23590,7 @@
      "changes": [],
      "from": "sub:eirirdat",
      "fromId": "sub:eirirdat",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eirirdat",
@@ -24572,7 +24572,7 @@
      "changes": [],
      "from": "sub:baul",
      "fromId": "sub:baul",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "baul",
@@ -25145,7 +25145,7 @@
      "changes": [],
      "from": "sub:dȫk",
      "fromId": "sub:dȫk",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "dø̄k",
@@ -25155,7 +25155,7 @@
     "id": "pe:dȫk",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word bromot, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word bromot, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -25170,7 +25170,7 @@
      "changes": [],
      "from": "sub:arme",
      "fromId": "sub:arme",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "arme",
@@ -25563,7 +25563,7 @@
      "changes": [],
      "from": "sub:hrørdik",
      "fromId": "sub:hrørdik",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "hrørdik",
@@ -26162,7 +26162,7 @@
      "changes": [],
      "from": "sub:ǖlt",
      "fromId": "sub:ǖlt",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ȳlt",
@@ -26412,7 +26412,7 @@
      "changes": [],
      "from": "sub:slismande",
      "fromId": "sub:slismande",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "slismande",
@@ -26652,7 +26652,7 @@
      "changes": [],
      "from": "sub:fǖmis",
      "fromId": "sub:fǖmis",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fȳmis",
@@ -26662,7 +26662,7 @@
     "id": "pe:fǖmis",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is tiθrun.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is tiθrun.",
     "pos": "noun",
     "reviewed": true
    },
@@ -26895,7 +26895,7 @@
      ],
      "from": "sub:breini",
      "fromId": "sub:breini",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "brein",
@@ -26905,7 +26905,7 @@
     "id": "pe:brein",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is mevo.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is mevo.",
     "pos": "noun",
     "reviewed": true
    },
@@ -27302,7 +27302,7 @@
      "changes": [],
      "from": "sub:sjȫrist",
      "fromId": "sub:sjȫrist",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sjø̄rist",
@@ -27401,7 +27401,7 @@
      "changes": [],
      "from": "sub:slīgrun",
      "fromId": "sub:slīgrun",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "slīgrun",
@@ -28064,7 +28064,7 @@
      "changes": [],
      "from": "sub:aukatil",
      "fromId": "sub:aukatil",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "auktil",
@@ -28321,7 +28321,7 @@
      "changes": [],
      "from": "sub:fnykle",
      "fromId": "sub:fnykle",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnykle",
@@ -28537,7 +28537,7 @@
     "etymology": {
      "from": "sub:hraural",
      "fromId": "sub:hraural",
-     "loanDate": -5500,
+     "loanDate": -6400,
      "type": "loan"
     },
     "form": "hraural",
@@ -28546,7 +28546,7 @@
     "gloss": "oar",
     "id": "pe:hraural",
     "lang": "pe",
-    "notes": "Borrowed c. 5,500 BC: a later loan, taken over unchanged. Worked out by the sound changes.",
+    "notes": "Borrowed c. 6,400 BC: a later loan, taken over unchanged. Worked out by the sound changes.",
     "pos": "noun"
    },
    "id": "pe:hraural"
@@ -28564,7 +28564,7 @@
      "changes": [],
      "from": "sub:aurk",
      "fromId": "sub:aurk",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "aurk",
@@ -28573,7 +28573,7 @@
     "id": "pe:aurk",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word frorul, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word frorul, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -29505,7 +29505,7 @@
      "changes": [],
      "from": "sub:fȫburnus",
      "fromId": "sub:fȫburnus",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fø̄burnus",
@@ -29820,7 +29820,7 @@
      "changes": [],
      "from": "sub:θum",
      "fromId": "sub:θum",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "θum",
@@ -30903,7 +30903,7 @@
      "changes": [],
      "from": "sub:ǖkluldun",
      "fromId": "sub:ǖkluldun",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ȳkluldun",
@@ -30978,7 +30978,7 @@
      "changes": [],
      "from": "sub:einundir",
      "fromId": "sub:einundir",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "einundir",
@@ -31912,7 +31912,7 @@
      "changes": [],
      "from": "sub:ysla",
      "fromId": "sub:ysla",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ysla",
@@ -32047,7 +32047,7 @@
      "changes": [],
      "from": "sub:eiθ",
      "fromId": "sub:eiθ",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eiθ",
@@ -32139,7 +32139,7 @@
      "changes": [],
      "from": "sub:hraurk",
      "fromId": "sub:hraurk",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "hraurk",
@@ -32148,7 +32148,7 @@
     "id": "pe:hraurk",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is strostro.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is strostro.",
     "pos": "verb",
     "reviewed": true
    },
@@ -32495,7 +32495,7 @@
     "gloss": "the fnȫth rite: the holy drowning, in which a priest drowns one of the faithful and brings him back",
     "id": "okk:fnø̄θ sæbre",
     "lang": "okk",
-    "notes": "Worked out by the sound changes. An open compound: \"fnȫth\" (borrowed from the speech of the drowned priests c. 5,000 BC) + the word for \"rite\".",
+    "notes": "Worked out by the sound changes. An open compound: \"fnȫth\" (borrowed from the speech of the drowned priests c. 6,050 BC) + the word for \"rite\".",
     "pos": "noun"
    },
    "id": "okk:fnø̄θ sæbre"
@@ -32557,7 +32557,7 @@
     "gloss": "salt king: the kinsman to whom the rock king gives command of the island's longships and fleets",
     "id": "oe:kistezekon",
     "lang": "oe",
-    "notes": "A compound: \"salt\" + \"king\". The last part is the head. Coined c. 5,250 BC, when the kings of Old Wyk first gave command of their ships to a kinsman. Each island built the same compound from its own words. By c. 3,500 BC it is no longer felt as a compound: the sound changes now act across the old join, so it is a single word.",
+    "notes": "A compound: \"salt\" + \"king\". The last part is the head. Coined c. 6,100 BC, when the kings of Old Wyk first gave command of their ships to a kinsman. Each island built the same compound from its own words. By c. 3,500 BC it is no longer felt as a compound: the sound changes now act across the old join, so it is a single word.",
     "pos": "noun"
    },
    "id": "oe:kistezekon"
@@ -33412,7 +33412,7 @@
     "gloss": "collective ending: the whole body of, all the … together",
     "id": "pw:-gram",
     "lang": "pw",
-    "notes": "Worn down from the word for \"many, multitude\" when it followed a noun (\"ship-multitude\"), so that by c. 5,250 BC it was an ending that makes a word for a whole group. Each island wore it down in the same way. First found in the word for \"fleet\".",
+    "notes": "Worn down from the word for \"many, multitude\" when it followed a noun (\"ship-multitude\"), so that by c. 6,100 BC it was an ending that makes a word for a whole group. Each island wore it down in the same way. First found in the word for \"fleet\".",
     "pos": "suffix"
    },
    "id": "pw:-gram"
@@ -33479,7 +33479,7 @@
      "changes": [],
      "from": "sub:eim",
      "fromId": "sub:eim",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eim",
@@ -34026,7 +34026,7 @@
      "changes": [],
      "from": "sub:haus",
      "fromId": "sub:haus",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "haus",
@@ -36460,7 +36460,7 @@
      "changes": [],
      "from": "sub:øp",
      "fromId": "sub:øp",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "øp",
@@ -36560,7 +36560,7 @@
      "changes": [],
      "from": "sub:ǖtlu",
      "fromId": "sub:ǖtlu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ȳtlu",
@@ -36570,7 +36570,7 @@
     "id": "pe:ǖtlu",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is dorum.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is dorum.",
     "pos": "noun",
     "reviewed": true
    },
@@ -36698,7 +36698,7 @@
     "gloss": "fleet",
     "id": "ork:petagram",
     "lang": "ork",
-    "notes": "\"Ship\" + the collective ending (from the word for \"multitude\"), literally \"the whole body of ships\". Coined c. 5,250 BC, when the salt kings took command of the fleets of Orkmont. Each island built the same word from its own parts.",
+    "notes": "\"Ship\" + the collective ending (from the word for \"multitude\"), literally \"the whole body of ships\". Coined c. 6,100 BC, when the salt kings took command of the fleets of Orkmont. Each island built the same word from its own parts.",
     "pos": "noun",
     "structure": "peta+gram"
    },
@@ -37067,7 +37067,7 @@
      "changes": [],
      "from": "sub:brald",
      "fromId": "sub:brald",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "brald",
@@ -37216,7 +37216,7 @@
      "changes": [],
      "from": "sub:fnūkra",
      "fromId": "sub:fnūkra",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnūkra",
@@ -37275,7 +37275,7 @@
     "id": "pe:sulga",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Worked out by the Proto-Eldwykish sound changes from Aquiline Oldtongue ʃulga \"sky\". Semantic change in Proto-Eldwykish (elevation): once θølf \"sky\" came in from the Unknown Western Substrate (borrowed c. 5,540 BC) and became the everyday word, the inherited word survived only in poetry, oaths and formal speech, meaning \"the heavens\".",
+    "notes": "Worked out by the Proto-Eldwykish sound changes from Aquiline Oldtongue ʃulga \"sky\". Semantic change in Proto-Eldwykish (elevation): once θølf \"sky\" came in from the Unknown Western Substrate (borrowed c. 6,440 BC) and became the everyday word, the inherited word survived only in poetry, oaths and formal speech, meaning \"the heavens\".",
     "pos": "noun",
     "reviewed": true
    },
@@ -37420,7 +37420,7 @@
      "changes": [],
      "from": "sub:rǖp",
      "fromId": "sub:rǖp",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "rȳp",
@@ -37429,7 +37429,7 @@
     "gloss": "raven, crow",
     "id": "pe:rǖp",
     "lang": "pe",
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word drodren, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word drodren, which went out of use.",
     "pos": "noun"
    },
    "id": "pe:rǖp"
@@ -38089,7 +38089,7 @@
      "changes": [],
      "from": "sub:skȫðru",
      "fromId": "sub:skȫðru",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "skø̄ðru",
@@ -39831,7 +39831,7 @@
      "changes": [],
      "from": "sub:brȫ",
      "fromId": "sub:brȫ",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "brø̄",
@@ -39840,7 +39840,7 @@
     "id": "pe:brȫ",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word hruxgri, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word hruxgri, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -40225,7 +40225,7 @@
      "changes": [],
      "from": "sub:skeivrut",
      "fromId": "sub:skeivrut",
-     "loanDate": -5500,
+     "loanDate": -6400,
      "type": "loan"
     },
     "form": "skeivrut",
@@ -40234,7 +40234,7 @@
     "id": "pe:skeivrut",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,500 BC. It replaced the Aquiline Oldtongue word olso, which went out of use.",
+    "notes": "Borrowed c. 6,400 BC. It replaced the Aquiline Oldtongue word olso, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -41263,7 +41263,7 @@
     "gloss": "kingdom, petty kingdom (the realm of one island's king)",
     "id": "ork:sakentelge",
     "lang": "ork",
-    "notes": "A compound: \"king\" + \"realm\". The last part is the head. Coined c. 5,250 BC, when each island became a kingdom of its own under a rock king and a salt king. Each island built the same compound from its own words. By c. 3,500 BC it is no longer felt as a compound: the sound changes now act across the old join, so it is a single word.",
+    "notes": "A compound: \"king\" + \"realm\". The last part is the head. Coined c. 6,100 BC, when each island became a kingdom of its own under a rock king and a salt king. Each island built the same compound from its own words. By c. 3,500 BC it is no longer felt as a compound: the sound changes now act across the old join, so it is a single word.",
     "pos": "noun"
    },
    "id": "ork:sakentelge"
@@ -41680,7 +41680,7 @@
      "changes": [],
      "from": "sub:getlu",
      "fromId": "sub:getlu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "getlu",
@@ -42485,7 +42485,7 @@
      "changes": [],
      "from": "sub:sleimindat",
      "fromId": "sub:sleimindat",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sleinndat",
@@ -43489,7 +43489,7 @@
      "changes": [],
      "from": "sub:skjupre",
      "fromId": "sub:skjupre",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "skjupre",
@@ -44113,7 +44113,7 @@
      "changes": [],
      "from": "sub:skjāknik",
      "fromId": "sub:skjāknik",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "skjāknik",
@@ -44123,7 +44123,7 @@
     "id": "pe:skjāknik",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word stremkrul, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word stremkrul, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -44584,7 +44584,7 @@
     "gloss": "collective ending: the whole body of, all the … together",
     "id": "oe:-gram",
     "lang": "oe",
-    "notes": "Worn down from the word for \"many, multitude\" when it followed a noun (\"ship-multitude\"), so that by c. 5,250 BC it was an ending that makes a word for a whole group. Each island wore it down in the same way. First found in the word for \"fleet\".",
+    "notes": "Worn down from the word for \"many, multitude\" when it followed a noun (\"ship-multitude\"), so that by c. 6,100 BC it was an ending that makes a word for a whole group. Each island wore it down in the same way. First found in the word for \"fleet\".",
     "pos": "suffix"
    },
    "id": "oe:-gram"
@@ -44808,7 +44808,7 @@
      "changes": [],
      "from": "sub:skēlt",
      "fromId": "sub:skēlt",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "skēlt",
@@ -45008,7 +45008,7 @@
      "changes": [],
      "from": "sub:rauðru",
      "fromId": "sub:rauðru",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "rauðru",
@@ -45040,7 +45040,7 @@
      "changes": [],
      "from": "sub:ȫtlik",
      "fromId": "sub:ȫtlik",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ø̄tlik",
@@ -45049,7 +45049,7 @@
     "id": "pe:ȫtlik",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word struve, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word struve, which went out of use.",
     "pos": "adj",
     "reviewed": true
    },
@@ -45390,7 +45390,7 @@
      ],
      "from": "sub:tisku",
      "fromId": "sub:tisku",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "tisk",
@@ -45400,7 +45400,7 @@
     "id": "pe:tisk",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is mevosamevo.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is mevosamevo.",
     "pos": "noun",
     "reviewed": true
    },
@@ -45534,7 +45534,7 @@
     "gloss": "the fnȫth rite: the holy drowning, in which a priest drowns one of the faithful and brings him back",
     "id": "ow:fnyt sevre",
     "lang": "ow",
-    "notes": "Worked out by the sound changes. An open compound: \"fnȫth\" (borrowed from the speech of the drowned priests c. 5,000 BC) + the word for \"rite\".",
+    "notes": "Worked out by the sound changes. An open compound: \"fnȫth\" (borrowed from the speech of the drowned priests c. 6,050 BC) + the word for \"rite\".",
     "pos": "noun"
    },
    "id": "ow:fnyt sevre"
@@ -45725,7 +45725,7 @@
      "changes": [],
      "from": "sub:eib",
      "fromId": "sub:eib",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eib",
@@ -45972,7 +45972,7 @@
      "changes": [],
      "from": "sub:fnauske",
      "fromId": "sub:fnauske",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnauske",
@@ -46782,7 +46782,7 @@
      "changes": [],
      "from": "sub:kōbuski",
      "fromId": "sub:kōbuski",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "kōbski",
@@ -47757,7 +47757,7 @@
      ],
      "from": "sub:ørsu",
      "fromId": "sub:ørsu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ørs",
@@ -47766,7 +47766,7 @@
     "id": "pe:ørs",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word hostre, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word hostre, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -48037,7 +48037,7 @@
      "changes": [],
      "from": "sub:aund",
      "fromId": "sub:aund",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "aund",
@@ -48064,7 +48064,7 @@
      "changes": [],
      "from": "sub:duvra",
      "fromId": "sub:duvra",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "duvra",
@@ -48074,7 +48074,7 @@
     "id": "pe:duvra",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word strerkokh, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word strerkokh, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -49207,7 +49207,7 @@
      "changes": [],
      "from": "sub:īgi",
      "fromId": "sub:īgi",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "īg",
@@ -49479,7 +49479,7 @@
      "changes": [],
      "from": "sub:eigle",
      "fromId": "sub:eigle",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eigle",
@@ -49488,7 +49488,7 @@
     "id": "pe:eigle",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word suðo, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word suðo, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -50093,7 +50093,7 @@
      "changes": [],
      "from": "sub:olmipu",
      "fromId": "sub:olmipu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "olmp",
@@ -50625,7 +50625,7 @@
      "changes": [],
      "from": "sub:raldarnur",
      "fromId": "sub:raldarnur",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "raldarnur",
@@ -51753,7 +51753,7 @@
      "changes": [],
      "from": "sub:popridek",
      "fromId": "sub:popridek",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "popridek",
@@ -52606,7 +52606,7 @@
      "changes": [],
      "from": "sub:mǖðavu",
      "fromId": "sub:mǖðavu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "mȳðavu",
@@ -52726,7 +52726,7 @@
      "changes": [],
      "from": "sub:ird",
      "fromId": "sub:ird",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ird",
@@ -54108,7 +54108,7 @@
      "changes": [],
      "from": "sub:rēd",
      "fromId": "sub:rēd",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "mørlin",
@@ -54117,7 +54117,7 @@
     "gloss": "merling, deep one: a sea-person, half fish and half man",
     "id": "pe:mørlin",
     "lang": "pe",
-    "notes": "Borrowed c. 5,540 BC from the native speech of Old Wyk. The one word for the merlings and the deep ones of the native tales.",
+    "notes": "Borrowed c. 6,440 BC from the native speech of Old Wyk. The one word for the merlings and the deep ones of the native tales.",
     "pos": "noun"
    },
    "id": "pe:mørlin"
@@ -54433,7 +54433,7 @@
      "changes": [],
      "from": "sub:hryp",
      "fromId": "sub:hryp",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "hryp",
@@ -54443,7 +54443,7 @@
     "id": "pe:hryp",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word strosevu, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word strosevu, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -54671,7 +54671,7 @@
      "changes": [],
      "from": "sub:aukrana",
      "fromId": "sub:aukrana",
-     "loanDate": -5500,
+     "loanDate": -6400,
      "type": "loan"
     },
     "form": "aukrana",
@@ -54681,7 +54681,7 @@
     "id": "pe:aukrana",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,500 BC. The everyday word; the formal word is ustrondrosi.",
+    "notes": "Borrowed c. 6,400 BC. The everyday word; the formal word is ustrondrosi.",
     "pos": "noun",
     "reviewed": true
    },
@@ -54746,7 +54746,7 @@
      "changes": [],
      "from": "sub:skjūkle",
      "fromId": "sub:skjūkle",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "skjūkle",
@@ -54905,7 +54905,7 @@
     "gloss": "drown unholily: drown in fresh water (a well, a bog, a river, a bath), away from the god's sea",
     "id": "ods:θroni",
     "lang": "ods",
-    "notes": "Worked out by the sound changes. Semantic change c. 5,300 BC (narrowing, pejoration): once ⟦ods:fnȫθ⟧ covered every drowning in the sea, this word was left for drownings away from the god's salt water, which give no one to the god. Everyday island speech keeps the old wide meaning.",
+    "notes": "Worked out by the sound changes. Semantic change c. 6,250 BC (narrowing, pejoration): once ⟦ods:fnȫθ⟧ covered every drowning in the sea, this word was left for drownings away from the god's salt water, which give no one to the god. Everyday island speech keeps the old wide meaning.",
     "pos": "verb"
    },
    "id": "ods:θroni"
@@ -55478,7 +55478,7 @@
     "etymology": {
      "from": "sub:sjōdre",
      "fromId": "sub:sjōdre",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sjōdre",
@@ -55488,7 +55488,7 @@
     "id": "pe:sjōdre",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC: learned by children from their mothers. Worked out by the sound changes.",
+    "notes": "Borrowed c. 6,440 BC: learned by children from their mothers. Worked out by the sound changes.",
     "pos": "noun",
     "reviewed": true
    },
@@ -55865,7 +55865,7 @@
      "changes": [],
      "from": "sub:filf",
      "fromId": "sub:filf",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "filf",
@@ -55875,7 +55875,7 @@
     "id": "pe:filf",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word stres, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word stres, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -55912,7 +55912,7 @@
      "changes": [],
      "from": "sub:ābru",
      "fromId": "sub:ābru",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ābru",
@@ -56189,7 +56189,7 @@
      "changes": [],
      "from": "sub:fjāðru",
      "fromId": "sub:fjāðru",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "fjāðru",
@@ -56199,7 +56199,7 @@
     "id": "pe:fjāðru",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word stran, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word stran, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -56495,7 +56495,7 @@
      "changes": [],
      "from": "sub:keisaðu",
      "fromId": "sub:keisaðu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "keisðu",
@@ -56645,7 +56645,7 @@
      "changes": [],
      "from": "sub:ōslu",
      "fromId": "sub:ōslu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ōslu",
@@ -57650,7 +57650,7 @@
      "changes": [],
      "from": "sub:fnāsker",
      "fromId": "sub:fnāsker",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnāsker",
@@ -57871,7 +57871,7 @@
      "changes": [],
      "from": "sub:orsid",
      "fromId": "sub:orsid",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "orsid",
@@ -57881,7 +57881,7 @@
     "id": "pe:orsid",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word stritoxs, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word stritoxs, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -58173,7 +58173,7 @@
      "changes": [],
      "from": "sub:raulumar",
      "fromId": "sub:raulumar",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "raulmar",
@@ -58337,7 +58337,7 @@
      "changes": [],
      "from": "sub:skīkna",
      "fromId": "sub:skīkna",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "skīkna",
@@ -58560,7 +58560,7 @@
      "adaptedAs": "gara",
      "from": "sub:gāra",
      "fromId": "sub:gāra",
-     "loanDate": -5600,
+     "loanDate": -6500,
      "type": "loan"
     },
     "form": "gara",
@@ -58570,7 +58570,7 @@
     "id": "pe:gara",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,600 BC: learned from the islanders on arrival; adapted to Aquiline Oldtongue sounds as gara. Worked out by the sound changes.",
+    "notes": "Borrowed c. 6,500 BC: learned from the islanders on arrival; adapted to Aquiline Oldtongue sounds as gara. Worked out by the sound changes.",
     "pos": "noun",
     "reviewed": true
    },
@@ -59339,7 +59339,7 @@
      "changes": [],
      "from": "sub:baudru",
      "fromId": "sub:baudru",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "baudru",
@@ -59349,7 +59349,7 @@
     "id": "pe:baudru",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word e, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word e, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -59364,7 +59364,7 @@
      "changes": [],
      "from": "sub:sveigred",
      "fromId": "sub:sveigred",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sveigred",
@@ -60022,7 +60022,7 @@
      "changes": [],
      "from": "sub:leisa",
      "fromId": "sub:leisa",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "leisa",
@@ -60031,7 +60031,7 @@
     "id": "pe:leisa",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word selslor, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word selslor, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -60046,7 +60046,7 @@
      "changes": [],
      "from": "sub:āpre",
      "fromId": "sub:āpre",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "āpre",
@@ -60182,7 +60182,7 @@
     "etymology": {
      "from": "sub:gēkla",
      "fromId": "sub:gēkla",
-     "loanDate": -5500,
+     "loanDate": -6400,
      "type": "loan"
     },
     "form": "gēkla",
@@ -60191,7 +60191,7 @@
     "gloss": "seal (the animal)",
     "id": "pe:gēkla",
     "lang": "pe",
-    "notes": "Borrowed c. 5,500 BC: a later loan, taken over unchanged. Worked out by the sound changes.",
+    "notes": "Borrowed c. 6,400 BC: a later loan, taken over unchanged. Worked out by the sound changes.",
     "pos": "noun"
    },
    "id": "pe:gēkla"
@@ -60952,7 +60952,7 @@
      "changes": [],
      "from": "ods:fnȫθ",
      "fromId": "ods:fnȫθ",
-     "loanDate": -5000,
+     "loanDate": -6050,
      "type": "loan"
     },
     "form": "fnø̄θ sevra",
@@ -60960,7 +60960,7 @@
     "gloss": "the fnȫth rite: the holy drowning, in which a priest drowns one of the faithful and brings him back",
     "id": "ork:fnø̄θ sevra",
     "lang": "ork",
-    "notes": "An open compound: \"fnȫth\" + the word for \"rite\". The first part was borrowed from the speech of the drowned priests c. 5,000 BC, as the name of their rite spread through the islands; the verb itself stayed with the priests, and everyday speech still says \"drown\" for any drowning, holy or not.",
+    "notes": "An open compound: \"fnȫth\" + the word for \"rite\". The first part was borrowed from the speech of the drowned priests c. 6,050 BC, as the name of their rite spread through the islands; the verb itself stayed with the priests, and everyday speech still says \"drown\" for any drowning, holy or not.",
     "pos": "noun"
    },
    "id": "ork:fnø̄θ sevra"
@@ -61341,7 +61341,7 @@
      "changes": [],
      "from": "sub:deind",
      "fromId": "sub:deind",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "deind",
@@ -61687,7 +61687,7 @@
      "changes": [],
      "from": "sub:āk",
      "fromId": "sub:āk",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "āk",
@@ -62313,7 +62313,7 @@
      "changes": [],
      "from": "sub:fjȫgra",
      "fromId": "sub:fjȫgra",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fjø̄gra",
@@ -63222,7 +63222,7 @@
      "changes": [],
      "from": "sub:teirk",
      "fromId": "sub:teirk",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "teirk",
@@ -63232,7 +63232,7 @@
     "id": "pe:teirk",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word speti, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word speti, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -63507,7 +63507,7 @@
      "changes": [],
      "from": "sub:θalfek",
      "fromId": "sub:θalfek",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "θalfek",
@@ -64000,7 +64000,7 @@
      "changes": [],
      "from": "sub:eird",
      "fromId": "sub:eird",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eird",
@@ -64010,7 +64010,7 @@
     "id": "pe:eird",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is stranru.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is stranru.",
     "pos": "noun",
     "reviewed": true
    },
@@ -64782,7 +64782,7 @@
      "changes": [],
      "from": "sub:pup",
      "fromId": "sub:pup",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "pup",
@@ -64791,7 +64791,7 @@
     "id": "pe:pup",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word astre, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word astre, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -65863,7 +65863,7 @@
      ],
      "from": "sub:fnōpurdi",
      "fromId": "sub:fnōpurdi",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnōpurd",
@@ -65872,7 +65872,7 @@
     "id": "pe:fnōpurd",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is streske.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is streske.",
     "pos": "verb",
     "reviewed": true
    },
@@ -66009,7 +66009,7 @@
      "changes": [],
      "from": "sub:slisk",
      "fromId": "sub:slisk",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "slisk",
@@ -66821,7 +66821,7 @@
      "changes": [],
      "from": "sub:eltuk",
      "fromId": "sub:eltuk",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eltuk",
@@ -66992,7 +66992,7 @@
      "changes": [],
      "from": "sub:sjautlema",
      "fromId": "sub:sjautlema",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sjautlema",
@@ -67233,7 +67233,7 @@
      "changes": [],
      "from": "sub:pun",
      "fromId": "sub:pun",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "pun",
@@ -67242,7 +67242,7 @@
     "id": "pe:pun",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word rek, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word rek, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -67854,7 +67854,7 @@
      "changes": [],
      "from": "sub:hyrma",
      "fromId": "sub:hyrma",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "hyrma",
@@ -68131,7 +68131,7 @@
      "changes": [],
      "from": "sub:fjaust",
      "fromId": "sub:fjaust",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "fjaust",
@@ -68141,7 +68141,7 @@
     "id": "pe:fjaust",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word strulk, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word strulk, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -68466,7 +68466,7 @@
      "changes": [],
      "from": "sub:fnȫbad",
      "fromId": "sub:fnȫbad",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnø̄bad",
@@ -68901,7 +68901,7 @@
      "changes": [],
      "from": "sub:dēnus",
      "fromId": "sub:dēnus",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "dēnus",
@@ -68975,7 +68975,7 @@
      ],
      "from": "sub:elvudin",
      "fromId": "sub:elvudin",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "elvðin",
@@ -68985,7 +68985,7 @@
     "id": "pe:elvðin",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word bemkos, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word bemkos, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -69389,7 +69389,7 @@
      "changes": [],
      "from": "sub:maurd",
      "fromId": "sub:maurd",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "maurd",
@@ -69438,7 +69438,7 @@
      "changes": [],
      "from": "sub:ūturda",
      "fromId": "sub:ūturda",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ūturda",
@@ -70237,7 +70237,7 @@
      "changes": [],
      "from": "sub:īknak",
      "fromId": "sub:īknak",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "īknak",
@@ -70400,7 +70400,7 @@
     "gloss": "salt king: the kinsman to whom the rock king gives command of the island's longships and fleets",
     "id": "pw:kistesagon",
     "lang": "pw",
-    "notes": "A compound: \"salt\" + \"king\". The last part is the head. Coined c. 5,250 BC, when the kings of Great Wyk first gave command of their ships to a kinsman. Each island built the same compound from its own words.",
+    "notes": "A compound: \"salt\" + \"king\". The last part is the head. Coined c. 6,100 BC, when the kings of Great Wyk first gave command of their ships to a kinsman. Each island built the same compound from its own words.",
     "pos": "noun",
     "structure": "kiste-sagon"
    },
@@ -70417,7 +70417,7 @@
     "etymology": {
      "from": "sub:luf",
      "fromId": "sub:luf",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "luf",
@@ -70426,7 +70426,7 @@
     "id": "pe:luf",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC: learned by children from their mothers. Worked out by the sound changes.",
+    "notes": "Borrowed c. 6,440 BC: learned by children from their mothers. Worked out by the sound changes.",
     "pos": "verb",
     "reviewed": true
    },
@@ -71010,7 +71010,7 @@
      "changes": [],
      "from": "sub:sveis",
      "fromId": "sub:sveis",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sveis",
@@ -71057,7 +71057,7 @@
      "changes": [],
      "from": "sub:ūr",
      "fromId": "sub:ūr",
-     "loanDate": -5500,
+     "loanDate": -6400,
      "type": "loan"
     },
     "form": "ūr",
@@ -71066,7 +71066,7 @@
     "id": "pe:ūr",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,500 BC. The everyday word; the formal word is oxras.",
+    "notes": "Borrowed c. 6,400 BC. The everyday word; the formal word is oxras.",
     "pos": "verb",
     "reviewed": true
    },
@@ -73394,7 +73394,7 @@
      "adaptedAs": "kista",
      "from": "sub:kista",
      "fromId": "sub:kista",
-     "loanDate": -5600,
+     "loanDate": -6500,
      "type": "loan"
     },
     "form": "kista",
@@ -73404,7 +73404,7 @@
     "id": "pe:kista",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,600 BC: learned from the islanders on arrival; adapted to Aquiline Oldtongue sounds as kista. Neuter (mass noun); nominative kist. Worked out by the sound changes.",
+    "notes": "Borrowed c. 6,500 BC: learned from the islanders on arrival; adapted to Aquiline Oldtongue sounds as kista. Neuter (mass noun); nominative kist. Worked out by the sound changes.",
     "pos": "noun",
     "reviewed": true
    },
@@ -73489,7 +73489,7 @@
      "changes": [],
      "from": "sub:ūslin",
      "fromId": "sub:ūslin",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ūslin",
@@ -73526,7 +73526,7 @@
     "id": "pe:krunehraural",
     "lang": "pe",
     "needsReview": false,
-    "notes": "A compound of krune \"near\" + hraural \"oar\", head last (\"near-oar\"). It was formed late in Proto-Eldwykish, after hraural came in (borrowed c. 5,500 BC), so no Proto-Eldwykish sound changes apply. In the dative it already describes position: \"in the bench-mate of my brother\" = rowing alongside him. This is where Old Wykish's word for \"with\" begins.",
+    "notes": "A compound of krune \"near\" + hraural \"oar\", head last (\"near-oar\"). It was formed late in Proto-Eldwykish, after hraural came in (borrowed c. 6,400 BC), so no Proto-Eldwykish sound changes apply. In the dative it already describes position: \"in the bench-mate of my brother\" = rowing alongside him. This is where Old Wykish's word for \"with\" begins.",
     "pos": "noun",
     "reviewed": true,
     "structure": "krune-hraural"
@@ -73912,7 +73912,7 @@
      "changes": [],
      "from": "sub:brūle",
      "fromId": "sub:brūle",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "brūle",
@@ -74084,7 +74084,7 @@
      "changes": [],
      "from": "sub:haun",
      "fromId": "sub:haun",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "haun",
@@ -74188,7 +74188,7 @@
      "changes": [],
      "from": "sub:saund",
      "fromId": "sub:saund",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "saund",
@@ -74198,7 +74198,7 @@
     "id": "pe:saund",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is strupo.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is strupo.",
     "pos": "noun",
     "reviewed": true
    },
@@ -74213,7 +74213,7 @@
      "changes": [],
      "from": "sub:slūnd",
      "fromId": "sub:slūnd",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "slūnd",
@@ -74515,7 +74515,7 @@
      "changes": [],
      "from": "sub:pērek",
      "fromId": "sub:pērek",
-     "loanDate": -5500,
+     "loanDate": -6400,
      "type": "loan"
     },
     "form": "pērek",
@@ -74524,7 +74524,7 @@
     "id": "pe:pērek",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,500 BC. It replaced the Aquiline Oldtongue word stersul, which went out of use.",
+    "notes": "Borrowed c. 6,400 BC. It replaced the Aquiline Oldtongue word stersul, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -74837,7 +74837,7 @@
     "gloss": "the fnȫth rite: the holy drowning, in which a priest drowns one of the faithful and brings him back",
     "id": "sal:fnyøf hevre",
     "lang": "sal",
-    "notes": "Worked out by the sound changes. An open compound: \"fnȫth\" (borrowed from the speech of the drowned priests c. 5,000 BC) + the word for \"rite\".",
+    "notes": "Worked out by the sound changes. An open compound: \"fnȫth\" (borrowed from the speech of the drowned priests c. 6,050 BC) + the word for \"rite\".",
     "pos": "noun"
    },
    "id": "sal:fnyøf hevre"
@@ -75017,7 +75017,7 @@
      "changes": [],
      "from": "sub:eind",
      "fromId": "sub:eind",
-     "loanDate": -5500,
+     "loanDate": -6400,
      "type": "loan"
     },
     "form": "eind",
@@ -75027,7 +75027,7 @@
     "id": "pe:eind",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,500 BC. It replaced the Aquiline Oldtongue word θralo, which went out of use.",
+    "notes": "Borrowed c. 6,400 BC. It replaced the Aquiline Oldtongue word θralo, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -75874,7 +75874,7 @@
      ],
      "from": "sub:eipi",
      "fromId": "sub:eipi",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eip",
@@ -75884,7 +75884,7 @@
     "id": "pe:eip",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word brums, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word brums, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -76323,7 +76323,7 @@
      "changes": [],
      "from": "sub:ōbendet",
      "fromId": "sub:ōbendet",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ōbendet",
@@ -76392,7 +76392,7 @@
      "changes": [],
      "from": "sub:brāgna",
      "fromId": "sub:brāgna",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "brāgna",
@@ -77074,7 +77074,7 @@
     "gloss": "fleet",
     "id": "pw:peðegram",
     "lang": "pw",
-    "notes": "\"Ship\" + the collective ending (from the word for \"multitude\"), literally \"the whole body of ships\". Coined c. 5,250 BC, when the salt kings took command of the fleets of Great Wyk. Each island built the same word from its own parts.",
+    "notes": "\"Ship\" + the collective ending (from the word for \"multitude\"), literally \"the whole body of ships\". Coined c. 6,100 BC, when the salt kings took command of the fleets of Great Wyk. Each island built the same word from its own parts.",
     "pos": "noun",
     "structure": "peðe+gram"
    },
@@ -78747,7 +78747,7 @@
      "changes": [],
      "from": "sub:urd",
      "fromId": "sub:urd",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "urd",
@@ -79194,7 +79194,7 @@
      "changes": [],
      "from": "sub:fnǖgleska",
      "fromId": "sub:fnǖgleska",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnȳgleska",
@@ -79203,7 +79203,7 @@
     "id": "pe:fnǖgleska",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word elgru, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word elgru, which went out of use.",
     "pos": "adj",
     "reviewed": true
    },
@@ -80266,7 +80266,7 @@
      "changes": [],
      "from": "sub:fnon",
      "fromId": "sub:fnon",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnon",
@@ -80291,7 +80291,7 @@
      "changes": [],
      "from": "sub:sjȫðra",
      "fromId": "sub:sjȫðra",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sjø̄ðra",
@@ -80439,7 +80439,7 @@
      "changes": [],
      "from": "sub:bǖglaði",
      "fromId": "sub:bǖglaði",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "bȳglaði",
@@ -80893,7 +80893,7 @@
      "changes": [],
      "from": "sub:sveraust",
      "fromId": "sub:sveraust",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sveraust",
@@ -81139,7 +81139,7 @@
      "changes": [],
      "from": "sub:nagga",
      "fromId": "sub:nagga",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "nagga",
@@ -81148,7 +81148,7 @@
     "gloss": "sea monster: a great and deadly beast from the sea; Nagga",
     "id": "pe:nagga",
     "lang": "pe",
-    "notes": "Borrowed c. 5,540 BC from the native speech of Old Wyk, with the native tales of the beasts of the deep. Also the name of the greatest of them, Nagga.",
+    "notes": "Borrowed c. 6,440 BC from the native speech of Old Wyk, with the native tales of the beasts of the deep. Also the name of the greatest of them, Nagga.",
     "pos": "noun"
    },
    "id": "pe:nagga"
@@ -81306,7 +81306,7 @@
      "changes": [],
      "from": "sub:slaund",
      "fromId": "sub:slaund",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "slaund",
@@ -81315,7 +81315,7 @@
     "id": "pe:slaund",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word strofros, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word strofros, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -81502,7 +81502,7 @@
      "adaptedAs": "peta",
      "from": "sub:pēta",
      "fromId": "sub:pēta",
-     "loanDate": -5600,
+     "loanDate": -6500,
      "type": "loan"
     },
     "form": "peta",
@@ -81512,7 +81512,7 @@
     "id": "pe:peta",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,600 BC: learned from the islanders on arrival; adapted to Aquiline Oldtongue sounds as peta. Worked out by the sound changes.",
+    "notes": "Borrowed c. 6,500 BC: learned from the islanders on arrival; adapted to Aquiline Oldtongue sounds as peta. Worked out by the sound changes.",
     "pos": "noun",
     "reviewed": true
    },
@@ -81559,7 +81559,7 @@
      "adaptedAs": "slasu",
      "from": "sub:slāsu",
      "fromId": "sub:slāsu",
-     "loanDate": -5600,
+     "loanDate": -6500,
      "type": "loan"
     },
     "form": "slasu",
@@ -81569,7 +81569,7 @@
     "id": "pe:slasu",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,600 BC: learned from the islanders on arrival; adapted to Aquiline Oldtongue sounds as slasu. Worked out by the sound changes.",
+    "notes": "Borrowed c. 6,500 BC: learned from the islanders on arrival; adapted to Aquiline Oldtongue sounds as slasu. Worked out by the sound changes.",
     "pos": "noun",
     "reviewed": true
    },
@@ -81711,7 +81711,7 @@
     "gloss": "kingdom, petty kingdom (the realm of one island's king)",
     "id": "ods:sakonθologo",
     "lang": "ods",
-    "notes": "A compound: \"king\" + \"realm\". The last part is the head. Coined c. 5,250 BC, when each island became a kingdom of its own under a rock king and a salt king. Each island built the same compound from its own words.",
+    "notes": "A compound: \"king\" + \"realm\". The last part is the head. Coined c. 6,100 BC, when each island became a kingdom of its own under a rock king and a salt king. Each island built the same compound from its own words.",
     "pos": "noun",
     "structure": "sakon-θologo",
     "hc": {
@@ -83385,7 +83385,7 @@
      "changes": [],
      "from": "sub:skeibru",
      "fromId": "sub:skeibru",
-     "loanDate": -5500,
+     "loanDate": -6400,
      "type": "loan"
     },
     "form": "skeibru",
@@ -83395,7 +83395,7 @@
     "id": "pe:skeibru",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,500 BC. It replaced the Aquiline Oldtongue word stranusto, which went out of use.",
+    "notes": "Borrowed c. 6,400 BC. It replaced the Aquiline Oldtongue word stranusto, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -83839,7 +83839,7 @@
      "changes": [],
      "from": "sub:maugevu",
      "fromId": "sub:maugevu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "maugvu",
@@ -84030,7 +84030,7 @@
      "changes": [],
      "from": "sub:skjāst",
      "fromId": "sub:skjāst",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "skjāst",
@@ -84737,7 +84737,7 @@
      "changes": [],
      "from": "sub:mōðu",
      "fromId": "sub:mōðu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "mōð",
@@ -86115,7 +86115,7 @@
      "changes": [],
      "from": "sub:brēslege",
      "fromId": "sub:brēslege",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "brēslege",
@@ -86125,7 +86125,7 @@
     "id": "pe:brēslege",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. The everyday word; the formal word is leve.",
+    "notes": "Borrowed c. 6,460 BC. The everyday word; the formal word is leve.",
     "pos": "noun",
     "reviewed": true
    },
@@ -86360,7 +86360,7 @@
      "changes": [],
      "from": "sub:fnǖl",
      "fromId": "sub:fnǖl",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnȳl",
@@ -86368,7 +86368,7 @@
     "gloss": "from, out of (+ dative)",
     "id": "pe:fnǖl",
     "lang": "pe",
-    "notes": "Borrowed c. 5,540 BC. Like the other native prepositions, it takes the dative.",
+    "notes": "Borrowed c. 6,440 BC. Like the other native prepositions, it takes the dative.",
     "pos": "prep"
    },
    "id": "pe:fnǖl"
@@ -86517,7 +86517,7 @@
      "changes": [],
      "from": "sub:fnēnes",
      "fromId": "sub:fnēnes",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnēnes",
@@ -86809,7 +86809,7 @@
      "changes": [],
      "from": "sub:skin",
      "fromId": "sub:skin",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "skin",
@@ -86818,7 +86818,7 @@
     "id": "pe:skin",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is kroto.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is kroto.",
     "pos": "verb",
     "reviewed": true
    },
@@ -87200,7 +87200,7 @@
      "changes": [],
      "from": "sub:auf",
      "fromId": "sub:auf",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "auf",
@@ -87210,7 +87210,7 @@
     "id": "pe:auf",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word santim, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word santim, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -87780,7 +87780,7 @@
      "changes": [],
      "from": "sub:ønd",
      "fromId": "sub:ønd",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ønd",
@@ -88640,7 +88640,7 @@
      "changes": [],
      "from": "sub:grōn",
      "fromId": "sub:grōn",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "grōn",
@@ -88760,7 +88760,7 @@
     "gloss": "collective ending: the whole body of, all the … together",
     "id": "ods:-gram",
     "lang": "ods",
-    "notes": "Worn down from the word for \"many, multitude\" when it followed a noun (\"ship-multitude\"), so that by c. 5,250 BC it was an ending that makes a word for a whole group. Each island wore it down in the same way. First found in the word for \"fleet\".",
+    "notes": "Worn down from the word for \"many, multitude\" when it followed a noun (\"ship-multitude\"), so that by c. 6,100 BC it was an ending that makes a word for a whole group. Each island wore it down in the same way. First found in the word for \"fleet\".",
     "pos": "suffix"
    },
    "id": "ods:-gram"
@@ -89011,7 +89011,7 @@
      "changes": [],
      "from": "sub:nūdad",
      "fromId": "sub:nūdad",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "nūdad",
@@ -89021,7 +89021,7 @@
     "id": "pe:nūdad",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word gre, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word gre, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -89142,7 +89142,7 @@
      "changes": [],
      "from": "sub:aurd",
      "fromId": "sub:aurd",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "aurd",
@@ -89619,7 +89619,7 @@
      "changes": [],
      "from": "sub:peird",
      "fromId": "sub:peird",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "peird",
@@ -89996,7 +89996,7 @@
      "changes": [],
      "from": "sub:nȫbrer",
      "fromId": "sub:nȫbrer",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "nø̄brer",
@@ -90239,7 +90239,7 @@
      "changes": [],
      "from": "sub:gēf",
      "fromId": "sub:gēf",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "gēf",
@@ -90293,7 +90293,7 @@
      "changes": [],
      "from": "sub:sjōs",
      "fromId": "sub:sjōs",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sjōs",
@@ -92243,7 +92243,7 @@
      "changes": [],
      "from": "sub:aumu",
      "fromId": "sub:aumu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "aum",
@@ -92522,7 +92522,7 @@
     "gloss": "fleet",
     "id": "oe:petagram",
     "lang": "oe",
-    "notes": "\"Ship\" + the collective ending (from the word for \"multitude\"), literally \"the whole body of ships\". Coined c. 5,250 BC, when the salt kings took command of the fleets of Old Wyk. Each island built the same word from its own parts.",
+    "notes": "\"Ship\" + the collective ending (from the word for \"multitude\"), literally \"the whole body of ships\". Coined c. 6,100 BC, when the salt kings took command of the fleets of Old Wyk. Each island built the same word from its own parts.",
     "pos": "noun",
     "structure": "peta+gram"
    },
@@ -93127,7 +93127,7 @@
      "changes": [],
      "from": "sub:gǖde",
      "fromId": "sub:gǖde",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "gȳde",
@@ -93136,7 +93136,7 @@
     "id": "pe:gǖde",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is ivekre.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is ivekre.",
     "pos": "verb/noun",
     "reviewed": true
    },
@@ -93776,7 +93776,7 @@
      "changes": [],
      "from": "sub:graute",
      "fromId": "sub:graute",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "graute",
@@ -93786,7 +93786,7 @@
     "id": "pe:graute",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is movon.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is movon.",
     "pos": "noun",
     "reviewed": true
    },
@@ -93995,7 +93995,7 @@
      "changes": [],
      "from": "sub:sauka",
      "fromId": "sub:sauka",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sauka",
@@ -94501,7 +94501,7 @@
      "changes": [],
      "from": "sub:ylt",
      "fromId": "sub:ylt",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ylt",
@@ -94800,7 +94800,7 @@
      "changes": [],
      "from": "sub:sāguskad",
      "fromId": "sub:sāguskad",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sāgskad",
@@ -95807,7 +95807,7 @@
      "changes": [],
      "from": "sub:brēnitrur",
      "fromId": "sub:brēnitrur",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "brēntrur",
@@ -96584,7 +96584,7 @@
      "changes": [],
      "from": "sub:beig",
      "fromId": "sub:beig",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "beig",
@@ -96792,7 +96792,7 @@
     "gloss": "House: a noble line, the kin of a ruling family",
     "id": "pe:slofvra",
     "lang": "pe",
-    "notes": "A contraction of ⟦pe:slofruvara⟧ \"household, family\" c. 5,550 BC. In the speech of the hall the middle syllable ru was dropped, giving slofvara, and weight-sensitive syncope (change 6) then took the next vowel, so the word has accent 2 (change 11). The full form stayed the word for any household; the short form came to mean a ruling family, a House.",
+    "notes": "A contraction of ⟦pe:slofruvara⟧ \"household, family\" c. 6,450 BC. In the speech of the hall the middle syllable ru was dropped, giving slofvara, and weight-sensitive syncope (change 6) then took the next vowel, so the word has accent 2 (change 11). The full form stayed the word for any household; the short form came to mean a ruling family, a House.",
     "pos": "noun"
    },
    "id": "pe:slofvra"
@@ -96857,7 +96857,7 @@
      "changes": [],
      "from": "sub:braund",
      "fromId": "sub:braund",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "braund",
@@ -97960,7 +97960,7 @@
      "changes": [],
      "from": "sub:grautrit",
      "fromId": "sub:grautrit",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "grautrit",
@@ -98170,7 +98170,7 @@
      "changes": [],
      "from": "sub:køsmi",
      "fromId": "sub:køsmi",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "køsmi",
@@ -98180,7 +98180,7 @@
     "id": "pe:køsmi",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word stristror, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word stristror, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -99114,7 +99114,7 @@
      "changes": [],
      "from": "sub:slautra",
      "fromId": "sub:slautra",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "slautra",
@@ -99123,7 +99123,7 @@
     "id": "pe:slautra",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word on, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word on, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -99163,7 +99163,7 @@
      "changes": [],
      "from": "sub:tyldut",
      "fromId": "sub:tyldut",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "tyldut",
@@ -99173,7 +99173,7 @@
     "id": "pe:tyldut",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The formal and holy word; the everyday word is piso.",
+    "notes": "Borrowed c. 6,440 BC. The formal and holy word; the everyday word is piso.",
     "pos": "noun",
     "reviewed": true
    },
@@ -99673,7 +99673,7 @@
      ],
      "from": "sub:kūrundu",
      "fromId": "sub:kūrundu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "kūrnd",
@@ -99682,7 +99682,7 @@
     "id": "pe:kūrnd",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word strixre, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word strixre, which went out of use.",
     "pos": "adj",
     "reviewed": true
    },
@@ -101070,7 +101070,7 @@
      ],
      "from": "sub:olvu",
      "fromId": "sub:olvu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "olv",
@@ -101080,7 +101080,7 @@
     "id": "pe:olv",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word floft, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word floft, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -102418,7 +102418,7 @@
      "changes": [],
      "from": "sub:fnǖkes",
      "fromId": "sub:fnǖkes",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnȳkes",
@@ -102428,7 +102428,7 @@
     "id": "pe:fnǖkes",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word mintes, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word mintes, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -102466,7 +102466,7 @@
      "changes": [],
      "from": "sub:gāp",
      "fromId": "sub:gāp",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "gāp",
@@ -102813,7 +102813,7 @@
      "changes": [],
      "from": "sub:ygru",
      "fromId": "sub:ygru",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ygru",
@@ -102823,7 +102823,7 @@
     "id": "pe:ygru",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is emspus.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is emspus.",
     "pos": "noun",
     "reviewed": true
    },
@@ -102975,7 +102975,7 @@
      ],
      "from": "sub:ēði",
      "fromId": "sub:ēði",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ēð",
@@ -102985,7 +102985,7 @@
     "id": "pe:ēð",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is θīkestriki.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is θīkestriki.",
     "pos": "noun",
     "reviewed": true
    },
@@ -103162,7 +103162,7 @@
      "changes": [],
      "from": "sub:slelve",
      "fromId": "sub:slelve",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "slelve",
@@ -103303,7 +103303,7 @@
      "changes": [],
      "from": "sub:fnīmuk",
      "fromId": "sub:fnīmuk",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnīmuk",
@@ -103694,7 +103694,7 @@
      ],
      "from": "sub:sempu",
      "fromId": "sub:sempu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "semp",
@@ -103703,7 +103703,7 @@
     "id": "pe:semp",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word spestron, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word spestron, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -104394,7 +104394,7 @@
      "changes": [],
      "from": "sub:dēst",
      "fromId": "sub:dēst",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "dēst",
@@ -104404,7 +104404,7 @@
     "id": "pe:dēst",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word strixo, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word strixo, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -104472,7 +104472,7 @@
      "changes": [],
      "from": "sub:heiginde",
      "fromId": "sub:heiginde",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "heiginde",
@@ -104482,7 +104482,7 @@
     "id": "pe:heiginde",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is stusla.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is stusla.",
     "pos": "noun",
     "reviewed": true
    },
@@ -106177,7 +106177,7 @@
      "changes": [],
      "from": "sub:ruspirdal",
      "fromId": "sub:ruspirdal",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ruspirdal",
@@ -106369,7 +106369,7 @@
      "changes": [],
      "from": "sub:hreisa",
      "fromId": "sub:hreisa",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "hreisa",
@@ -106710,7 +106710,7 @@
     "gloss": "kingdom, petty kingdom (the realm of one island's king)",
     "id": "pw:sagonθologe",
     "lang": "pw",
-    "notes": "A compound: \"king\" + \"realm\". The last part is the head. Coined c. 5,250 BC, when each island became a kingdom of its own under a rock king and a salt king. Each island built the same compound from its own words.",
+    "notes": "A compound: \"king\" + \"realm\". The last part is the head. Coined c. 6,100 BC, when each island became a kingdom of its own under a rock king and a salt king. Each island built the same compound from its own words.",
     "pos": "noun",
     "structure": "sagon-θologe"
    },
@@ -106775,7 +106775,7 @@
      "changes": [],
      "from": "sub:skǖf",
      "fromId": "sub:skǖf",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "skȳf",
@@ -107719,7 +107719,7 @@
      "changes": [],
      "from": "sub:skjȫtras",
      "fromId": "sub:skjȫtras",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "skjø̄tras",
@@ -107728,7 +107728,7 @@
     "gloss": "river",
     "id": "pe:skjȫtras",
     "lang": "pe",
-    "notes": "Borrowed c. 5,560 BC. The general word for a river; the old word ekh narrowed to \"small stream, brook\".",
+    "notes": "Borrowed c. 6,460 BC. The general word for a river; the old word ekh narrowed to \"small stream, brook\".",
     "pos": "noun"
    },
    "id": "pe:skjȫtras"
@@ -108051,7 +108051,7 @@
      "changes": [],
      "from": "sub:nōspa",
      "fromId": "sub:nōspa",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "nōspa",
@@ -108101,7 +108101,7 @@
      "changes": [],
      "from": "sub:brōrat",
      "fromId": "sub:brōrat",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "brōrat",
@@ -108305,7 +108305,7 @@
      "changes": [],
      "from": "sub:sevra",
      "fromId": "sub:sevra",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sevra",
@@ -108314,7 +108314,7 @@
     "gloss": "rite, holy ceremony",
     "id": "pe:sevra",
     "lang": "pe",
-    "notes": "Borrowed from the native language c. 5,540 BC, while the faith of the Drowned God was forming on Old Wyk: the islanders had rites before the settlers came, and the settlers took their word for them.",
+    "notes": "Borrowed from the native language c. 6,440 BC, while the faith of the Drowned God was forming on Old Wyk: the islanders had rites before the settlers came, and the settlers took their word for them.",
     "pos": "noun"
    },
    "id": "pe:sevra"
@@ -109055,7 +109055,7 @@
      "changes": [],
      "from": "sub:brǖgnu",
      "fromId": "sub:brǖgnu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "brȳgnu",
@@ -109063,7 +109063,7 @@
     "gloss": "serve, work for",
     "id": "pe:brǖgnu",
     "lang": "pe",
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word strosle, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word strosle, which went out of use.",
     "pos": "verb"
    },
    "id": "pe:brǖgnu"
@@ -109153,7 +109153,7 @@
      "changes": [],
      "from": "sub:ūgni",
      "fromId": "sub:ūgni",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "ūgni",
@@ -109163,7 +109163,7 @@
     "id": "pe:ūgni",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word oske, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word oske, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -109893,7 +109893,7 @@
      "changes": [],
      "from": "sub:auspemat",
      "fromId": "sub:auspemat",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "auspmat",
@@ -110458,7 +110458,7 @@
      "changes": [],
      "from": "sub:eitu",
      "fromId": "sub:eitu",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eit",
@@ -110643,7 +110643,7 @@
      "changes": [],
      "from": "sub:nōstel",
      "fromId": "sub:nōstel",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "nōstel",
@@ -110652,7 +110652,7 @@
     "id": "pe:nōstel",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word stremdrok, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word stremdrok, which went out of use.",
     "pos": "adj",
     "reviewed": true
    },
@@ -111069,7 +111069,7 @@
      "changes": [],
      "from": "sub:pol",
      "fromId": "sub:pol",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "pol",
@@ -111079,7 +111079,7 @@
     "id": "pe:pol",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is ildra.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is ildra.",
     "pos": "noun",
     "reviewed": true
    },
@@ -111340,7 +111340,7 @@
      "changes": [],
      "from": "sub:lēplek",
      "fromId": "sub:lēplek",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "lēplek",
@@ -111350,7 +111350,7 @@
     "id": "pe:lēplek",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is voktem.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is voktem.",
     "pos": "noun",
     "reviewed": true
    },
@@ -111836,7 +111836,7 @@
      "changes": [],
      "from": "sub:eigrale",
      "fromId": "sub:eigrale",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eigrale",
@@ -111845,7 +111845,7 @@
     "id": "pe:eigrale",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word strostrovos, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word strostrovos, which went out of use.",
     "pos": "adj",
     "reviewed": true
    },
@@ -111906,7 +111906,7 @@
      "changes": [],
      "from": "sub:gūb",
      "fromId": "sub:gūb",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "gūb",
@@ -111915,7 +111915,7 @@
     "id": "pe:gūb",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is vilor.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is vilor.",
     "pos": "verb",
     "reviewed": true
    },
@@ -111932,7 +111932,7 @@
      ],
      "from": "ods:fnȫθ",
      "fromId": "ods:fnȫθ",
-     "loanDate": -5000,
+     "loanDate": -6050,
      "type": "loan"
     },
     "form": "fnēθ sevre",
@@ -111940,7 +111940,7 @@
     "gloss": "the fnȫth rite: the holy drowning, in which a priest drowns one of the faithful and brings him back",
     "id": "pyk:fnēθ sevre",
     "lang": "pyk",
-    "notes": "An open compound: \"fnȫth\" + the word for \"rite\". The first part was borrowed from the speech of the drowned priests c. 5,000 BC, as the name of their rite spread through the islands; the verb itself stayed with the priests, and everyday speech still says \"drown\" for any drowning, holy or not.",
+    "notes": "An open compound: \"fnȫth\" + the word for \"rite\". The first part was borrowed from the speech of the drowned priests c. 6,050 BC, as the name of their rite spread through the islands; the verb itself stayed with the priests, and everyday speech still says \"drown\" for any drowning, holy or not.",
     "pos": "noun"
    },
    "id": "pyk:fnēθ sevre"
@@ -112143,7 +112143,7 @@
      "changes": [],
      "from": "sub:īd",
      "fromId": "sub:īd",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "īd",
@@ -113630,7 +113630,7 @@
      "changes": [],
      "from": "sub:svaulus",
      "fromId": "sub:svaulus",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "svaulus",
@@ -113882,7 +113882,7 @@
      "changes": [],
      "from": "sub:mon",
      "fromId": "sub:mon",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "mon",
@@ -113892,7 +113892,7 @@
     "id": "pe:mon",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is θīkatune.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is θīkatune.",
     "pos": "noun",
     "reviewed": true
    },
@@ -114054,7 +114054,7 @@
      "changes": [],
      "from": "sub:grein",
      "fromId": "sub:grein",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "grein",
@@ -114127,7 +114127,7 @@
      "changes": [],
      "from": "sub:kauklar",
      "fromId": "sub:kauklar",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "kauklar",
@@ -114136,7 +114136,7 @@
     "id": "pe:kauklar",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word solgron, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word solgron, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -114183,7 +114183,7 @@
      "changes": [],
      "from": "sub:skȫ",
      "fromId": "sub:skȫ",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "skø̄",
@@ -114192,7 +114192,7 @@
     "id": "pe:skȫ",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is sorsk.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is sorsk.",
     "pos": "verb",
     "reviewed": true
    },
@@ -115364,7 +115364,7 @@
      "changes": [],
      "from": "sub:slaug",
      "fromId": "sub:slaug",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "slaug",
@@ -115374,7 +115374,7 @@
     "id": "pe:slaug",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word terek, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word terek, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -115461,7 +115461,7 @@
      "changes": [],
      "from": "sub:tāprupet",
      "fromId": "sub:tāprupet",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "tāprupet",
@@ -115471,7 +115471,7 @@
     "id": "pe:tāprupet",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. The everyday word; the formal word is serle.",
+    "notes": "Borrowed c. 6,460 BC. The everyday word; the formal word is serle.",
     "pos": "noun",
     "reviewed": true
    },
@@ -115642,7 +115642,7 @@
      "changes": [],
      "from": "sub:evrek",
      "fromId": "sub:evrek",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "evrek",
@@ -115763,7 +115763,7 @@
      "changes": [],
      "from": "sub:eitral",
      "fromId": "sub:eitral",
-     "loanDate": -5500,
+     "loanDate": -6400,
      "type": "loan"
     },
     "form": "eitral",
@@ -115773,7 +115773,7 @@
     "id": "pe:eitral",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,500 BC. The everyday word; the formal word is noxθron.",
+    "notes": "Borrowed c. 6,400 BC. The everyday word; the formal word is noxθron.",
     "pos": "noun",
     "reviewed": true
    },
@@ -116141,7 +116141,7 @@
      "changes": [],
      "from": "sub:slīvek",
      "fromId": "sub:slīvek",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "slīvek",
@@ -117412,7 +117412,7 @@
     "gloss": "collective ending: the whole body of, all the … together",
     "id": "ork:-gram",
     "lang": "ork",
-    "notes": "Worn down from the word for \"many, multitude\" when it followed a noun (\"ship-multitude\"), so that by c. 5,250 BC it was an ending that makes a word for a whole group. Each island wore it down in the same way. First found in the word for \"fleet\".",
+    "notes": "Worn down from the word for \"many, multitude\" when it followed a noun (\"ship-multitude\"), so that by c. 6,100 BC it was an ending that makes a word for a whole group. Each island wore it down in the same way. First found in the word for \"fleet\".",
     "pos": "suffix"
    },
    "id": "ork:-gram"
@@ -119087,7 +119087,7 @@
      "changes": [],
      "from": "sub:bryrku",
      "fromId": "sub:bryrku",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "bryrk",
@@ -119269,7 +119269,7 @@
      "changes": [],
      "from": "sub:svaukludat",
      "fromId": "sub:svaukludat",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "svaukludat",
@@ -119310,7 +119310,7 @@
      "changes": [],
      "from": "sub:svǖbura",
      "fromId": "sub:svǖbura",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "svȳbura",
@@ -119361,7 +119361,7 @@
      "changes": [],
      "from": "sub:fnilluk",
      "fromId": "sub:fnilluk",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnilluk",
@@ -119370,7 +119370,7 @@
     "id": "pe:fnilluk",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word hembok, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word hembok, which went out of use.",
     "pos": "verb",
     "reviewed": true
    },
@@ -119887,7 +119887,7 @@
      "changes": [],
      "from": "sub:grør",
      "fromId": "sub:grør",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "grør",
@@ -120474,7 +120474,7 @@
      "changes": [],
      "from": "sub:ygg",
      "fromId": "sub:ygg",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ygg",
@@ -120483,7 +120483,7 @@
     "gloss": "man-eater; the man-eating demon tree",
     "id": "pe:ygg",
     "lang": "pe",
-    "notes": "Borrowed c. 5,540 BC from the native speech of Old Wyk, where it meant \"man-eater\". The settlers used it above all for the demon tree of the native tales.",
+    "notes": "Borrowed c. 6,440 BC from the native speech of Old Wyk, where it meant \"man-eater\". The settlers used it above all for the demon tree of the native tales.",
     "pos": "noun"
    },
    "id": "pe:ygg"
@@ -121492,7 +121492,7 @@
      "changes": [],
      "from": "sub:skātrer",
      "fromId": "sub:skātrer",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "skātrer",
@@ -121502,7 +121502,7 @@
     "id": "pe:skātrer",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word smus, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word smus, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -122158,7 +122158,7 @@
      "changes": [],
      "from": "sub:eidur",
      "fromId": "sub:eidur",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "eidur",
@@ -122653,7 +122653,7 @@
      "changes": [],
      "from": "sub:āgelluk",
      "fromId": "sub:āgelluk",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "āgelluk",
@@ -123225,7 +123225,7 @@
      "changes": [],
      "from": "sub:fnaud",
      "fromId": "sub:fnaud",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fnaud",
@@ -123251,7 +123251,7 @@
      "changes": [],
      "from": "sub:pausle",
      "fromId": "sub:pausle",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "pausle",
@@ -123261,7 +123261,7 @@
     "id": "pe:pausle",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word grixnel, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word grixnel, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -123968,7 +123968,7 @@
      ],
      "from": "sub:børdada",
      "fromId": "sub:børdada",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "børdda",
@@ -123978,7 +123978,7 @@
     "id": "pe:børdda",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word olso, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word olso, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -124081,7 +124081,7 @@
      "adaptedAs": "θølf",
      "from": "sub:θølfa",
      "fromId": "sub:θølfa",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "θølf",
@@ -124091,7 +124091,7 @@
     "id": "pe:θølf",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC: learned by children from their mothers. Unknown Western Substrate θølfa loses its final -a because it ends in a heavy syllable. Pushed the inherited sulga up into formal use (\"the heavens\").",
+    "notes": "Borrowed c. 6,440 BC: learned by children from their mothers. Unknown Western Substrate θølfa loses its final -a because it ends in a heavy syllable. Pushed the inherited sulga up into formal use (\"the heavens\").",
     "pos": "noun",
     "reviewed": true
    },
@@ -124802,7 +124802,7 @@
      "changes": [],
      "from": "sub:bryk",
      "fromId": "sub:bryk",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "bryk",
@@ -124872,7 +124872,7 @@
      "changes": [],
      "from": "sub:isvi",
      "fromId": "sub:isvi",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "isvi",
@@ -125356,7 +125356,7 @@
      "changes": [],
      "from": "sub:sōlt",
      "fromId": "sub:sōlt",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "sōlt",
@@ -125481,7 +125481,7 @@
      "changes": [],
      "from": "sub:auθ",
      "fromId": "sub:auθ",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "auθ",
@@ -125491,7 +125491,7 @@
     "id": "pe:auθ",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word suve, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word suve, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -126014,7 +126014,7 @@
      "changes": [],
      "from": "sub:hreip",
      "fromId": "sub:hreip",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "hreip",
@@ -126037,7 +126037,7 @@
      "changes": [],
      "from": "sub:fjēgnunne",
      "fromId": "sub:fjēgnunne",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fjēgnunne",
@@ -127156,7 +127156,7 @@
      "changes": [],
      "from": "sub:fjeitlubi",
      "fromId": "sub:fjeitlubi",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "fjeitlubi",
@@ -127166,7 +127166,7 @@
     "id": "pe:fjeitlubi",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. It replaced the Aquiline Oldtongue word gruska, which went out of use.",
+    "notes": "Borrowed c. 6,440 BC. It replaced the Aquiline Oldtongue word gruska, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -128047,7 +128047,7 @@
      "changes": [],
      "from": "sub:ēp",
      "fromId": "sub:ēp",
-     "loanDate": -5560,
+     "loanDate": -6460,
      "type": "loan"
     },
     "form": "ēp",
@@ -128057,7 +128057,7 @@
     "id": "pe:ēp",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,560 BC. It replaced the Aquiline Oldtongue word strispes, which went out of use.",
+    "notes": "Borrowed c. 6,460 BC. It replaced the Aquiline Oldtongue word strispes, which went out of use.",
     "pos": "noun",
     "reviewed": true
    },
@@ -129227,7 +129227,7 @@
      "changes": [],
      "from": "sub:ȫlt",
      "fromId": "sub:ȫlt",
-     "loanDate": -5540,
+     "loanDate": -6440,
      "type": "loan"
     },
     "form": "ø̄lt",
@@ -129236,7 +129236,7 @@
     "id": "pe:ȫlt",
     "lang": "pe",
     "needsReview": false,
-    "notes": "Borrowed c. 5,540 BC. The everyday word; the formal word is sloves.",
+    "notes": "Borrowed c. 6,440 BC. The everyday word; the formal word is sloves.",
     "pos": "verb/noun",
     "reviewed": true
    },
@@ -129811,98 +129811,6 @@
    "year": -3500
   }
  },
- "timeline": {
-  "t06": {
-   "at": "2026-11-18T06:50:33.977Z",
-   "deleted": true,
-   "id": "t06"
-  },
-  "t31": {
-   "at": "2026-11-20T08:49:39.685Z",
-   "ev": {
-    "r": [
-     "The Iron Islands"
-    ],
-    "t": "The Iron Price",
-    "x": "The iron price takes hold in ironman culture. A warrior is revered for taking his possessions by force from the foes he has defeated, rather than buying them with coin, which the ironmen call the gold price. The phrase first meant \"paid for in iron (blades)\", the opposite of paying in gold.",
-    "y": -4350
-   },
-   "id": "t31"
-  },
-  "umwoqrah6": {
-   "at": "2026-11-20T08:52:56.399Z",
-   "ev": {
-    "r": [
-     "The Iron Islands"
-    ],
-    "t": "The Greyirons Invent Steel",
-    "x": "Greyiron smiths learn that heating iron for a long time in packed charcoal makes it hard. This is how the Greyirons stay ahead once they lose their monopoly on smelting.",
-    "y": -4200
-   },
-   "id": "umwoqrah6"
-  },
-  "t23": {
-   "at": "2026-11-18T07:49:31.149Z",
-   "ev": {
-    "r": [
-     "The North",
-     "The Riverlands"
-    ],
-    "t": "The fall of the Warg King",
-    "x": "As the Starks continue to extend their power over the Wolfswood, the Warg King, a powerful rival king of the Wolfswood, is defeated. The Blackwoods, vassals of the Warg King, are driven out of the North by the Kings of Winter. The Blackwoods find a new home in the Riverlands.",
-    "y": -4600
-   },
-   "id": "t23"
-  },
-  "umwoqxg36": {
-   "at": "2026-11-20T09:00:43.492Z",
-   "ev": {
-    "r": [
-     "The Iron Islands"
-    ],
-    "t": "The Greyirons start quenching their steel",
-    "x": "Greyiron smiths learn that plunging hot steel into seawater makes it much harder. For the ironborn this would be “drowning the blade”, which gives the craft a religious meaning: the blade dies and rises stronger. The word for steel is coined, a compound meaning “drowned iron”.",
-    "y": -4000
-   },
-   "id": "umwoqxg36"
-  },
-  "t14": {
-   "at": "2026-11-18T07:48:59.795Z",
-   "ev": {
-    "r": [
-     "The Iron Islands"
-    ],
-    "t": "The island kingsmoots",
-    "x": "The drowned priests establish a new law of succession in the name of the Drowned God: the island kingsmoots. When a rock or salt king dies, each petty kingdom of the Iron Islands gathers all its captains to choose the new king, rather than the crown passing by inheritance.",
-    "y": -4750
-   },
-   "id": "t14"
-  },
-  "umwoqy8su": {
-   "at": "2026-11-20T09:00:36.039Z",
-   "ev": {
-    "r": [
-     "The Iron Islands"
-    ],
-    "t": "The Greyirons start tempering their steel",
-    "x": "Greyiron smiths learn to gently reheat a quenched blade so that it bends instead of snapping.",
-    "y": -3800
-   },
-   "id": "umwoqy8su"
-  },
-  "t05": {
-   "at": "2026-11-18T06:49:58.889Z",
-   "ev": {
-    "r": [
-     "The Iron Islands",
-     "The Riverlands"
-    ],
-    "t": "The Grey King settles Old Wyk",
-    "x": "The Grey King builds a longship from a massive weirwood he had felled, and sails out from the Cape of Eagles in the Riverlands with a group of First Men to settle Old Wyk. The boat's hull is flipped and refashioned into a longhouse. The First Men mix with the natives, and the two populations combine to create ironborn culture. They begin speaking Proto-Eldwykish. They still trade with the mainland First Men: bronze and grain come in; fish, salt and hides go out. When the Grey King dies, leadership passes to his son, creating a hereditary kingship on Old Wyk.\n\nThe Grey King is mythologised over time, and his name is forgotten. The weirwood he cut down for his longship becomes a demon named Ygg. The remains of the Nagga that the Grey King is said to have slain are in truth the hull of the longship: all its wood rotted away but the weirwood ribs, which turned to stone. The tale of the Grey King slaying a great beast became two stories, of his slaying Ygg and of his slaying the Nagga. The merling the Grey King took to wife was in truth a native woman with the blood of the Deep Ones in her.",
-    "y": -5600
-   },
-   "id": "t05"
-  }
- },
+ "timeline": {},
  "quotes": {}
 }
