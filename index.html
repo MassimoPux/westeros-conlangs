@@ -2226,7 +2226,7 @@ async function startDb(){
  try{const u=await window.claude.use('user'); const c=u&&u.can?await u.can('data.write'):null; CANWRITE=c!==false;}catch(x){CANWRITE=true}
  let got={words:false,langs:false};
  const timer=setTimeout(()=>{if(DBSTATE==='loading'){DBSTATE='slow'; softRender();}},10000);
- const done=k=>{got[k]=true; if(got.words&&got.langs){clearTimeout(timer); DBSTATE='ready';}};
+ const done=k=>{got[k]=true; if(got.words&&got.langs&&DBSTATE!=='ready'){clearTimeout(timer); DBSTATE='ready'; if(!REFT){if(EDITING) PENDING=true; else softRender();}}}; // re-draw once, so edit controls appear even when no saved edit changed anything
  DB.collection('words').onSnapshot(s=>{OV.words={...SEED.words}; s.docs.forEach(d=>{const x=d.data(); if(x&&x.id) OV.words[x.id]=x}); if(!s.metadata.fromCache) done('words'); refresh('words');},
   e=>{clearTimeout(timer); DBSTATE='error'; toast('Saved edits could not be loaded ('+e.code+').',true); softRender();});
  DB.collection('quotes').onSnapshot(s=>{OV.quotes={...SEED.quotes}; s.docs.forEach(d=>{const x=d.data(); if(x&&x.id) OV.quotes[x.id]=x}); refresh('quotes');},()=>{});
