@@ -3143,7 +3143,7 @@ function timelineList(){
   const e=r.e;
   if(r.k==='end'){ out+=`<li class="tl-end">${gut(ix)}<div class="tl-date">${tlYear(e.y2)}</div><div class="tl-body"><span class="tl-sw" style="--c:${col(r.sp.n)}"></span>End of “${esc(e.t||'')}” <span class="ety">(began ${tlYear(e.y)})</span></div></li>`; return; }
   const rr=e.r||[]; const tags=rr.includes('all')?['All of Westeros']:rr;
-  out+=`<li class="tl-ev">${gut(ix)}<div class="tl-date">${tlYear(e.y,e.y2)}</div><div class="tl-body"><b class="tl-t">${esc(e.t||'')}</b>${tlParas(e.x)}<div class="chips">${tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}${(e.g||[]).map(g=>`<span class="chip tl-tag">${esc(g)}</span>`).join('')}</div>${ed?`<div class="tl-btns"><button type="button" class="btn sm ghost" data-tledit="${esc(e.id)}">Edit</button><button type="button" class="btn sm ghost danger" data-tldel="${esc(e.id)}">Delete</button></div>`:''}</div></li>`;});
+  out+=`<li class="tl-ev">${gut(ix)}<div class="tl-date">${e.d?esc(e.d):tlYear(e.y,e.y2)}</div><div class="tl-body"><b class="tl-t">${esc(e.t||'')}</b>${tlParas(e.x)}<div class="chips">${tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}${(e.g||[]).map(g=>`<span class="chip tl-tag">${esc(g)}</span>`).join('')}</div>${ed?`<div class="tl-btns"><button type="button" class="btn sm ghost" data-tledit="${esc(e.id)}">Edit</button><button type="button" class="btn sm ghost danger" data-tldel="${esc(e.id)}">Delete</button></div>`:''}</div></li>`;});
  return out+'</ol>';
 }
 function timelineView(){
@@ -3165,6 +3165,7 @@ function tlEditor(id){
  <div class="fld-row"><label class="fld"><span>Year (the first year, if it lasted a while)</span><input id="tl-y" type="number" min="0" step="1" inputmode="numeric" value="${Math.abs(e.y)}" required></label>
  <label class="fld"><span>Until (leave empty for a single date)</span><input id="tl-y2" type="number" min="0" step="1" inputmode="numeric" value="${e.y2!=null?Math.abs(e.y2):''}"></label>
  <label class="fld"><span>Before or after the Conquest</span><select id="tl-bc"><option value="bc"${e.y<0?' selected':''}>BC</option><option value="ac"${e.y>=0?' selected':''}>AC</option></select></label></div>
+ <label class="fld"><span>Date as shown (optional, such as “After the Andals”; the year above still sets the order)</span><input id="tl-d" value="${esc(e.d||'')}"></label>
  <label class="fld"><span>Title</span><input id="tl-t" value="${esc(e.t||'')}" required></label>
  <label class="fld"><span>What happened</span><textarea id="tl-x" rows="9">${esc(e.x||'')}</textarea><small class="ety">Leave a blank line between paragraphs.</small></label>
  <div class="fld"><span>Regions</span><div class="tl-regs"><label><input type="checkbox" id="tl-all"${all?' checked':''}> All of Westeros</label>${T.regions.map(r=>`<label><input type="checkbox" data-reg="${esc(r)}"${rr.includes(r)?' checked':''}${all?' disabled':''}> ${esc(r)}</label>`).join('')}</div></div>
@@ -3184,7 +3185,7 @@ function tlEditor(id){
    const nid=id||('u'+Date.now().toString(36));
    const btn=$('tl-save'); btn.disabled=true; btn.textContent='Saving…';
    const g=[...d.querySelectorAll('[data-tag]:checked')].map(c=>c.dataset.tag); $('tl-g').value.split(',').map(v=>v.trim()).filter(Boolean).forEach(v=>{if(!g.includes(v)) g.push(v)});
-   try{await write(DB.collection('timeline').doc(nid),{id:nid,ev:{y,...(y2!=null?{y2}:{}),t,x:$('tl-x').value.replace(/\r/g,'').trim(),r,g},at:nowIso()}); d.close(); toast(id?'Saved':'Event added');}
+   try{await write(DB.collection('timeline').doc(nid),{id:nid,ev:{y,...(y2!=null?{y2}:{}),...($('tl-d').value.trim()?{d:$('tl-d').value.trim()}:{}),t,x:$('tl-x').value.replace(/\r/g,'').trim(),r,g},at:nowIso()}); d.close(); toast(id?'Saved':'Event added');}
    catch(err){btn.disabled=false; btn.textContent='Save'; toast(errMsg(err),true);}
   });
  });

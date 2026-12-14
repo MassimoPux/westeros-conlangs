@@ -333487,10 +333487,24 @@
     ]
    },
    {
+    "id": "n_elderwar",
+    "y": -6850,
+    "y2": -6000,
+    "t": "The First Men, the children and the giants in the North",
+    "x": "As the First Men spread north they fight the children of the forest over the felling of weirwoods, and drive the giants north. The fighting is raids and feuds, not one long war. A giant's barrow near Long Lake holds obsidian arrowheads, so the children and the giants fought each other too.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "War",
+     "Magic"
+    ]
+   },
+   {
     "id": "e_neckflood",
     "y": -6800,
     "t": "The Neck is flooded",
-    "x": "The Neck is flooded and becomes a marsh, cutting the settlers of the North off from the south.",
+    "x": "The Neck is flooded and becomes a marsh, cutting the settlers of the North off from the south. Legend says the children of the forest called the Hammer of the Waters to break the Neck, as they had the Arm of Dorne, from where the Children's Tower of Moat Cailin now stands.",
     "r": [
      "The North",
      "The Riverlands"
@@ -333513,6 +333527,34 @@
     ]
    },
    {
+    "id": "n_crannogtrade",
+    "y": -6800,
+    "t": "Trade across the Neck through crannog middlemen",
+    "x": "The flooded Neck is never fully closed. Goods pass along the causeway and through the bogs, and the crannogmen act as middlemen between the North and the Trident.\n\nWords travel the same way. A southron word is first borrowed into crannog speech, and the other Norteric languages then borrow the crannog form, not the southron one.",
+    "r": [
+     "The North",
+     "The Riverlands"
+    ],
+    "g": [
+     "Economy",
+     "Language"
+    ],
+    "d": "c. 6,800 BC onward"
+   },
+   {
+    "id": "n_greatbarrow",
+    "y": -6700,
+    "t": "The Great Barrow is raised",
+    "x": "The First Men settle the Barrowlands and raise the Great Barrow. Later Barrow Kings claim descent from the \"First King\" buried there.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Legend"
+    ]
+   },
+   {
     "id": "t05",
     "y": -6500,
     "y2": -6450,
@@ -333526,6 +333568,19 @@
      "Settlement",
      "Language",
      "Legend"
+    ]
+   },
+   {
+    "id": "n_moat",
+    "y": -6500,
+    "t": "Moat Cailin is raised",
+    "x": "The First Men raise Moat Cailin, a basalt fortress at the northern edge of the Neck. It marks the border between the crannogmen of the Neck and the people of the Barrowlands.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Technology"
     ]
    },
    {
@@ -333602,6 +333657,20 @@
     "x": "Old Wyk's people settle Great Wyk. They soon begin speaking Proto-Wykish.",
     "r": [
      "The Iron Islands"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "n_sisters",
+    "y": -6300,
+    "t": "The Three Sisters are settled",
+    "x": "Settlers from the coasts of the Barrowlands and the White Knife reach the Three Sisters. The isles face the Vale across the Bite, and become a meeting place of northern and Valic speech.",
+    "r": [
+     "The North",
+     "The Vale"
     ],
     "g": [
      "Settlement",
@@ -333783,6 +333852,32 @@
     ]
    },
    {
+    "id": "n_skagos",
+    "y": -5800,
+    "t": "Skagos is settled",
+    "x": "Settlers from the Grey Cliffs cross to Skagos, which they name for the stone of the island. The stoneborn live in caves and mountain holds, and meet the giants who still live there. Cut off by the sea, Skagosi becomes one of the most conservative languages of the North.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "n_barrowkings",
+    "y": -5600,
+    "t": "The Barrow Kings rise",
+    "x": "The Barrow Kings rise in the Barrowlands and style themselves Kings of the First Men. Barrowton becomes the first great centre of the North, and its speech the most respected.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "Language"
+    ]
+   },
+   {
     "id": "e_istrade",
     "y": -5500,
     "t": "Trade between the islands",
@@ -333793,6 +333888,47 @@
     "g": [
      "Economy",
      "To be written"
+    ]
+   },
+   {
+    "id": "n_runes",
+    "y": -5500,
+    "t": "Runes in the North",
+    "x": "The First Men of the North carve runes on barrows, standing stones and ring forts. These inscriptions are the oldest written record of the Norteric languages. Runes are only ever cut in stone.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Culture",
+     "Language",
+     "Technology"
+    ]
+   },
+   {
+    "id": "n_beyond",
+    "y": -5400,
+    "y2": -5000,
+    "t": "Settlement beyond the Wall line",
+    "x": "The First Men push past the line where the Wall would stand, into the Haunted Forest, along the Frozen Shore and into the valley of the Thenns.",
+    "r": [
+     "The North",
+     "Beyond the Wall"
+    ],
+    "g": [
+     "Settlement"
+    ]
+   },
+   {
+    "id": "n_bearisland",
+    "y": -5200,
+    "t": "A Woodfoot branch settles Bear Island",
+    "x": "A younger line of the Woodfoots, a house of the Wolfswood, takes Bear Island.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Politics"
     ]
    },
    {
@@ -333823,6 +333959,21 @@
     ]
    },
    {
+    "id": "n_watch",
+    "y": -4990,
+    "t": "The Night's Watch, the Nightfort and Brandon's Gift",
+    "x": "The Night's Watch is founded to guard the realms of men, with the Nightfort as its first castle. Brandon the Builder grants the land south of the Wall to the Watch as Brandon's Gift.\n\nThe children of the forest give the Watch a hundred obsidian daggers every year. The Watch takes men from all over the North, and its castles become places where many kinds of northern speech meet.",
+    "r": [
+     "The North",
+     "Beyond the Wall"
+    ],
+    "g": [
+     "Politics",
+     "Magic",
+     "Language"
+    ]
+   },
+   {
     "id": "t17",
     "y": -4970,
     "t": "The Long Night ends",
@@ -333832,6 +333983,22 @@
     ],
     "g": [
      "Disaster"
+    ]
+   },
+   {
+    "id": "n_wall",
+    "y": -4950,
+    "t": "The Wall is completed",
+    "x": "The Wall is finished after Brandon the Builder's lifetime. Legend says the children's magic and the giants' strength helped raise it. The giants withdraw beyond it.\n\nThe Wall splits the First Men of the North in two. The speech of the free folk beyond it is cut off from the south and changes slowly.",
+    "r": [
+     "The North",
+     "Beyond the Wall"
+    ],
+    "g": [
+     "Politics",
+     "Language",
+     "Magic",
+     "Legend"
     ]
    },
    {
@@ -333848,6 +334015,18 @@
     ]
    },
    {
+    "id": "n_redkings",
+    "y": -4850,
+    "t": "The Boltons become the Red Kings",
+    "x": "House Bolton establishes itself as the Red Kings of the Dreadfort.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics"
+    ]
+   },
+   {
     "id": "t14",
     "y": -4800,
     "t": "The island kingsmoots",
@@ -333858,6 +334037,65 @@
     "g": [
      "Politics",
      "Religion"
+    ]
+   },
+   {
+    "id": "n_nightsking",
+    "y": -4800,
+    "t": "The Night's King",
+    "x": "The thirteenth Lord Commander of the Night's Watch rules from the Nightfort as the Night's King for thirteen years. Brandon the Breaker, King of Winter, and Joramun, King-Beyond-the-Wall, overthrow him. His name is struck from every record, and is never spoken again.",
+    "r": [
+     "The North",
+     "Beyond the Wall"
+    ],
+    "g": [
+     "Politics",
+     "Magic",
+     "Legend",
+     "Language"
+    ]
+   },
+   {
+    "id": "n_marshkings",
+    "y": -4800,
+    "t": "The Marsh Kings unite the Neck",
+    "x": "The Marsh Kings unite the crannogmen of the Neck under one rule, with Greywater Watch as their seat. The dialects of the Neck draw together.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "Language"
+    ]
+   },
+   {
+    "id": "n_watchcastles",
+    "y": -4800,
+    "y2": -4000,
+    "t": "The Watch builds its castles",
+    "x": "The Watch builds castles along the Wall, Eastwatch among them. Eastwatch faces Skagos across the sea.",
+    "r": [
+     "The North",
+     "Beyond the Wall"
+    ],
+    "g": [
+     "Politics",
+     "Technology"
+    ]
+   },
+   {
+    "id": "n_wolfswood",
+    "y": -4800,
+    "y2": -4600,
+    "t": "The Stark campaigns in the Wolfswood",
+    "x": "The Starks campaign to bring the Wolfswood under their rule. It is home to many houses and kings: the Warg King with his Blackwood vassals, the Greenwood kings, the Glover kings and the Woodfoot kings. The Woodish dialects lose their independence.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "War",
+     "Language"
     ]
    },
    {
@@ -333900,10 +334138,48 @@
     ]
    },
    {
+    "id": "n_towers",
+    "y": -4700,
+    "t": "House Towers rules the Grey Cliffs",
+    "x": "House Towers rises as the kings of the Grey Cliffs.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics"
+    ]
+   },
+   {
+    "id": "n_glover",
+    "y": -4700,
+    "t": "The Glover kings bend the knee",
+    "x": "The Glover kings become vassals of the Starks and keep Deepwood Motte.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "War"
+    ]
+   },
+   {
+    "id": "n_woodfootend",
+    "y": -4680,
+    "t": "The mainland Woodfoots die out",
+    "x": "The line of the Woodfoots in the Wolfswood dies out. Their branch on Bear Island survives and rules the island as its kings. Bearish goes its own way from the Woodish dialects of the mainland.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "Language"
+    ]
+   },
+   {
     "id": "t23",
     "y": -4600,
     "t": "The fall of the Warg King",
-    "x": "As the Starks continue to extend their power over the Wolfswood, the Warg King, a powerful rival king of the Wolfswood, is defeated. The Blackwoods, vassals of the Warg King, are driven out of the North by the Kings of Winter. The Blackwoods find a new home in the Riverlands.",
+    "x": "The Starks defeat the Warg King of Sea Dragon Point, a rival king of the Wolfswood descended from a union of a child of the forest and a First Man. The children and their greenseers fight for him. He is remembered as a monster for breaking the three taboos of skinchanging: eating human flesh, mating as a beast and taking a human body.\n\nHe dies with his sons, wolves, wargs and greenseers, and the Starks take his daughters as wives. The Blackwoods, his vassals, are driven out of the North and find a new home in the Riverlands, where they keep the old gods.",
     "r": [
      "The North",
      "The Riverlands"
@@ -333927,6 +334203,60 @@
     "g": [
      "War",
      "Economy"
+    ]
+   },
+   {
+    "id": "n_hornwood",
+    "y": -4600,
+    "t": "The Boltons vassalise the Hornwoods",
+    "x": "The Red Kings make House Hornwood their vassals.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "War"
+    ]
+   },
+   {
+    "id": "n_reaving",
+    "y": -4600,
+    "t": "Ironborn reavers on the Stony Shore and Bear Island",
+    "x": "Ironborn reavers raid the Stony Shore, Cape Kraken and Bear Island again and again. The coastal languages of the west of the North begin to borrow ironborn words.",
+    "r": [
+     "The North",
+     "The Iron Islands"
+    ],
+    "g": [
+     "War",
+     "Language"
+    ]
+   },
+   {
+    "id": "n_childrenwane",
+    "y": -4600,
+    "y2": -2250,
+    "t": "The children dwindle",
+    "x": "Contact with the children of the forest grows rarer. They withdraw from the Wolfswood and keep to the bogs of the Neck and the deepest forests, and the crannogmen keep the closest ties with them. Their yearly gift of obsidian to the Watch lapses c. 4,000 BC.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Magic",
+     "Society"
+    ]
+   },
+   {
+    "id": "n_seadragon",
+    "y": -4590,
+    "t": "Sea Dragon Point is shunned",
+    "x": "After the fall of the Warg King, his lands at Sea Dragon Point are left empty. The place is shunned for the atrocities committed there.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Society",
+     "Legend"
     ]
    },
    {
@@ -333966,6 +334296,47 @@
     "g": [
      "Technology",
      "Politics"
+    ]
+   },
+   {
+    "id": "n_flintcadets",
+    "y": -4500,
+    "t": "The Flints found cadet branches",
+    "x": "The Flints of the mountains, the senior line, send younger sons to found branches at Flint's Finger on the west coast and Widow's Watch on the Bite. They carry mountain speech to both coasts.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "n_hardhome",
+    "y": -4500,
+    "t": "Hardhome is founded",
+    "x": "The free folk found Hardhome, a harbour beyond the Wall. It trades with Skagos across the sea.",
+    "r": [
+     "Beyond the Wall"
+    ],
+    "g": [
+     "Settlement",
+     "Economy"
+    ]
+   },
+   {
+    "id": "n_pettykings",
+    "y": -4500,
+    "y2": -3700,
+    "t": "The Amber, Frost and Slate kings fall",
+    "x": "The Starks vanquish the Amber, Frost and Slate kings, among a score of lesser houses and petty kings.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "War"
     ]
    },
    {
@@ -334062,6 +334433,19 @@
     ]
    },
    {
+    "id": "n_boltontowers",
+    "y": -4300,
+    "t": "The Boltons vassalise House Towers",
+    "x": "The Red Kings make House Towers of the Grey Cliffs their vassals.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "War"
+    ]
+   },
+   {
     "id": "t33",
     "y": -4200,
     "t": "The Ryders bend the knee",
@@ -334102,7 +334486,7 @@
     "id": "t35",
     "y": -4100,
     "t": "The Barrow Kings bend the knee",
-    "x": "The Starks at last defeat the Barrow Kings and make them their vassals.",
+    "x": "The Starks at last defeat the Barrow Kings and make them their vassals. The Barrow King's daughter marries a Stark, and the Barrow line continues as the Dustins of Barrowton. The speech of the Stark court begins to level the dialects of the south-west.",
     "r": [
      "The North"
     ],
@@ -334110,6 +334494,20 @@
      "War",
      "Politics"
     ]
+   },
+   {
+    "id": "n_wintertown",
+    "y": -4100,
+    "t": "The winter towns",
+    "x": "Each winter, people from all over the North come to the winter town outside Winterfell, and to other winter towns, to shelter from the cold. These havens become melting pots where the speech of every part of the North mixes, and they spread words and features between the northern languages.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Society",
+     "Language"
+    ],
+    "d": "c. 4,100 BC onward"
    },
    {
     "id": "e_decline",
@@ -334135,6 +334533,47 @@
     "g": [
      "Politics",
      "To be written"
+    ]
+   },
+   {
+    "id": "n_flints",
+    "y": -4000,
+    "t": "The Flints of Flint's Finger bend the knee",
+    "x": "The Flints of Flint's Finger, next to the Barrowlands, become Stark vassals.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "War"
+    ]
+   },
+   {
+    "id": "n_giantsumber",
+    "y": -4000,
+    "t": "The last giants in the Umber lands",
+    "x": "The last giants south of the Wall die out in the Umber lands. The Umbers keep a tradition of giant blood, and words of the giants' speech in their own.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Magic",
+     "Language"
+    ]
+   },
+   {
+    "id": "n_tin",
+    "y": -4000,
+    "y2": -3000,
+    "t": "Tin and bronze trade across the Bite",
+    "x": "The North trades for tin and bronze across the Bite through the Three Sisters, and the east coast borrows words from Valic Oldtongue.",
+    "r": [
+     "The North",
+     "The Vale"
+    ],
+    "g": [
+     "Economy",
+     "Language"
     ]
    },
    {
@@ -334165,6 +334604,19 @@
     ]
    },
    {
+    "id": "n_lockes",
+    "y": -3900,
+    "t": "The Lockes bend the knee",
+    "x": "The Lockes are reduced from kings to vassals of the Starks. They keep Oldcastle and Woolfield.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "War"
+    ]
+   },
+   {
     "id": "t36",
     "y": -3800,
     "t": "The Fisher Kings bend the knee",
@@ -334190,6 +334642,58 @@
     ]
    },
    {
+    "id": "n_kingsnorth",
+    "y": -3800,
+    "t": "The Kings in the North",
+    "x": "The Starks take the style Kings in the North alongside Kings of Winter, marking the North as one realm.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics"
+    ]
+   },
+   {
+    "id": "n_bearfealty",
+    "y": -3750,
+    "t": "The Woodfoots of Bear Island bend the knee",
+    "x": "With the Stony Shore in Stark hands, the Woodfoot kings of Bear Island swear fealty to the Starks.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics"
+    ]
+   },
+   {
+    "id": "n_umbers",
+    "y": -3700,
+    "t": "The Umbers bend the knee",
+    "x": "With the south and both coasts secure, the Starks turn north, and the Umbers become their vassals. Until now they were independent allies of the Watch.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "War"
+    ]
+   },
+   {
+    "id": "n_skagosfree",
+    "y": -3700,
+    "y2": -2500,
+    "t": "Skagos stays independent",
+    "x": "The Skagosi cross the Bay of Seals to trade and raid, and keep contact with the free folk beyond the Wall: the title Magnar is used both on Skagos and among the Thenns. Skagos stays outside the Stark realm until after the Andals.",
+    "r": [
+     "The North",
+     "Beyond the Wall"
+    ],
+    "g": [
+     "Politics",
+     "Language"
+    ]
+   },
+   {
     "id": "t37",
     "y": -3600,
     "t": "Brandon the Shipwright and Brandon the Burner",
@@ -334199,6 +334703,100 @@
     ],
     "g": [
      "Politics"
+    ]
+   },
+   {
+    "id": "n_bearironborn",
+    "y": -3600,
+    "t": "The ironborn take Bear Island",
+    "x": "The ironborn invade Bear Island and extinguish the Woodfoots. Their vassals, the Mormonts among them, go into hiding or are taken as thralls. Bearish borrows many ironborn words, above all for ships, the sea and servitude.",
+    "r": [
+     "The North",
+     "The Iron Islands"
+    ],
+    "g": [
+     "War",
+     "Politics",
+     "Language"
+    ]
+   },
+   {
+    "id": "n_boltonwars",
+    "y": -3500,
+    "y2": -2600,
+    "t": "The Stark–Bolton wars",
+    "x": "Centuries of war between the Starks and the Red Kings. The west bank of the White Knife is contested, leaning Stark; the Locke lands are contested, leaning Bolton; and the southern Umber lands are pulled both ways.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "War",
+     "Politics"
+    ]
+   },
+   {
+    "id": "n_freefolk",
+    "y": -3500,
+    "t": "A free folk invasion is beaten",
+    "x": "A King-Beyond-the-Wall leads the free folk south and is beaten by the Starks and the Umbers.",
+    "r": [
+     "The North",
+     "Beyond the Wall"
+    ],
+    "g": [
+     "War"
+    ]
+   },
+   {
+    "id": "n_skagosgiants",
+    "y": -3500,
+    "t": "The last giants on Skagos",
+    "x": "The last giants of Skagos die out.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Magic"
+    ]
+   },
+   {
+    "id": "n_clans",
+    "y": -3400,
+    "t": "The mountain clans give nominal fealty",
+    "x": "The Norreys, Wulls, Knotts, Liddles, Harclays and the mountain Flints swear fealty to the Starks, but they are never fully ruled, and their fealty often lapses. Their speech keeps more of the old forms than any other on the mainland.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "Language"
+    ]
+   },
+   {
+    "id": "n_skane",
+    "y": -3300,
+    "t": "The Feast of Skane",
+    "x": "Skagosi raiders kill the men of Skane, carry off the women and feast on the dead for a fortnight. The island is empty from then on.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "War",
+     "Legend"
+    ]
+   },
+   {
+    "id": "n_bearlost",
+    "y": -2900,
+    "t": "The ironborn lose Bear Island",
+    "x": "The ironborn hold on Bear Island ends. How it ends is not yet decided.",
+    "r": [
+     "The North",
+     "The Iron Islands"
+    ],
+    "g": [
+     "Politics",
+     "War"
     ]
    },
    {
@@ -334212,6 +334810,240 @@
     "g": [
      "Settlement",
      "Technology"
+    ]
+   },
+   {
+    "id": "n_andvale",
+    "y": -2500,
+    "y2": -2430,
+    "t": "The Andals conquer the Vale",
+    "x": "The Andals land on the Fingers, and some First Men kings ally with them. Robar II Royce unites the First Men against them but is routed by Artys Arryn at the Battle of the Seven Stars, c. 2,440 BC. Those who will not submit flee to the Mountains of the Moon.",
+    "r": [
+     "The Vale"
+    ],
+    "g": [
+     "War",
+     "Settlement"
+    ]
+   },
+   {
+    "id": "n_bite",
+    "y": -2430,
+    "t": "Andal raids across the Bite",
+    "x": "From the new ports of the Vale, Andal raiders cross the Bite to the Three Sisters, the White Knife and the east coast of the North. This is the first contact between the Andals and the Norteric languages.",
+    "r": [
+     "The North",
+     "The Vale"
+    ],
+    "g": [
+     "War",
+     "Language"
+    ]
+   },
+   {
+    "id": "n_andriver",
+    "y": -2430,
+    "y2": -2250,
+    "t": "The Andals conquer the Riverlands",
+    "x": "Andal warlords come through the Bloody Gate and up the Trident, taking the river kingdoms one by one. Tristifer IV Mudd wins ninety-nine battles and loses his hundredth, to seven kings led by Armistead Vance, c. 2,300 BC. The Green Fork falls last. First Men refugees flee north into the Neck.",
+    "r": [
+     "The Riverlands"
+    ],
+    "g": [
+     "War",
+     "Settlement"
+    ]
+   },
+   {
+    "id": "n_childrenflee",
+    "y": -2400,
+    "y2": -2200,
+    "t": "Children flee north through the Neck",
+    "x": "Children of the forest fleeing the Andals pass north through the Neck, which holds against the invaders, and go on beyond the Wall.",
+    "r": [
+     "The North",
+     "The Riverlands",
+     "Beyond the Wall"
+    ],
+    "g": [
+     "Magic"
+    ]
+   },
+   {
+    "id": "n_wolfsden",
+    "y": -2280,
+    "t": "Jon Stark raises the Wolf's Den",
+    "x": "King Jon Stark drives Andal raiders from the White Knife and raises the Wolf's Den at its mouth. Stark cadet branches hold the castle and the lands around the river mouth.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "War",
+     "Politics"
+    ]
+   },
+   {
+    "id": "n_marshend",
+    "y": -2250,
+    "t": "The last Marsh King",
+    "x": "While the Marsh King fights the first Andal attacks from the south, King Rickard Stark, son of Jon, kills him and marries his daughter. The Neck joins the North, and the crannogmen hold it for the Starks.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "War",
+     "Politics"
+    ]
+   },
+   {
+    "id": "n_neckfail",
+    "y": -2250,
+    "y2": -2180,
+    "t": "The Andals fail in the Neck",
+    "x": "Andal warlords from the Green Fork try to cross the Neck again and again over two or three generations. The crannogmen and Moat Cailin destroy army after army; no one knows how many. Captured iron and steel come north.",
+    "r": [
+     "The North",
+     "The Riverlands"
+    ],
+    "g": [
+     "War",
+     "Technology"
+    ]
+   },
+   {
+    "id": "n_weeping",
+    "y": -2160,
+    "t": "The Battle of the Weeping Water",
+    "x": "Turning to the sea, the Andals land on the east coast of the North. King Theon Stark, the Hungry Wolf, with the Boltons beside him, kills the Andal warlord Argos Sevenstar at the Battle of the Weeping Water.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "War"
+    ]
+   },
+   {
+    "id": "n_andalos",
+    "y": -2150,
+    "t": "Theon Stark raids Andalos",
+    "x": "Theon Stark sails to Andalos and raids it, and takes the Three Sisters.",
+    "r": [
+     "The North",
+     "The Vale"
+    ],
+    "g": [
+     "War"
+    ]
+   },
+   {
+    "id": "n_relent",
+    "y": -2100,
+    "t": "The Andals give up on the North",
+    "x": "The Andals give up on conquering the North. It stays a land of the First Men and the old gods, and Andal words reach the Norteric languages only as loans.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Politics",
+     "Language"
+    ]
+   },
+   {
+    "id": "n_ryder",
+    "y": -2099,
+    "t": "The Ryder rebellion",
+    "x": "King Theon Stark puts down a rebellion in the Rills. The Ryders are extinguished, and the Ryswells, once their vassals, become lords of the Rills.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "War",
+     "Politics"
+    ],
+    "d": "After the Andals"
+   },
+   {
+    "id": "n_hoare",
+    "y": -2098,
+    "t": "Harrag Hoare invades the north-west",
+    "x": "Harrag Hoare, with new Andal support, invades Bear Island, the Stony Shore and Cape Kraken.",
+    "r": [
+     "The North",
+     "The Iron Islands"
+    ],
+    "g": [
+     "War"
+    ],
+    "d": "After the Andals"
+   },
+   {
+    "id": "n_skagoswar",
+    "y": -2097,
+    "t": "Brandon IX conquers Skagos",
+    "x": "King Brandon IX breaks the power of Skagos, burning its ships and forbidding the Skagosi the sea. Skagos is only nominally Stark from then on, and Skagosi is cut off further still.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "War",
+     "Politics",
+     "Language"
+    ],
+    "d": "After the Andals"
+   },
+   {
+    "id": "n_greystark",
+    "y": -2096,
+    "t": "The Greystark rebellion",
+    "x": "The Boltons, the Greystarks and the Lockes rise against the Starks. The Greystarks are extinguished, Woolfield is taken from the Lockes, and the Hornwoods from the Boltons.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "War",
+     "Politics"
+    ],
+    "d": "After the Andals"
+   },
+   {
+    "id": "n_karhold",
+    "y": -2095,
+    "t": "The Bolton and Towers rebellion; Karhold",
+    "x": "The Boltons rise again, joined by House Towers. The Towers are extinguished, and the northernmost Bolton lands are granted to Karlon Stark.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "War",
+     "Politics"
+    ],
+    "d": "After the Andals"
+   },
+   {
+    "id": "n_manderly",
+    "y": -2094,
+    "t": "The Manderlys come north",
+    "x": "The Manderlys arrive in the North and receive the Wolf's Den and the mouth of the White Knife, which Stark cadet branches held until then.",
+    "r": [
+     "The North",
+     "The Riverlands"
+    ],
+    "g": [
+     "Settlement",
+     "Politics"
+    ],
+    "d": "After the Andals"
+   },
+   {
+    "id": "n_lastchildren",
+    "y": -2000,
+    "t": "The last children south of the Wall",
+    "x": "The last children of the forest are seen south of the Wall, in the bogs of the Neck.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Magic"
     ]
    }
   ]
