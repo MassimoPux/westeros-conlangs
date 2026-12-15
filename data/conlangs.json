@@ -2930,7 +2930,7 @@
     "phonotactics": "| | Tridentine Oldtongue | Proto-Norteric |\n|---|---|---|\n| Syllable | (C)(C)(C)V(C) | (C)(C)(C)V(C)(C) |\n| Initial clusters | sk, sb, str, kr, gr, fr, θr, xr, ʃl | sk, sb, str, kr, gr, dr, fr, θr, xr, hl |\n| Final clusters | none | ft, mp, nt, ln, lm, lf, lg, rn, sθ, ks, kt, mk (*koft, femk, frūnt, riln, belm, dalf, θolg, tarn, gosθ*) |\n| Length | none | phonemic (from change 3) |\n| /h/ | between vowels and in *ha-* | at the start of a word or stem |\n\nMost words end in a consonant, because change 5 removed final vowels. Only one-syllable words (*ra*, *gra*, *fe*, *θā*, *θī*) and *faka*, *wargra* end in a vowel.",
     "morphology": "### Nouns\nFive cases, two numbers, no gender and no articles (*xrus* = \"a sword\" or \"the sword\").\n\n- **Nominative:** subject, citation form, predicate noun.\n- **Accusative:** direct object; also governed by *frel* \"until\" and *θrom* \"against\".\n- **Genitive:** possession, origin, material (\"of\", \"from\").\n- **Dative:** recipient, beneficiary, goal, purpose (\"to\", \"for\").\n- **Instrumental:** means (\"with\"), place (\"in, on, at\"), manner.\n\n**Stem classes.** A noun's old final vowel was lost at the end of the word (change 5) but survived before an ending, so it reappears in every case form. This gives six classes, which must be learnt with each noun: consonant (*hakon*), a (*θal*), e (*xrus*), i (*xeb*), o (*skag*) and u (*dalf*). See the noun table. Vowel-final nouns (*ra*, *gra*, *θā*, *wargra*) add the bare endings (*ram*, *ras*...). *faka* goes back to a consonant stem and takes the consonant endings (*fakam*).\n\nAfter a long vowel the instrumental *-k* is heard as *-x* (change 8): *θāx* \"by the moon\" sounds the same as *θāx* \"night\".\n\nAdjectives, demonstratives and quantifiers never change. A root can be noun, adjective or verb without change (*θal* \"darkness, dark\"; *θen* \"warm, warmth, be warm\").\n\n### Verbs\nVerbs do not change for person or number. The past is the stem plus its old final vowel and *-t* (*tunet*, *θolot*, *strikit*, *balat*); consonant stems add *-t* directly (*sīgert*, *halmikt*, *fakat*). The future is *ha-* + stem, the imperative is the bare stem.\n\n- **Verbal noun:** *-os* on the root, which keeps any vowel that only change 5 had removed: *tun* → *tunos*, *gosθ* → *gosaθos*, *salf* → *salafos*.\n- **Copula** *θol*: none in the present (*ob xrus θalak* \"I am the sword in the darkness\"); in the past and future *θolot* / *haθol* stands after the predicate.\n- **Progressive:** *θol* + verbal noun, with the object after it.\n\n### Pronouns\nThe possessives lost their i (G1): *obs*, *bars*, *sens*, *lors*, *gars*, *tors*. The subject pronoun is always stated.\n\n### Word formation\n- *-os*: verbal noun (an a-stem). Old abstract and place nouns in *-os* (*fakos* \"guard post\") are no longer made.\n- *-rik*: agent noun (an a-stem); the old stem vowel stays: *salferik* \"sleeper\", *fakarik* \"watcher\", *sīgerrik* \"deceiver\".\n- Compounds: stems joined with no linking sound; the last is the head (*θāxfaka* \"Night's Watch\", *strikhlor* \"dawn\").",
     "syntax": "| Feature | Tridentine Oldtongue | Proto-Norteric |\n|---|---|---|\n| Basic order | SOV | SOV |\n| Progressive | S O Aux VN | S Aux VN O (S1) |\n| Relative clauses | before the noun, no relative word | after the noun, introduced by *ud* \"that\", verb last (S2) |\n| Questions | in place or fronted, no marker | always fronted; *lox* opens every question (G2, S3) |\n| Negation | *fe* before the verb | *fe* before the verb |\n| Copula | left out in the present | left out in the present |\n| Adpositions | two postpositions | two postpositions (*frel*, *θrom*, with the accusative) |\n\n**Noun phrase:** demonstrative / possessive / quantifier, then adjective, then noun, then relative clause. Genitives come before their noun (*hakonis xrus* \"the king's sword\").\n\n**Questions:** *lox* + a clause with something missing asks for that thing (*Lox bar koft?* \"What do you take?\"). *lox* + a complete clause asks yes or no (*Lox bar xrusem koft?* \"Do you take the sword?\"). How and why are the case forms *loxok* and *loxor*. Where is *loxdros* \"what place\". When is *loxok* \"what time\" (from *lox* + *ok*), so *loxok* means both \"how\" and \"when\".\n\n**Interjections** stand at the start of the clause, after *lox* if there is one.\n\n**Coordination:** *siθ* \"and\". Two verbs with one subject share it: *ob hagosθ siθ hakeg*.",
-    "notes": "### History\n- c. 8,000 BC: the First Men cross the Arm of Dorne.\n- c. 7,400 BC: they reach the Riverlands; the people of the Trident speak Tridentine Oldtongue.\n- c. 6,900 BC: settlers from the Green Fork pass through the Neck and lose touch with the south. The bottleneck makes them one people, and their speech becomes Proto-Norteric.\n- Tridentine *kʷ* becomes *k* in Proto-Norteric but *p* in Aquiline Oldtongue, the language of the Cape of Eagles, so *k* in a Norteric word often answers to *p* in an Ironborn one (*kles* and *kles* \"yes\").\n- Every language of the Neck and of the lands north of it descends from Proto-Norteric.\n\n### Stem classes\nThe stem classes are not a grammar change but a side effect of change 5: a vowel at the end of a word was lost, while the same vowel before an ending was not. *xrusɛ* became *xrus*, but *xrusɛ-ma* became *xrusem*.\n\n### Words that sound the same\n- *θāx* \"night\" and *θāx* \"by the moon\" (instrumental of *θā*).\n- *θīx* \"day\" and *θīx* \"by the sun\" (instrumental of *θī*).\n- *gram* \"many\" and *gram* \"wolf\" (accusative of *gra*).\n- Nominative plural and dative singular in the vowel classes (*xruser* \"swords\" or \"to a sword\").\n\n### Names\n- **Mag Nuk** \"Great Speech\": the mixed tongue used between the giants and the First Men.\n- **Θenn**, the valley and its people: from *θenir* \"the warm ones\", worn down by long use.\n\n### Gaps\nOpen on purpose: numbers (*kūl* is the pronoun \"one\", as in \"one never knows\", not the numeral), comparison, conjunctions other than *siθ*, passive, reflexive, perfect tenses, negative pronouns."
+    "notes": "### History\n- c. 8,000 BC: the First Men cross the Arm of Dorne.\n- c. 7,400 BC: they reach the Riverlands; the people of the Trident speak Tridentine Oldtongue.\n- c. 6,900 BC: settlers from the Green Fork pass through the Neck and lose touch with the south. The bottleneck makes them one people, and their speech becomes Proto-Norteric.\n- c. 6,800 BC: the Neck is flooded and the settlers are cut off from the Trident, except for what the crannogmen pass through the bogs.\n- c. 6,700 to 6,600 BC: as the settlers spread into the Barrowlands and along the White Knife, a chain of changes wears down every word after its stressed first syllable (changes 2 to 6).\n- c. 6,450 BC: Proto-Norteric breaks up into Crannog, West Norteric and Central Norteric. Every daughter inherits all ten changes.\n- Tridentine *kʷ* becomes *k* in Proto-Norteric but *p* in Aquiline Oldtongue, the language of the Cape of Eagles, so *k* in a Norteric word often answers to *p* in an Ironborn one (*kles* and *kles* \"yes\").\n- Every language of the Neck and of the lands north of it descends from Proto-Norteric.\n\n### Why the sound changes came so fast\nProto-Norteric went through ten sound changes in about 430 years (c. 6,880 to 6,450 BC), much faster than its southern relatives. There are three reasons.\n\n- **One push, several steps.** Changes 2 to 6 are not five separate events. Strong stress on the first syllable wore down everything after it: sounds between vowels dropped out (2), the vowels left touching merged (3), second syllables lost their vowels (4), then final vowels went (5), and the last ŋ with them (6). They are bunched within about a century, c. 6,700 to 6,600 BC. Real languages have done the same: Old Irish lost its final and middle vowels within a century or two (c. 500 to 600 AD), and Proto-Norse reshaped almost every word the same way in about 300 years (c. 500 to 800 AD).\n- **A small, cut-off people.** The settlers who crossed the Neck were few, and after the flood of c. 6,800 BC nothing from the Trident held their speech in place. Small isolated groups change quickly.\n- **Mixed speech in a new land.** The settlers came from different villages of the Green Fork, and mixing dialects tends to strip endings and simplify. They also met the crannogmen, the children of the forest and the giants.\n\nOnce the North was settled, change slowed down: changes 7 to 9 (c. 6,560 to 6,450 BC) are spread more widely, and the daughters change at a more ordinary pace.\n\n### Stem classes\nThe stem classes are not a grammar change but a side effect of change 5: a vowel at the end of a word was lost, while the same vowel before an ending was not. *xrusɛ* became *xrus*, but *xrusɛ-ma* became *xrusem*.\n\n### Words that sound the same\n- *θāx* \"night\" and *θāx* \"by the moon\" (instrumental of *θā*).\n- *θīx* \"day\" and *θīx* \"by the sun\" (instrumental of *θī*).\n- *gram* \"many\" and *gram* \"wolf\" (accusative of *gra*).\n- Nominative plural and dative singular in the vowel classes (*xruser* \"swords\" or \"to a sword\").\n\n### Names\n- **Mag Nuk** \"Great Speech\": the mixed tongue used between the giants and the First Men.\n- **Θenn**, the valley and its people: from *θenir* \"the warm ones\", worn down by long use.\n\n### Gaps\nOpen on purpose: numbers (*kūl* is the pronoun \"one\", as in \"one never knows\", not the numeral), comparison, conjunctions other than *siθ*, passive, reflexive, perfect tenses, negative pronouns."
    },
    "soundChanges": [
     {
@@ -2981,7 +2981,7 @@
        }
       ]
      },
-     "date": -6850
+     "date": -6790
     },
     {
      "id": "2",
@@ -3013,7 +3013,7 @@
        }
       ]
      },
-     "date": -6800
+     "date": -6700
     },
     {
      "id": "3",
@@ -3032,7 +3032,7 @@
      "engine": {
       "kind": "hiatus"
      },
-     "date": -6750
+     "date": -6685
     },
     {
      "id": "4",
@@ -3052,7 +3052,7 @@
       "kind": "rootSyncope",
       "guard": true
      },
-     "date": -6700
+     "date": -6660
     },
     {
      "id": "5",
@@ -3085,7 +3085,7 @@
       "minSyl": 2,
       "guard": true
      },
-     "date": -6650
+     "date": -6630
     },
     {
      "id": "6",
@@ -3144,7 +3144,7 @@
        }
       ]
      },
-     "date": -6550
+     "date": -6560
     },
     {
      "id": "8",
@@ -3171,7 +3171,7 @@
        }
       ]
      },
-     "date": -6500
+     "date": -6510
     },
     {
      "id": "9",
