@@ -333596,6 +333596,18 @@
     ]
    },
    {
+    "id": "m_pnsplit",
+    "y": -6450,
+    "t": "Proto-Norteric splits in three",
+    "x": "As the First Men spread out from the Neck, Proto-Norteric breaks up into three branches: Crannog in the Neck, West Norteric in the Barrowlands, and Central Norteric along the White Knife.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Language"
+    ]
+   },
+   {
     "id": "e_tooth",
     "y": -6400,
     "y2": -6200,
@@ -333621,6 +333633,20 @@
     "g": [
      "Religion",
      "To be written"
+    ]
+   },
+   {
+    "id": "m_central",
+    "y": -6400,
+    "y2": -6300,
+    "t": "Central Norteric settlers reach the Bite",
+    "x": "Central Norteric speakers move down the White Knife to the shores of the Bite. By c. 6,300 BC the upriver and the coastal settlers have drifted apart: White Knife Norteric inland, and East Coastal Norteric on the coast.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
     ]
    },
    {
@@ -333664,20 +333690,6 @@
     ]
    },
    {
-    "id": "n_sisters",
-    "y": -6300,
-    "t": "The Three Sisters are settled",
-    "x": "Settlers from the coasts of the Barrowlands and the White Knife reach the Three Sisters. The isles face the Vale across the Bite, and become a meeting place of northern and Valic speech.",
-    "r": [
-     "The North",
-     "The Vale"
-    ],
-    "g": [
-     "Settlement",
-     "Language"
-    ]
-   },
-   {
     "id": "t11",
     "y": -6250,
     "y2": -6200,
@@ -333685,6 +333697,20 @@
     "x": "Old Wyk's people settle Orkmont. They soon begin speaking Proto-Orkish.",
     "r": [
      "The Iron Islands"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "m_kraken",
+    "y": -6250,
+    "y2": -6150,
+    "t": "Krakenish speakers settle Cape Kraken",
+    "x": "A group leaves the Barrowlands to the south-west and settles Cape Kraken. Their speech becomes Krakenish.",
+    "r": [
+     "The North"
     ],
     "g": [
      "Settlement",
@@ -333718,6 +333744,20 @@
     ]
    },
    {
+    "id": "m_rills",
+    "y": -6200,
+    "y2": -6100,
+    "t": "Rill Norteric speakers settle the Rills",
+    "x": "A second group leaves the Barrowlands to the west and north-west and settles the Rills. Their speech becomes Rill Norteric. The Barrowlands keep Barrowish.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
     "id": "e_trade",
     "y": -6150,
     "t": "Maritime trade",
@@ -333728,6 +333768,20 @@
     "g": [
      "Economy",
      "To be written"
+    ]
+   },
+   {
+    "id": "m_inland",
+    "y": -6150,
+    "y2": -6000,
+    "t": "Inland Norteric speakers move north of Winterfell",
+    "x": "White Knife Norteric splits: Winterish stays around Winterfell and Torrhen's Square, while Inland Norteric speakers move north into the lands between the Wolfswood and the Last River.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
     ]
    },
    {
@@ -333764,6 +333818,48 @@
     "x": "Orkmont's people settle Harlaw. Their speech, soon mixed with settlers from every isle, becomes Old Harlish.",
     "r": [
      "The Iron Islands"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "m_northrill",
+    "y": -6050,
+    "y2": -5950,
+    "t": "North Rill Norteric speakers move north-west",
+    "x": "Rill Norteric splits: Rillish stays in the Rills, while North Rill Norteric speakers keep going north-west, towards the Stony Shore and the western Wolfswood.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "m_eastcoast",
+    "y": -6050,
+    "y2": -5900,
+    "t": "North-East Coastal Norteric speakers move up the coast",
+    "x": "East Coastal Norteric splits: Bitish stays on the Bite, Widow's Watch included, while North-East Coastal Norteric speakers move north up the coast towards the Weeping Water and the Grey Cliffs.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "n_sisters",
+    "y": -6000,
+    "t": "The Three Sisters are settled",
+    "x": "Bitish speakers from the Bite coast settle the Three Sisters. The isles face the Vale across the Bite, and become a meeting place of northern and Valic speech.",
+    "r": [
+     "The North",
+     "The Vale"
     ],
     "g": [
      "Settlement",
@@ -333811,6 +333907,19 @@
     ]
    },
    {
+    "id": "m_inlandsplit",
+    "y": -6000,
+    "t": "Inland Norteric splits",
+    "x": "Inland Norteric splits into West Inland Norteric, towards the eastern Wolfswood and the northern mountains, and East Inland Norteric, towards the Last River and the Lonely Hills.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
     "id": "t18",
     "y": -5950,
     "y2": -5900,
@@ -333818,6 +333927,32 @@
     "x": "Great Wyk's people settle Saltcliffe. They soon begin speaking Proto-Saltish.",
     "r": [
      "The Iron Islands"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "m_shore",
+    "y": -5950,
+    "t": "Shorian and West Woodish part",
+    "x": "North Rill Norteric splits: Shorian on the Stony Shore, and West Woodish in the western Wolfswood.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "m_dread",
+    "y": -5900,
+    "t": "Dreadish and Cliffish part",
+    "x": "North-East Coastal Norteric splits: Dreadish around the Weeping Water, the Hornwood and the southern Lonely Hills, and Cliffish on the Grey Cliffs.",
+    "r": [
+     "The North"
     ],
     "g": [
      "Settlement",
@@ -333852,10 +333987,48 @@
     ]
    },
    {
-    "id": "n_skagos",
+    "id": "m_fells",
     "y": -5800,
+    "t": "East Woodish and Fellish part",
+    "x": "West Inland Norteric splits: East Woodish in the eastern Wolfswood, and Fellish in the northern mountains.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "m_koine",
+    "y": -5700,
+    "t": "Koine Woodish forms",
+    "x": "West Woodish and East Woodish speakers meet in the middle of the Wolfswood and their dialects merge into Koine Woodish, which reaches as far as Sea Dragon Point.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Language"
+    ]
+   },
+   {
+    "id": "n_skagos",
+    "y": -5650,
     "t": "Skagos is settled",
-    "x": "Settlers from the Grey Cliffs cross to Skagos, which they name for the stone of the island. The stoneborn live in caves and mountain holds, and meet the giants who still live there. Cut off by the sea, Skagosi becomes one of the most conservative languages of the North.",
+    "x": "The stoneborn name the island for its stone, and live in caves and mountain holds among the giants who still live there. Cut off by the sea, Skagosi becomes one of the most conservative languages of the North.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "m_skagos",
+    "y": -5650,
+    "t": "Cliffish speakers cross to Skagos",
+    "x": "Cliffish speakers from the Grey Cliffs cross the sea to Skagos. Their speech becomes Skagosi.",
     "r": [
      "The North"
     ],
@@ -333874,6 +334047,46 @@
     ],
     "g": [
      "Politics",
+     "Language"
+    ]
+   },
+   {
+    "id": "m_lastlands",
+    "y": -5600,
+    "t": "East Inland Norteric reaches the Last Lands",
+    "x": "East Inland Norteric speakers reach the far north, the Last Lands, and settlement pauses there for two centuries at the edge of the cold.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "m_bear",
+    "y": -5550,
+    "t": "Woodish speakers cross to Bear Island",
+    "x": "Koine Woodish speakers cross the sea to Bear Island. Their speech becomes Bearish.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
+    "id": "m_skagos2",
+    "y": -5550,
+    "y2": -5400,
+    "t": "Last Lands settlers reach Skagos",
+    "x": "Settlers from the Last Lands cross to Skagos. Their speech, the forerunner of Giantsish, leaves its mark on Skagosi.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
      "Language"
     ]
    },
@@ -333919,10 +334132,23 @@
     ]
    },
    {
+    "id": "m_gift",
+    "y": -5400,
+    "t": "Giantsish and Giftish part; the Gift is settled",
+    "x": "East Inland Norteric splits: Giantsish in the northern Lonely Hills and the lands near the giants, and Giftish in the lands up to the line where the Wall would stand.",
+    "r": [
+     "The North"
+    ],
+    "g": [
+     "Settlement",
+     "Language"
+    ]
+   },
+   {
     "id": "n_bearisland",
     "y": -5200,
-    "t": "A Woodfoot branch settles Bear Island",
-    "x": "A younger line of the Woodfoots, a house of the Wolfswood, takes Bear Island.",
+    "t": "A Woodfoot branch takes Bear Island",
+    "x": "A younger line of the Woodfoots, a house of the Wolfswood, becomes lords of Bear Island, whose people already speak Bearish.",
     "r": [
      "The North"
     ],
@@ -334639,18 +334865,6 @@
     ],
     "g": [
      "Technology"
-    ]
-   },
-   {
-    "id": "n_kingsnorth",
-    "y": -3800,
-    "t": "The Kings in the North",
-    "x": "The Starks take the style Kings in the North alongside Kings of Winter, marking the North as one realm.",
-    "r": [
-     "The North"
-    ],
-    "g": [
-     "Politics"
     ]
    },
    {
