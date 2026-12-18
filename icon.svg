@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+<radialGradient id="bg" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#4a3420"/><stop offset=".65" stop-color="#2b1e12"/><stop offset="1" stop-color="#160f08"/></radialGradient>
+<linearGradient id="pgL" x1="0" x2="1"><stop offset="0" stop-color="#e3d2a8"/><stop offset=".8" stop-color="#f3e8cf"/><stop offset="1" stop-color="#cdb98a"/></linearGradient>
+<linearGradient id="pgR" x1="1" x2="0"><stop offset="0" stop-color="#e3d2a8"/><stop offset=".8" stop-color="#f3e8cf"/><stop offset="1" stop-color="#cdb98a"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2c27a"/><stop offset=".5" stop-color="#a8843a"/><stop offset="1" stop-color="#d6b263"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<rect x="34" y="34" width="444" height="444" rx="40" fill="none" stroke="url(#gold)" stroke-width="5"/>
+<rect x="46" y="46" width="420" height="420" rx="32" fill="none" stroke="#a8843a" stroke-opacity=".45" stroke-width="2"/>
+<!-- cover under pages -->
+<path d="M256 188 C 200 166, 140 164, 96 180 L 96 366 C 140 352, 200 354, 256 376 C 312 354, 372 352, 416 366 L 416 180 C 372 164, 312 166, 256 188 Z" fill="#5e1f17" stroke="url(#gold)" stroke-width="4"/>
+<!-- pages -->
+<path d="M256 178 C 208 156, 156 154, 112 168 L 112 350 C 156 336, 208 338, 256 360 Z" fill="url(#pgL)" stroke="#6a5841" stroke-width="2"/>
+<path d="M256 178 C 304 156, 356 154, 400 168 L 400 350 C 356 336, 304 338, 256 360 Z" fill="url(#pgR)" stroke="#6a5841" stroke-width="2"/>
+<g fill="none" stroke="#6a5841" stroke-width="4" stroke-linecap="round" opacity=".75"><path d="M136 208 C 175 198, 215 200, 240 210" /><path d="M136 227 C 175 217, 215 219, 240 229" /><path d="M136 246 C 175 236, 215 238, 240 248" /><path d="M136 265 C 175 255, 215 257, 240 267" /><path d="M136 284 C 175 274, 215 276, 240 286" /><path d="M136 303 C 175 293, 215 295, 240 305" /><path d="M136 322 C 175 312, 215 314, 240 324" /><path d="M272 210 C 297 200, 337 198, 376 208" /><path d="M272 229 C 297 219, 337 217, 376 227" /><path d="M272 248 C 297 238, 337 236, 376 246" /><path d="M272 267 C 297 257, 337 255, 376 265" /><path d="M272 286 C 297 276, 337 274, 376 284" /><path d="M272 305 C 297 295, 337 293, 376 303" /><path d="M272 324 C 297 314, 337 312, 376 322" /></g>
+<!-- illuminated initial on the left page -->
+<rect x="136" y="186" width="0" height="0"/>
+<path d="M256 178 L 256 360" stroke="#7a5813" stroke-width="3"/>
+<!-- ribbon -->
+<path d="M262 352 L 262 396 L 272 387 L 282 396 L 282 346" fill="#8e3b1d" stroke="#5e1f17" stroke-width="2"/>
+<g><ellipse cx="372.5" cy="400.7" rx="19" ry="10.5" transform="rotate(-26.4 372.5 400.7)" fill="none" stroke="#c9a24e" stroke-width="6.5"/><rect x="327.7" y="408.5" width="34" height="8" rx="4" transform="rotate(-19.8 344.7 412.5)" fill="#8f8a80" stroke="#1a120a" stroke-width="1.5"/><ellipse cx="315.8" cy="421.1" rx="19" ry="10.5" transform="rotate(-13.2 315.8 421.1)" fill="none" stroke="#b87333" stroke-width="6.5"/><rect x="269.1" y="422.3" width="34" height="8" rx="4" transform="rotate(-6.6 286.1 426.3)" fill="#c9a24e" stroke="#1a120a" stroke-width="1.5"/><ellipse cx="256.0" cy="428.0" rx="19" ry="10.5" transform="rotate(0.0 256.0 428.0)" fill="none" stroke="#7d7f86" stroke-width="6.5"/><rect x="208.9" y="422.3" width="34" height="8" rx="4" transform="rotate(6.6 225.9 426.3)" fill="#c9a24e" stroke="#1a120a" stroke-width="1.5"/><ellipse cx="196.2" cy="421.1" rx="19" ry="10.5" transform="rotate(13.2 196.2 421.1)" fill="none" stroke="#b87333" stroke-width="6.5"/><rect x="150.3" y="408.5" width="34" height="8" rx="4" transform="rotate(19.8 167.3 412.5)" fill="#8f8a80" stroke="#1a120a" stroke-width="1.5"/><ellipse cx="139.5" cy="400.7" rx="19" ry="10.5" transform="rotate(26.4 139.5 400.7)" fill="none" stroke="#c9a24e" stroke-width="6.5"/></g>
+<!-- crown star above: a simple candle flame -->
+<path d="M256 84 C 244 104, 244 120, 256 128 C 268 120, 268 104, 256 84 Z" fill="#e2c27a"/>
+<path d="M256 100 C 251 110, 251 118, 256 122 C 261 118, 261 110, 256 100 Z" fill="#fff4d6"/>
+<rect x="249" y="128" width="14" height="26" rx="2" fill="#efe1bd"/>
+</svg>
