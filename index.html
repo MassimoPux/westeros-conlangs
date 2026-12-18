@@ -615,6 +615,14 @@ details.trsent[open]>summary{margin-bottom:8px}
     return res.filter(p => p.some(i => !isB(toks[i])));
   }
 
+  // vowel token indices of one compound member (token indices p), leaving out a prefix in prefixes marked off with = (ha=)
+  function stemNucs(toks, p, prefixes) {
+    let idx = p;
+    const eq = idx.findIndex(i => isB(toks[i]) && toks[i].b === '=');
+    if (eq > 0 && (prefixes || []).includes(idx.slice(0, eq).map(i => tokStr(toks[i])).join(''))) idx = idx.slice(eq + 1);
+    return idx.filter(i => isV(toks[i]));
+  }
+
   // ---------- rule kinds ----------
   const KINDS = {
     // {cases:[{from:{'\u025b':'e'}, left:[...], right:[...]}], opaque:['-']}
@@ -901,6 +909,40 @@ details.trsent[open]>summary{margin-bottom:8px}
         const nucs = p.filter(i => isV(toks[i]));
         nucs.slice(1).forEach(n => { const t = out[n]; if (!t.long && !t.diph && !t.nasal && r.from.includes(t.v)) out[n] = { v: r.to, long: false }; });
       }
+      return out;
+    },
+    // ---------- West Norteric ----------
+    // 2: a long vowel + one consonant at the end of a compound member becomes a short vowel + a double consonant (kēg -> kegg); r.shortOf maps long vowels with another short partner (ɛ̄ -> e)
+    weightSwap(toks, r) {
+      const out = toks.map(clone), dbl = new Set(), shortOf = r.shortOf || {};
+      for (const p of parts(toks, ['-'])) {
+        const segs = p.filter(i => !isB(toks[i])), n = segs.length;
+        if (n < 2) continue;
+        const v = toks[segs[n - 2]], c = toks[segs[n - 1]];
+        if (!isC(c) || !isV(v) || !v.long || v.diph || v.nasal || (r.except || []).includes(c.c)) continue;
+        out[segs[n - 2]] = { v: shortOf[v.v] || v.v, long: false };
+        dbl.add(segs[n - 1]);
+      }
+      return out.flatMap((t, i) => dbl.has(i) ? [t, clone(t)] : [t]);
+    },
+    // 3: a short vowel takes the colour of a short vowel in the next syllable of its member: r.map {i:{a:'e',o:'e'}, u:{a:'o',e:'o'}}; a prefix in r.prefixes (ha=) is left out
+    colour(toks, r) {
+      const out = toks.map(clone);
+      for (const p of parts(toks, ['-'])) {
+        const nucs = stemNucs(toks, p, r.prefixes);
+        for (let k = 0; k + 1 < nucs.length; k++) {
+          const a = toks[nucs[k]], b = toks[nucs[k + 1]];
+          if (a.long || a.diph || a.nasal || b.long || b.diph || b.nasal) continue;
+          const to = r.map[b.v] && r.map[b.v][a.v];
+          if (to) out[nucs[k]] = { v: to, long: false };
+        }
+      }
+      return out;
+    },
+    // 4: short vowels in r.map after the first syllable of a compound member change (a prefix in r.prefixes is not counted): {map:{i:'e',u:'o'}}
+    lowerWeak(toks, r) {
+      const out = toks.map(clone);
+      for (const p of parts(toks, ['-'])) stemNucs(toks, p, r.prefixes).slice(1).forEach(n => { const t = out[n]; if (!t.long && !t.diph && !t.nasal && r.map[t.v]) out[n] = { v: r.map[t.v], long: false }; });
       return out;
     },
     // a short r.v (the reduced vowel) between the first and last vowel of a compound member is lost, one at a time,
@@ -1407,6 +1449,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     pe: [['-',''],['kh','x'],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
     sub: [['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
     pn: [['-',''],['\u03b8','th'],['x','kh'],['j','y']],
+    wn: [['-',''],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
     ow: [['-',''],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u00f0','dh']],
     sal: [['-',''],['kh','x'],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
     ork: [['-',''],['kh','x'],['xx','kkh'],['\u0283\u0283','ssh'],['\u00f0\u00f0','ddh'],['\u03b8\u03b8','tth'],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u0283','sh'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
@@ -1524,7 +1567,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     const run = s => apply(s, rules).form;
     const disp = s => M.display === 'keep' ? s : M.display === 'hyphens' ? s.replace(/[=+]/g, '-').replace(/-+/g, '-') : spell(s.replace(/[-+=]/g, ''), lang);
     for (const slot of C.slots) {
-      if (slot.phrase || slot.phraseByGender || slot.article || slot.articleRaw || slot.append || slot.post) continue;
+      if (slot.phrase || slot.phraseByGender || slot.article || slot.articleRaw || slot.append || slot.post || slot.late) continue;
       let rec = slot.recipe;
       if (slot.byGender) rec = slot.byGender[gender || 'c'] || {};
       out[slot.id] = disp(run(build(base, rec)));
@@ -1561,6 +1604,12 @@ details.trsent[open]>summary{margin-bottom:8px}
       let f = src + (P.byFinal ? (P.byFinal[fc] ?? P.byFinal.C ?? '') : '') + (P.byEnd ? (Object.entries(P.byEnd).find(([re]) => new RegExp(re).test(src)) || [, P.add || ''])[1] : (P.add || ''));
       if (P.rules) f = spell(apply(f, lang.soundChanges.filter(r => P.rules.includes(r.id))).plain, lang);
       out[slot.id] = f;
+    }
+    // late: an ending that joined after the split (West Norteric -kol from k\u016bl): it is added to the parent-stage form of another slot, then only this language's own changes apply
+    for (const slot of C.slots) if (slot.late) {
+      const P = slot.late, src = C.slots.find(x => x.id === P.of); if (!src || !src.recipe) continue;
+      const pre = rules.slice(0, rules.length - lang.soundChanges.length);
+      out[slot.id] = disp(apply(apply(build(base, src.recipe), pre).form + P.add, lang.soundChanges).form);
     }
     for (const slot of C.slots) if (slot.phrase || slot.phraseByGender) out[slot.id] = (slot.phraseByGender ? (slot.phraseByGender[gender || 'c'] || slot.phraseByGender.c) : slot.phrase).replace(/\{(\w+)\}/g, (_, k) => out[k] || '');
     const fill = t => t.replace(/\{(\w+)\}/g, (_, k) => out[k] || '');
@@ -2624,7 +2673,7 @@ const pairsShow=obj=>Object.entries(obj||{}).map(([a,b])=>`${a}>${b}`).join(', '
 const pairsParse=txt=>{const o={}; txt.split(',').map(s=>s.trim()).filter(Boolean).forEach(p=>{const m=p.split('>'); if(m.length===2&&m[0].trim()) o[m[0].trim()]=m[1].trim();}); return o;};
 const WHERE={anywhere:['',''],start:['word edge',''],end:['','word edge'],endpart:['','compound edge'],between:['vowel','vowel'],afterV:['vowel',''],beforeV:['','vowel'],beforeC:['','consonant'],beforeF:['','front vowel']};
 const PRESETN={anywhere:'Anywhere',start:'At the start of a word',end:'At the end of a word',endpart:'At the end of a word or compound member',between:'Between vowels',afterV:'After a vowel',beforeV:'Before a vowel',beforeC:'Before a consonant',beforeF:'Before a front vowel',custom:'Somewhere else (type below)'};
-const SPECIAL={contract:'h between vowels is lost and the vowels merge into one long vowel',syncope:'The short vowel of the second syllable is lost when the first syllable is heavy (three or more syllables)',apocope:'A final short vowel is lost when the syllable before it is heavy',umlaut:'Back vowels are fronted before i or j',reduceMedial:'Short vowels in open middle syllables are reduced',shorten:'Long vowels become short before two or more consonants',tone:'Records the tonal accent; changes no letters',reduceUnstressed:'Short vowels after the stressed (first) syllable are reduced',syncopeSchwa:'A reduced vowel between the first and last syllable is lost unless three consonants would meet; a consonant then left before r swaps with it',stressedVowel:'The vowel of the stressed (first) syllable changes',geminateStressed:'A single consonant after a short stressed vowel doubles before another vowel',harden:'Voiced fricatives become stops when doubled or next to a consonant',nasalise:'A vowel before n becomes nasal',gLoss:'g between vowels is lost and the vowels join',monophthong:'Diphthongs become long vowels',rLoss:'r is lost before a consonant or at the end of a word, and the vowel before it becomes long'};
+const SPECIAL={contract:'h between vowels is lost and the vowels merge into one long vowel',syncope:'The short vowel of the second syllable is lost when the first syllable is heavy (three or more syllables)',apocope:'A final short vowel is lost when the syllable before it is heavy',umlaut:'Back vowels are fronted before i or j',reduceMedial:'Short vowels in open middle syllables are reduced',shorten:'Long vowels become short before two or more consonants',tone:'Records the tonal accent; changes no letters',reduceUnstressed:'Short vowels after the stressed (first) syllable are reduced',syncopeSchwa:'A reduced vowel between the first and last syllable is lost unless three consonants would meet; a consonant then left before r swaps with it',stressedVowel:'The vowel of the stressed (first) syllable changes',geminateStressed:'A single consonant after a short stressed vowel doubles before another vowel',harden:'Voiced fricatives become stops when doubled or next to a consonant',nasalise:'A vowel before n becomes nasal',gLoss:'g between vowels is lost and the vowels join',monophthong:'Diphthongs become long vowels',rLoss:'r is lost before a consonant or at the end of a word, and the vowel before it becomes long',weightSwap:'A long vowel before one consonant at the end of a word or compound member becomes short, and the consonant doubles',colour:'A short vowel takes the colour of a short i or u in the next syllable',lowerWeak:'Short vowels after the first syllable of a word or compound member change'};
 const KINDN={map:'Sounds change in a given position',seq:'Groups of sounds change',finalVowel:'The last vowel of a word changes',none:'A note only (changes no letters)',...Object.fromEntries(Object.keys(SPECIAL).map(k=>[k,'Built-in: '+SPECIAL[k]]))};
 function presetOf(cs){const l=condShow(cs.left),r=condShow(cs.right); const k=Object.keys(WHERE).find(k=>WHERE[k][0]===l&&WHERE[k][1]===r); return k||'custom';}
 function describeEngine(en){
