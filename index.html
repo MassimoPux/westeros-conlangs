@@ -700,12 +700,15 @@ details.trsent[open]>summary{margin-bottom:8px}
         // match across morpheme boundaries; each matched sound is replaced in place, boundaries kept
         for (const [from, to] of Object.entries(r.pairs)) {
           const f = tokenize(from), tt = tokenize(to);
-          if (f.length !== tt.length) continue;
+          // r.shrink: a group may become shorter (Old Barrowish ss -> s); the sounds left over are dropped
+          if (f.length !== tt.length && !(r.shrink && tt.length < f.length)) continue;
           const idx = out.map((t, i) => isB(t) ? -1 : i).filter(i => i >= 0);
           for (let i = 0; i + f.length <= idx.length; i++) {
             if (r.wordInitial && i !== 0) continue;
-            if (f.every((x, k) => tokStr(out[idx[i + k]]) === tokStr(x))) tt.forEach((x, k) => { out[idx[i + k]] = clone(x); });
+            if (r.opaque && out.slice(idx[i], idx[i + f.length - 1]).some(t => t && isB(t) && r.opaque.includes(t.b))) continue;
+            if (f.every((x, k) => out[idx[i + k]] && tokStr(out[idx[i + k]]) === tokStr(x))) { f.forEach((x, k) => { out[idx[i + k]] = k < tt.length ? clone(tt[k]) : null; }); if (r.shrink) i += f.length - 1; }
           }
+          out = out.filter(Boolean);
         }
         return out;
       }
@@ -813,6 +816,7 @@ details.trsent[open]>summary{margin-bottom:8px}
         let b = i + 1; while (b < out.length && out[b] && isB(out[b]) && !opaque.includes(out[b].b)) b++;
         const A = out[a], B = out[b];
         if (!isV(A) || !isV(B) || B.diph) continue;
+        if (r.before && !r.before.includes(tokStr(B))) continue;
         let nv;
         if (A.diph) nv = A;
         else if (A.v === B.v) nv = { v: A.v, long: true };
@@ -977,6 +981,23 @@ details.trsent[open]>summary{margin-bottom:8px}
         let firstEnd = 0; while (firstEnd + 1 < nucs.length && nucs[firstEnd + 1] === nucs[firstEnd] + 1) firstEnd++;
         if (nucs.indexOf(segs[n - 2]) <= firstEnd) continue;
         out[segs[n - 1]] = { c: r.to };
+      }
+      return out;
+    },
+    // ---------- Old Barrowish ----------
+    // 5: long vowels break into rising diphthongs that count as one vowel: r.map {e:'ia', o:'ua'} (ē -> ia, ō -> ua)
+    breakLong(toks, r) {
+      return toks.map(t => isV(t) && t.long && !t.diph && !t.nasal && r.map[t.v] ? { v: r.map[t.v], diph: true } : clone(t));
+    },
+    // 14: the first vowel of a compound member (after a prefix in r.prefixes), when short r.from, becomes r.to before a nasal followed by a consonant
+    raiseNasal(toks, r) {
+      const out = toks.map(clone), nasals = r.nasals || ['m', 'n'];
+      for (const p of parts(toks, ['-'])) {
+        const n0 = stemNucs(toks, p, r.prefixes)[0]; if (n0 == null) continue;
+        const t = toks[n0]; if (t.long || t.diph || t.nasal || t.v !== r.from) continue;
+        const segs = p.filter(i => !isB(toks[i])), k = segs.indexOf(n0);
+        const a = toks[segs[k + 1]], b = toks[segs[k + 2]];
+        if (isC(a) && nasals.includes(a.c) && isC(b)) out[n0] = { v: r.to, long: false };
       }
       return out;
     },
@@ -1440,6 +1461,8 @@ details.trsent[open]>summary{margin-bottom:8px}
     if (sys === 'pn') { w = w.replace(/a(?!\u02d0?r)/g, '\u00e6').replace(/e(?!\u02d0)/g, '\u025b').replace(/o/g, '\u0254'); }
     // Early Old Rillish: as Proto-Norteric, with the diphthongs ei, ai, ou, au
     if (sys === 'eor') { w = w.replace(/ai/g, 'ai\u032f').replace(/ou/g, 'ou\u032f').replace(/a(?!\u02d0?r|[iu]\u032f)/g, '\u00e6').replace(/e(?!\u02d0|i\u032f)/g, '\u025b').replace(/o(?!u\u032f)/g, '\u0254'); }
+    // Old Barrowish: ə is [ə]; ia, ua are falling diphthongs [iə̯ uə̯]; h before p, t, k is preaspiration
+    if (sys === 'obw') { w = w.replace(/ia/g, 'iə̯').replace(/ua/g, 'uə̯').replace(/h(?=[ptk])/g, 'ʰ').replace(/a(?!ː?r)/g, 'æ').replace(/e(?!ː)/g, 'ɛ').replace(/o/g, 'ɔ'); if (/^də[^aeiouæɛɔə]/.test(w)) return 'dəˈ' + w.slice(2); }
     if (sys === 'ow') { w = w.replace(/ch/g, 't\u0283').replace(/sh/g, '\u0283').replace(/\u00f2/g, '\u0254').replace(/([aeiouy\u00f8\u00e6\u0254])([iu])(?![aeiouy\u00f8\u00e6\u0254\u032f])/g, '$1$2\u032f'); }
     return '\u02c8' + w;
   }
@@ -1652,10 +1675,12 @@ details.trsent[open]>summary{margin-bottom:8px}
       out[slot.id] = f;
     }
     // late: an ending or prefix that joined after a split (West Norteric -kol from k\u016bl, Early Old Rillish fe-): it is added to another slot's form as it stood
-    // before the sound changes of P.from (default: this language), then those changes and every later one apply; P.pre: changes run on the join itself first
+    // before the sound changes of P.from (default: this language), or just after this language's change P.after, then the remaining changes apply; P.pre: changes run on the join itself first
     for (const slot of C.slots) if (slot.late) {
       const P = slot.late, src = C.slots.find(x => x.id === P.of); if (!src || !src.recipe) continue;
-      const at = P.from && P.from !== lang.id && starts[P.from] != null ? starts[P.from] : rules.length - lang.soundChanges.length;
+      let at = P.from && P.from !== lang.id && starts[P.from] != null ? starts[P.from] : rules.length - lang.soundChanges.length;
+      // P.after: the ending joined just after one of this language's own changes (Old Barrowish locative -dros after the hard endings)
+      if (P.after) { const ci = lang.soundChanges.findIndex(c => c.id === P.after); if (ci >= 0) at = rules.length - lang.soundChanges.length + ci + 1; }
       let f = (P.prefix || '') + apply(build(base, src.recipe), rules.slice(0, at)).form + (P.add || '');
       if (P.pre) f = apply(f, P.pre).form;
       out[slot.id] = disp(apply(f, rules.slice(at)).form);
@@ -2723,7 +2748,7 @@ const pairsShow=obj=>Object.entries(obj||{}).map(([a,b])=>`${a}>${b}`).join(', '
 const pairsParse=txt=>{const o={}; txt.split(',').map(s=>s.trim()).filter(Boolean).forEach(p=>{const m=p.split('>'); if(m.length===2&&m[0].trim()) o[m[0].trim()]=m[1].trim();}); return o;};
 const WHERE={anywhere:['',''],start:['word edge',''],end:['','word edge'],endpart:['','compound edge'],between:['vowel','vowel'],afterV:['vowel',''],beforeV:['','vowel'],beforeC:['','consonant'],beforeF:['','front vowel']};
 const PRESETN={anywhere:'Anywhere',start:'At the start of a word',end:'At the end of a word',endpart:'At the end of a word or compound member',between:'Between vowels',afterV:'After a vowel',beforeV:'Before a vowel',beforeC:'Before a consonant',beforeF:'Before a front vowel',custom:'Somewhere else (type below)'};
-const SPECIAL={contract:'h between vowels is lost and the vowels merge into one long vowel',syncope:'The short vowel of the second syllable is lost when the first syllable is heavy (three or more syllables)',apocope:'A final short vowel is lost when the syllable before it is heavy',umlaut:'Back vowels are fronted before i or j',reduceMedial:'Short vowels in open middle syllables are reduced',shorten:'Long vowels become short before two or more consonants',tone:'Records the tonal accent; changes no letters',reduceUnstressed:'Short vowels after the stressed (first) syllable are reduced',syncopeSchwa:'A reduced vowel between the first and last syllable is lost unless three consonants would meet; a consonant then left before r swaps with it',stressedVowel:'The vowel of the stressed (first) syllable changes',geminateStressed:'A single consonant after a short stressed vowel doubles before another vowel',harden:'Voiced fricatives become stops when doubled or next to a consonant',nasalise:'A vowel before n becomes nasal',gLoss:'g between vowels is lost and the vowels join',monophthong:'Diphthongs become long vowels',rLoss:'r is lost before a consonant or at the end of a word, and the vowel before it becomes long',weightSwap:'A long vowel before one consonant at the end of a word or compound member becomes short, and the consonant doubles',colour:'A short vowel takes the colour of a short i or u in the next syllable',lowerWeak:'Short vowels after the first syllable of a word or compound member change',epenthesis:'A short vowel is echoed between l or r and a following consonant at the end of a word',finalSpirant:'A final consonant becomes a fricative after an unstressed vowel'};
+const SPECIAL={contract:'h between vowels is lost and the vowels merge into one long vowel',syncope:'The short vowel of the second syllable is lost when the first syllable is heavy (three or more syllables)',apocope:'A final short vowel is lost when the syllable before it is heavy',umlaut:'Back vowels are fronted before i or j',reduceMedial:'Short vowels in open middle syllables are reduced',shorten:'Long vowels become short before two or more consonants',tone:'Records the tonal accent; changes no letters',reduceUnstressed:'Short vowels after the stressed (first) syllable are reduced',syncopeSchwa:'A reduced vowel between the first and last syllable is lost unless three consonants would meet; a consonant then left before r swaps with it',stressedVowel:'The vowel of the stressed (first) syllable changes',geminateStressed:'A single consonant after a short stressed vowel doubles before another vowel',harden:'Voiced fricatives become stops when doubled or next to a consonant',nasalise:'A vowel before n becomes nasal',gLoss:'g between vowels is lost and the vowels join',monophthong:'Diphthongs become long vowels',rLoss:'r is lost before a consonant or at the end of a word, and the vowel before it becomes long',weightSwap:'A long vowel before one consonant at the end of a word or compound member becomes short, and the consonant doubles',colour:'A short vowel takes the colour of a short i or u in the next syllable',lowerWeak:'Short vowels after the first syllable of a word or compound member change',epenthesis:'A short vowel is echoed between l or r and a following consonant at the end of a word',finalSpirant:'A final consonant becomes a fricative after an unstressed vowel',breakLong:'Long vowels break into diphthongs',raiseNasal:'The first vowel of a word or compound member is raised before a nasal and another consonant'};
 const KINDN={map:'Sounds change in a given position',seq:'Groups of sounds change',finalVowel:'The last vowel of a word changes',none:'A note only (changes no letters)',...Object.fromEntries(Object.keys(SPECIAL).map(k=>[k,'Built-in: '+SPECIAL[k]]))};
 function presetOf(cs){const l=condShow(cs.left),r=condShow(cs.right); const k=Object.keys(WHERE).find(k=>WHERE[k][0]===l&&WHERE[k][1]===r); return k||'custom';}
 function describeEngine(en){
