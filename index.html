@@ -1720,6 +1720,30 @@ details.trsent[open]>summary{margin-bottom:8px}
     return { slots: C.slots, forms: out, frames, note: C.note, gendered: !!C.gendered };
   }
 
+  // kinds added 2026-12-20 for the Ironmen island changes
+  (()=>{const K=KINDS;
+const isV=t=>t&&t.v!==undefined, isC=t=>t&&t.c!==undefined, isB=t=>t&&t.b!==undefined;
+const cl=t=>JSON.parse(JSON.stringify(t));
+const partsOf=(toks,split)=>{const ps=[[]]; toks.forEach((t,i)=>{ if(isB(t)&&split.includes(t.b)) ps.push([]); else ps[ps.length-1].push(i);}); return ps.filter(p=>p.length);};
+// V h C -> V: C (oe)
+K.hLengthen=(toks)=>{const o=toks.map(cl); for(let i=1;i<o.length-1;i++){ if(isC(o[i])&&o[i].c==='h'&&isV(o[i-1])&&!o[i-1].diph&&!o[i-1].long&&isC(o[i+1])){o[i-1].long=true;o[i]=null;} } return o.filter(Boolean);};
+// short vowel in a monosyllabic word closed by one consonant -> long (pyk)
+K.monoLengthen=(toks)=>{const segs=toks.filter(t=>!isB(t)); const vs=segs.filter(isV); if(vs.length!==1) return toks; const vi=segs.findIndex(isV); const after=segs.slice(vi+1); if(after.length!==1) return toks; const v=segs[vi]; if(v.long||v.diph||v.nasal) return toks; const o=toks.map(cl); const j=toks.indexOf(v); o[j].long=true; return o;};
+// long vowel followed by two or more syllables in its part -> short (har)
+K.trisylShorten=(toks)=>{const o=toks.map(cl); for(const p of partsOf(toks,['-','+','='])){ const n=p.filter(i=>isV(toks[i])); n.forEach((i,k)=>{ if(n.length-k>=3&&o[i].long) o[i].long=false; }); } return o;};
+// long vowels in 2nd and 4th syllables of a part -> short (tyd)
+K.weakShorten=(toks)=>{const o=toks.map(cl); for(const p of partsOf(toks,['-','+','='])){ const n=p.filter(i=>isV(toks[i])); n.forEach((i,k)=>{ if(k%2===1&&o[i].long) o[i].long=false; }); } return o;};
+// short vowel before nd, ld, mb -> long (okk)
+K.homorganic=(toks)=>{const o=toks.map(cl); for(let i=0;i<o.length-2;i++){ const a=o[i],b=o[i+1],c=o[i+2]; if(isV(a)&&!a.long&&!a.diph&&isC(b)&&isC(c)&&((b.c==='n'&&c.c==='d')||(b.c==='l'&&c.c==='d')||(b.c==='m'&&c.c==='b'))) a.long=true; } return o;};
+// short i,u in an open first syllable (one consonant then a vowel) -> e,o (har)
+K.openLower=(toks)=>{const o=toks.map(cl); const i=o.findIndex(isV); if(i<0) return o; const t=o[i]; if(t.long||t.diph||!['i','u'].includes(t.v)) return o; let j=i+1; while(j<o.length&&isB(o[j])) j++; if(!isC(o[j])) return o; let k=j+1; while(k<o.length&&isB(o[k])) k++; if(!isV(o[k])) return o; o[i]={v:t.v==='i'?'e':'o',long:false}; return o;};
+// short i in an unstressed closed final syllable (single r n s) -> e (okk)
+K.finalClosedI=(toks)=>{const o=toks.map(cl); for(const p of partsOf(toks,['-','+','='])){ const n=p.filter(i=>isV(toks[i])); if(n.length<2) continue; const last=n[n.length-1]; const rest=p.filter(i=>i>last); if(rest.length===1&&['r','n','s'].includes(toks[rest[0]].c)&&o[last].v==='i'&&!o[last].long&&!o[last].diph) o[last]={v:'e',long:false}; } return o;};
+// final short e,o -> i,u at the end of a word of 2+ syllables (sal)
+K.finalRaise=(toks)=>{const o=toks.map(cl); const last=o.length-1; const t=o[last]; if(!isV(t)||t.long||t.diph||t.nasal) return o; if(o.filter(isV).length<2) return o; if(t.v==='e') o[last]={v:'i',long:false}; else if(t.v==='o') o[last]={v:'u',long:false}; return o;};
+// e -> ja before r + consonant (ow breaking)
+K.breakR=(toks)=>{const o=[]; toks.forEach((t,i)=>{ const n1=toks[i+1],n2=toks[i+2]; if(isV(t)&&t.v==='e'&&!t.long&&!t.diph&&isC(n1)&&n1.c==='r'&&isC(n2)){ o.push({c:'j'},{v:'a',long:false}); } else o.push(cl(t)); }); return o;};
+})();
   const api = { finalClusterOk: w => { const m = w.replace(/[-+=]/g, '').match(/[^aeiouy\u00f8\u025b\u0254\u00e6\u0101\u0113\u012b\u014d\u016b\u0233\u0304\u0303]+$/u); return !m || finalOk([...m[0]]); }, tokenize, show, apply, spell, KINDS, syllables, writing, paradigm, finalClass };
   if (typeof module !== 'undefined') module.exports = api; else root.SoundEngine = api;
 })(this);
@@ -2286,7 +2310,7 @@ function etyHtml(e){
 }
 const bc=y=>`c. ${Math.abs(y).toLocaleString('en-GB')} ${y<0?'BC':'AC'}`;
 function scRows(sc,lid){return sc.map((c,i)=>`<div class="sc-row"><div class="sc-id">${i+1}</div><div><div class="sc-name">${esc(c.name)}${c.cause==='substrate'?'<span class="pill">substrate</span>':''}${c.cause==='hypercorrection'?`<span class="pill">${c.register==='preaching'?'hypercorrection, preaching register only':'hypercorrection, both registers'}</span>`:''}</div>${c.date!=null?`<div class="sc-date">Complete by ${bc(c.date)}</div>`:''}<div class="sc-rule">${c.rule?escW(c.rule,lid):esc(describeEngine(c.engine))}</div>${c.examples?.length?`<div class="sc-ex">${c.examples.map(x=>escW(x,lid)).join(' · ')}</div>`:''}${c.note?`<div class="ety">${escW(c.note,lid)}</div>`:''}</div></div>`).join('')}
-function gcRows(gc,lid){return gc.map(c=>`<div class="sc-row"><div class="sc-id">${esc(c.id)}</div><div><div class="sc-name">${escW(c.name,lid)}</div><div class="sc-ex">${escW(c.before,lid)} → ${escW(c.after,lid)}</div></div></div>`).join('')}
+function gcRows(gc,lid){return gc.map(c=>`<div class="sc-row"><div class="sc-id">${esc(c.id)}</div><div><div class="sc-name">${escW(c.name,lid)}</div>${c.date!=null?`<div class="sc-date">Complete by ${bc(c.date)}</div>`:''}<div class="sc-ex">${escW(c.before,lid)} → ${escW(c.after,lid)}</div>${c.note?`<div class="ety">${escW(c.note,lid)}</div>`:''}</div></div>`).join('')}
 function historyHtml(l){
  const chain=ancestors(l).slice(1); if(!chain.length) return '';
  // a stage's changes completed after the next language on the way down split off are not inherited by it
