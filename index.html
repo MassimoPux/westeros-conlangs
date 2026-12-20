@@ -534,6 +534,8 @@ details.trsent[open]>summary{margin-bottom:8px}
       if (BOUND.has(c)) { out.push({ b: c }); continue; }
       if (c === 'k' && s[i + 1] === 'h') { out.push({ c: 'x' }); i++; continue; }
       if (c === 'k' && s[i + 1] === '\u02b7') { out.push({ c: 'k\u02b7' }); i++; continue; }
+      // Central Norteric: a slender (palatalised) consonant is one sound, written with \u02b2 (n\u02b2)
+      if (s[i + 1] === '\u02b2' && !VOWELS.has(c) && !PRE[c] && !PRENAS[c]) { out.push({ c: c + '\u02b2' }); i++; continue; }
       if (PRENAS[c]) { const t = { v: PRENAS[c], long: false, nasal: true }; if (s[i + 1] === MAC) { t.long = true; i++; } out.push(t); continue; }
       if (PRE[c]) { const t = { v: PRE[c], long: true }; if (s[i + 1] === TIL) { t.nasal = true; i++; } out.push(t); continue; }
       if (VOWELS.has(c)) {
@@ -963,6 +965,8 @@ details.trsent[open]>summary{margin-bottom:8px}
     lowerWeak(toks, r) {
       const out = toks.map(clone);
       for (const p of parts(toks, ['-'])) stemNucs(toks, p, r.prefixes).slice(1).forEach(n => { const t = out[n]; if (!t.long && !t.diph && !t.nasal && r.map[t.v]) out[n] = { v: r.map[t.v], long: false }; });
+      // r.prefixTo: the short vowel of a left-out prefix (ha=) becomes this vowel too (Central Norteric ha= \u2192 h\u0259=)
+      if (r.prefixTo) for (const p of parts(toks, ['-'])) { const stem = new Set(stemNucs(toks, p, r.prefixes)); const first = p.find(i => stem.has(i)); p.forEach(n => { const t = out[n]; if ((first === undefined || n < first) && isV(t) && !stem.has(n) && !t.long && !t.diph && !t.nasal) out[n] = { v: r.prefixTo, long: false }; }); }
       return out;
     },
     // ---------- Early Old Rillish ----------
@@ -1585,6 +1589,8 @@ details.trsent[open]>summary{margin-bottom:8px}
       if (b > 0) { const cl = w.slice(b, at); let keep = 1; if (/^(s[ptkbdgm]|[ptkbdgfvθðx][rl])$/.test(cl.slice(-2))) keep = 2; b = Math.max(b, at - keep); if (/[\u0325\u02d0]/.test(w[b])) b--; }
       return w.slice(0, b) + '\u02c8' + w.slice(b);
     }
+    // Central Norteric: as Proto-Norteric; slender consonants keep their \u02b2; a word can only start with h\u0259 when it is the unstressed future prefix (h\u0259tun [h\u0259\u02c8tun])
+    if (sys === 'cn') { w = w.replace(/a(?!\u02d0?r)/g, '\u00e6').replace(/e(?!\u02d0)/g, '\u025b').replace(/o/g, '\u0254'); if (/^h\u0259./.test(w)) return 'h\u0259\u02c8' + w.slice(2); }
     if (sys === 'ow') { w = w.replace(/ch/g, 't\u0283').replace(/sh/g, '\u0283').replace(/\u00f2/g, '\u0254').replace(/([aeiouy\u00f8\u00e6\u0254])([iu])(?![aeiouy\u00f8\u00e6\u0254\u032f])/g, '$1$2\u032f'); }
     return '\u02c8' + w;
   }
@@ -1635,6 +1641,8 @@ details.trsent[open]>summary{margin-bottom:8px}
     // West Woodish: as West Norteric, with the voiceless l and m (WW2) written lh, mh
     // Old Rillish: ɬ is written ł, r̥ is written rh; long vowels keep their macron
     ril: [['-',''],['\u026c','\u0142'],['r\u0325','rh'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
+    // Central Norteric: a slender consonant before \u0259 is written with i after it (hak\u0259n\u02b2\u0259s \u2192 hak\u0259ni\u0259s); before i and e it is not marked
+    cn: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y']],
     wwo: [['-',''],['\u026c','lh'],['m\u0325','mh'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
     ow: [['-',''],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u00f0','dh']],
     sal: [['-',''],['kh','x'],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
