@@ -1037,6 +1037,50 @@ details.trsent[open]>summary{margin-bottom:8px}
       }
       return out;
     },
+    // ---------- White Knife Norteric ----------
+    // 2: syncope: in a compound member of three or more syllables (a leading h\u0259= or ha= prefix not counted), a short \u0259 in the second syllable is lost
+    // when at least one consonant stands on each side and no more than r.max (3) consonants meet. \u0259 can arrive as a consonant token (a later stage's word list), so both count as vowels.
+    wkSyncope(toks, r) {
+      const isVx = t => isV(t) || (isC(t) && t.c === '\u0259');
+      const out = toks.map(clone); const drop = new Set();
+      for (const p of parts(toks, ['-'])) {
+        let idx = p.filter(i => !isB(toks[i]) || toks[i].b === '=');
+        const eq = idx.findIndex(i => isB(toks[i]));
+        if (eq > 0 && /^h[\u0259a]$/.test(idx.slice(0, eq).map(i => tokStr(toks[i])).join(''))) idx = idx.slice(eq + 1);
+        idx = idx.filter(i => !isB(toks[i]));
+        const nucs = idx.filter(i => isVx(toks[i]));
+        if (nucs.length < 3) continue;
+        const n = nucs[1], t = toks[n];
+        if (tokStr(t) !== '\u0259') continue;
+        const k = idx.indexOf(n); let l = 0, rr = 0;
+        for (let j = k - 1; j >= 0 && !isVx(toks[idx[j]]); j--) l++;
+        for (let j = k + 1; j < idx.length && !isVx(toks[idx[j]]); j++) rr++;
+        if (l >= 1 && rr >= 1 && l + rr <= (r.max || 3)) drop.add(n);
+      }
+      return out.filter((t, i) => !drop.has(i));
+    },
+    // 3: assibilation: t, d (plain or slender) right after the first vowel of a compound member (or after n, l, r following it) become s, z
+    // when they end the member or stand before \u0259 (a leading h\u0259= or ha= prefix is left out)
+    assibilate(toks, r) {
+      const isVx = t => isV(t) || (isC(t) && t.c === '\u0259');
+      const map = r.map || { t: 's', d: 'z' };
+      const out = toks.map(clone);
+      for (const p of parts(toks, ['-'])) {
+        let idx = p.filter(i => !isB(toks[i]) || toks[i].b === '=');
+        const eq = idx.findIndex(i => isB(toks[i]));
+        if (eq > 0 && /^h[\u0259a]$/.test(idx.slice(0, eq).map(i => tokStr(toks[i])).join(''))) idx = idx.slice(eq + 1);
+        idx = idx.filter(i => !isB(toks[i]));
+        const v = idx.findIndex(i => isVx(toks[i])); if (v < 0) continue;
+        let j = v + 1;
+        const base = i => (toks[i] && isC(toks[i])) ? toks[i].c.replace('\u02b2', '') : null;
+        if ('nlr'.includes(base(idx[j]) || '-') && map[base(idx[j + 1])]) j++;
+        const c = base(idx[j]); if (!map[c]) continue;
+        const nx = idx[j + 1];
+        if (nx !== undefined && tokStr(toks[nx]) !== '\u0259') continue;
+        out[idx[j]] = { c: map[c] + (toks[idx[j]].c.includes('\u02b2') ? '\u02b2' : '') };
+      }
+      return out;
+    },
     // ---------- Old Rillish ----------
     // ai, ou (and au, ei) written as two letters become one diphthong token, so that stress can count syllables
     joinDiph(toks) {
