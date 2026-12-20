@@ -2175,7 +2175,7 @@ function ironmenView(){
  const ib=[L.pe,...descLangs('pe')].filter(Boolean);
  return `<div>${CRUMB}<h2>Ironmen Languages</h2><p class="lede">The languages of the Iron Islands all go back to Proto-Eldwykish, the mixed speech that formed on Old Wyk after the First Men landed there c. 6,500 BC and married into the people already living on the island.</p></div>
  <section class="block"><h3>Family tree, by date</h3>${dendroBlock('pe')}
- <p class="ety" style="margin-top:10px">${TREENOTE} The dotted line is the Unknown Western Substrate, the language of Old Wyk before the Landing.</p></section>
+ <p class="ety" style="margin-top:10px">${TREENOTE} The dotted line is the Unknown Western Substrate, the language of Old Wyk before the Landing. Fleet Speech is not one island’s daughter but a koine levelled from all seven island languages c. 4,600 to 4,000 BC; it hangs from Proto-Eldwykish because its words are worked out from the shared Proto-Eldwykish forms.</p></section>
  <section class="block"><h3>The languages</h3><div class="explore">${ib.map(l=>`<a href="#${l.id}"><b>${esc(l.name)}</b><span>${esc(l.place||'')}${l.kind==='planned'?' · planned':''}</span></a>`).join('')}${L.sub?`<a href="#sub"><b>${esc(L.sub.name)}</b><span>contact language of Old Wyk</span></a>`:''}</div></section>`;
 }
 function introView(){
@@ -3566,6 +3566,9 @@ const TRC={
  sub:{rel:'', order:'V2', sub:'SOV', negMain:'after', negSub:'after', neg:'', q:'invert', copNone:true,
   cop:{pres:'',past:'',fut:''}, never:'', deg:{},
   notes:['Only the word list and an outline of the grammar survive, so every word stays in its dictionary form.','Main clauses put the verb second; subordinate clauses put it last.','Adjectives and owners come before the noun; prepositions come before theirs.','No words for “be” or “not” are recorded, so they are left out.']},
+ fs:{rel:'eða', order:'V2', sub:'SVO', negMain:'after', negSub:'after', neg:'fe', q:'invert', infEnd:true, noDat:'sȳt',
+  cop:{pres:'ān',past:'dōr',fut:'ha ān'}, never:'oge', deg:{sup:'traslen',cmp:'afa'}, article:trArt('ða'),
+  notes:['Verb-second in main clauses: after a fronted word the subject follows the verb.','Subordinate and relative clauses are subject, verb, object (S1), opened by eða.','With the future, ha takes the second place and the infinitive goes to the end.','fe follows the finite verb.','The dative is fading (G9): every preposition takes the direct form, and the person who gets something follows the thing with sȳt.','gar is “you” to the captain and to any man of another island (G6); bar among your own.']},
  tyd:{rel:'eza', dsAnd:'uza', order:'V2', sub:'V2', negMain:'after', negSub:'after', neg:'fe', q:'invert', infEnd:true,
   cop:{pres:'ān',past:'dōr',fut:'χɑ ān'}, never:'oqe', deg:{sup:'trɑslen',cmp:'ɑfa'},
   notes:['Verb-second in every clause, main or subordinate.','With the future, χɑ takes the second place and the infinitive goes to the end.','fe follows the finite verb.','sizi "and" carries on with the same subject; uza starts a clause about someone else (S1).']}
