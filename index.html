@@ -1,12 +1,7 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="apple-touch-icon" sizes="180x180" href="chain-touch-icon.png?v=3"><link rel="icon" type="image/svg+xml" href="chain.svg?v=3"><link rel="icon" type="image/png" sizes="32x32" href="chain-32.png?v=3"><link rel="manifest" href="chain.webmanifest?v=3"><meta name="apple-mobile-web-app-title" content="Conlangs"></head><body>
 <title>Westeros Conlangs</title>
 <meta name="claude:search" content="A catalogue of the constructed languages of a reimagined Westeros, styled as an Archmaester's tome. Readers browse language families, word lists with etymologies, dated sound and grammar changes, a translator and a historical timeline of events from the Dawn Age onward. It works like a reference grammar, dictionary and chronicle in one.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="apple-touch-icon" sizes="180x180" href="chain-touch-icon.png?v=2">
-<link rel="icon" type="image/svg+xml" href="chain.svg?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="chain-32.png?v=2">
-<link rel="manifest" href="chain.webmanifest?v=2">
-<meta name="apple-mobile-web-app-title" content="Conlangs">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
@@ -630,6 +625,20 @@ details.trsent[open]>summary{margin-bottom:8px}
     return idx.filter(i => isV(toks[i]));
   }
 
+  // ---------- Old Rillish helpers ----------
+  const r_DIPH = ['ai', 'ou', 'au', 'ei'];
+  // vowel token indices of a word that count for stress, leaving out leading prefixes marked off with = (ha=, fe=, ud= and their reduced forms)
+  function rilNucs(toks) {
+    let k = 0;
+    for (;;) {
+      let e = k; while (e < toks.length && !isB(toks[e])) e++;
+      if (e < toks.length && toks[e].b === '=' && e - k <= 2 && e > k) { const pre = toks.slice(k, e).map(tokStr).join(''); if (/^(ha|fe|ud|h\u0259|f\u0259|\u0259d|\u0259.)$/.test(pre)) { k = e + 1; continue; } }
+      break;
+    }
+    const out = []; for (let i = k; i < toks.length; i++) if (isV(toks[i])) out.push(i);
+    return out;
+  }
+
   // ---------- rule kinds ----------
   const KINDS = {
     // {cases:[{from:{'\u025b':'e'}, left:[...], right:[...]}], opaque:['-']}
@@ -1023,6 +1032,82 @@ details.trsent[open]>summary{margin-bottom:8px}
         const b = toks[segs[n - 2]]; if (n >= 2 && isC(b) && b.c === a.c && segs[n - 2] === segs[n - 1] - 1) out[segs[n - 2]] = { c: r.map[a.c] };
       }
       return out;
+    },
+    // ---------- Old Rillish ----------
+    // ai, ou (and au, ei) written as two letters become one diphthong token, so that stress can count syllables
+    joinDiph(toks) {
+      const out = [];
+      for (const t of toks) {
+        const p = out[out.length - 1];
+        if (isV(t) && isV(p) && !p.diph && !p.long && !t.long && !t.diph && (r_DIPH.includes(p.v + t.v))) { out[out.length - 1] = { v: p.v + t.v, diph: true }; continue; }
+        out.push(clone(t));
+      }
+      return out;
+    },
+    // the vowels of a word that count for stress: leading prefixes marked off with = (ha=, fe=, ud=) do not count
+    // r.from: short vowels in the last syllable of a word of two or more syllables (the stress is on the one before) become r.to
+    rilFinalVowel(toks, r) {
+      const out = toks.map(clone), n = rilNucs(toks);
+      if (n.length < 2) return out;
+      const t = out[n[n.length - 1]];
+      if (!t.long && !t.diph && r.from.includes(t.v)) out[n[n.length - 1]] = { v: r.to, long: false };
+      return out;
+    },
+    // a single consonant r.from after the unstressed last vowel of a word of two or more syllables becomes r.to ('' = lost)
+    rilFinalC(toks, r, flags) {
+      const n = rilNucs(toks); if (n.length < 2) return toks;
+      const last = toks.length - 1, t = toks[last];
+      if (!isC(t) || !r.from.includes(t.c) || last - 1 !== n[n.length - 1]) return toks;
+      const out = toks.map(clone);
+      if (r.to === '') { flags.lost = true; out.pop(); } else out[last] = { c: r.to };
+      return out;
+    },
+    // short vowels before the stressed (second-to-last) syllable become r.to, the vowels of ha=, fe=, ud= included
+    rilPretonic(toks, r) {
+      const out = toks.map(clone), n = rilNucs(toks);
+      const st = n.length >= 2 ? n[n.length - 2] : n[0]; if (st == null) return out;
+      toks.forEach((t, i) => { if (i < st && isV(t) && !t.long && !t.diph && t.v !== r.to) out[i] = { v: r.to, long: false }; });
+      return out;
+    },
+    // the article: \u0259d= before a consonant (not in r.not) takes that consonant's sound, so the consonant is doubled
+    rilArticle(toks, r) {
+      const out = toks.map(clone), not = r.not || [];
+      for (let i = 2; i < toks.length - 1; i++) {
+        if (isB(toks[i]) && toks[i].b === '=' && isC(toks[i - 1]) && toks[i - 1].c === 'd' && isV(toks[i - 2]) && toks[i - 2].v === '\u0259' && i - 2 === 0 && isC(toks[i + 1]) && !not.includes(toks[i + 1].c)) out[i - 1] = { c: toks[i + 1].c };
+      }
+      return out;
+    },
+    // r.c (\u0263) is lost; the vowels on either side join into one (r.join gives the pairs; a vowel meeting itself stays one)
+    rilLoseJoin(toks, r) {
+      const res = [];
+      for (const t of toks) {
+        if (isC(t) && t.c === r.c) continue;
+        if (isV(t)) {
+          let j = res.length - 1; while (j >= 0 && isB(res[j]) && res[j].b !== '-') j--;
+          if (j >= 0 && isV(res[j]) && j < res.length - 1 + 1) {
+            const p = res[j], a = p.v, b = t.v;
+            const nv = a === b || a.slice(-1) === b ? a : (a.length > 1 ? a : (r.join[a + b] || a + b));
+            res.splice(j, res.length - j, { v: nv, diph: nv.length > 1 || undefined, long: p.long });
+            continue;
+          }
+        }
+        res.push(clone(t));
+      }
+      return res;
+    },
+    // r.add (\u0259) before s + consonant at the very start of the word
+    prothesis(toks, r) {
+      if (isC(toks[0]) && toks[0].c === 's' && isC(toks[1])) return [{ v: r.add, long: false }, ...toks.map(clone)];
+      return toks;
+    },
+    // a short vowel becomes long in a root of one syllable closed by one consonant (\u0259 and prefixes do not count)
+    rilLengthen(toks) {
+      const n = rilNucs(toks).filter(i => toks[i].v !== '\u0259');
+      if (n.length !== 1) return toks;
+      const t = toks[n[0]]; if (t.long || t.diph || t.nasal || !'aeiou'.includes(t.v)) return toks;
+      const rest = toks.slice(n[0] + 1).filter(x => !isB(x));
+      if (rest.length !== 1 || !isC(rest[0])) return toks;
+      const out = toks.map(clone); out[n[0]] = { v: t.v, long: true }; return out;
     },
     // a short r.v (the reduced vowel) between the first and last vowel of a compound member is lost, one at a time,
     // unless three consonants would meet; if a consonant then stands right before r, the two swap (n.r -> rn)
@@ -1486,6 +1571,20 @@ details.trsent[open]>summary{margin-bottom:8px}
     if (sys === 'eor') { w = w.replace(/ai/g, 'ai\u032f').replace(/ou/g, 'ou\u032f').replace(/a(?!\u02d0?r|[iu]\u032f)/g, '\u00e6').replace(/e(?!\u02d0|i\u032f)/g, '\u025b').replace(/o(?!u\u032f)/g, '\u0254'); }
     // Old Barrowish: ə is [ə]; ia, ua are falling diphthongs [iə̯ uə̯]; h before p, t, k is preaspiration
     if (sys === 'obw') { w = w.replace(/ia/g, 'iə̯').replace(/ua/g, 'uə̯').replace(/h(?=[ptk])/g, 'ʰ').replace(/a(?!ː?r)/g, 'æ').replace(/e(?!ː)/g, 'ɛ').replace(/o/g, 'ɔ'); if (/^də[^aeiouæɛɔə]/.test(w)) return 'dəˈ' + w.slice(2); }
+    // Old Rillish: stress on the second-to-last syllable, not counting \u0259 (which is always unstressed); ai, ou are diphthongs
+    if (sys === 'ril') {
+      w = w.replace(/([^aeiou\u025b\u0254\u0259\u02d0\u032f])\u02d0/g, '$1$1');
+      w = w.replace(/ai(?!\u032f)/g, 'ai\u032f').replace(/ou(?!\u032f)/g, 'ou\u032f').replace(/e(?!\u02d0|i\u032f)/g, '\u025b').replace(/o(?!\u02d0|u\u032f)/g, '\u0254');
+      const nuc = /[a\u025b\u0254eiou](?:\u02d0|[iu]\u032f)?|\u0259/g; const ns = []; let m;
+      while ((m = nuc.exec(w))) ns.push(m.index);
+      const full = ns.filter(i => w[i] !== '\u0259');
+      if (!full.length) return w;
+      const at = full.length >= 2 ? full[full.length - 2] : full[0];
+      let b = at; while (b > 0 && !/[a\u025b\u0254eiou\u0259\u02d0\u032f]/.test(w[b - 1])) b--;
+      // keep one consonant before the stressed vowel in the same syllable (two for s + stop, stop + r/l), unless the word starts there
+      if (b > 0) { const cl = w.slice(b, at); let keep = 1; if (/^(s[ptkbdgm]|[ptkbdgfvθðx][rl])$/.test(cl.slice(-2))) keep = 2; b = Math.max(b, at - keep); if (/[\u0325\u02d0]/.test(w[b])) b--; }
+      return w.slice(0, b) + '\u02c8' + w.slice(b);
+    }
     if (sys === 'ow') { w = w.replace(/ch/g, 't\u0283').replace(/sh/g, '\u0283').replace(/\u00f2/g, '\u0254').replace(/([aeiouy\u00f8\u00e6\u0254])([iu])(?![aeiouy\u00f8\u00e6\u0254\u032f])/g, '$1$2\u032f'); }
     return '\u02c8' + w;
   }
@@ -1534,6 +1633,8 @@ details.trsent[open]>summary{margin-bottom:8px}
     pn: [['-',''],['\u03b8','th'],['x','kh'],['j','y']],
     wn: [['-',''],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
     // West Woodish: as West Norteric, with the voiceless l and m (WW2) written lh, mh
+    // Old Rillish: ɬ is written ł, r̥ is written rh; long vowels keep their macron
+    ril: [['-',''],['\u026c','\u0142'],['r\u0325','rh'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
     wwo: [['-',''],['\u026c','lh'],['m\u0325','mh'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
     ow: [['-',''],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u00f0','dh']],
     sal: [['-',''],['kh','x'],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
