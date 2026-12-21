@@ -462,6 +462,32 @@ ol.tl:not(.lanes) .tl-erali .tl-era{margin-top:18px}
 .tl-end .tl-date{color:var(--muted);font-weight:500}
 .tl-sw{display:inline-block;width:10px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:6px}
 @media (max-width:560px){.tl-end{grid-template-columns:1fr;gap:0}}
+/* to-scale chart view */
+:root{--tr0:#5b7c8d;--tr1:#34577a;--tr2:#3d6b58;--tr3:#2f7a8c;--tr4:#6a5a9a;--tr5:#9a3b2a;--tr6:#8a6a1a;--tr7:#4f7a2e;--tr8:#5a5f6a;--tr9:#b0661e;--trall:var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tr0:#9cc0d2;--tr1:#8fb4dc;--tr2:#8cc7ab;--tr3:#7fcbdc;--tr4:#b9a8e6;--tr5:#ec8f7c;--tr6:#ddb764;--tr7:#a9d184;--tr8:#b5bac6;--tr9:#f0a964}}
+:root[data-theme="dark"]{--tr0:#9cc0d2;--tr1:#8fb4dc;--tr2:#8cc7ab;--tr3:#7fcbdc;--tr4:#b9a8e6;--tr5:#ec8f7c;--tr6:#ddb764;--tr7:#a9d184;--tr8:#b5bac6;--tr9:#f0a964}
+.tlc-bar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:10px}
+.tlc-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem;color:var(--muted)}
+.tlc-leg span{display:inline-flex;align-items:center;gap:5px}
+.tlc-leg i{width:10px;height:10px;border-radius:2px;background:var(--c);display:inline-block}
+.tlc-sc{position:relative;overflow:auto;max-height:72vh;border:1px solid var(--rule);border-radius:4px;background:var(--bg);overscroll-behavior:contain}
+.tlc-in{position:relative}
+.tlc-ax{position:sticky;top:0;z-index:2;height:30px;background:var(--panel);border-bottom:1px solid var(--rule)}
+.tlc-tk{position:absolute;top:0;height:30px;border-left:1px solid var(--rule);padding:6px 0 0 4px;font-size:.78rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tlc-gl{position:absolute;top:30px;bottom:0;border-left:1px dotted var(--rule);pointer-events:none}
+.tlc-era{position:absolute;top:30px;bottom:0;pointer-events:none;border-left:2px solid var(--accent)}
+.tlc-era b{position:sticky;top:34px;z-index:1;display:inline-block;margin:4px 0 0 6px;padding:1px 6px;background:var(--bg);border-radius:3px;font:600 .78rem var(--f-display);letter-spacing:.06em;color:var(--accent);white-space:nowrap}
+.tlc-it{position:absolute;height:24px;display:block;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:var(--fg)}
+.tlc-it .tlc-span{position:absolute;left:0;top:0;height:4px;border-radius:2px;background:var(--c)}
+.tlc-it .tlc-pt{position:absolute;left:-4px;top:-2px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg)}
+.tlc-it .tlc-lb{position:absolute;left:0;top:6px;white-space:nowrap;font-size:13px;line-height:17px;padding:0 6px;border-left:2px solid var(--c);background:var(--bg);border-radius:0 3px 3px 0}
+.tlc-it:hover .tlc-lb,.tlc-it:focus-visible .tlc-lb{background:var(--panel);text-decoration:underline}
+.tlc-it.sel .tlc-lb{background:var(--c);color:var(--panel);font-weight:600}
+.tlc-it:focus-visible{outline:none}.tlc-it:focus-visible .tlc-lb{outline:2px solid var(--accent);outline-offset:1px}
+.tlc-det{margin-top:12px;border:1px solid var(--rule);border-left:4px solid var(--c,var(--accent));border-radius:4px;padding:12px 14px;background:var(--panel)}
+.tlc-det .tl-date{margin-bottom:2px}
+.tlc-det-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tlc-hint{font-size:.9rem}
 /* end historical timeline */
 /* ===== quote box (home) ===== */
 .qbox{text-align:center;max-width:38rem;margin:0 auto 30px;padding:24px 22px 16px}
@@ -3416,8 +3442,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 
 // ---------- historical timeline ----------
 const TLQUOTE=`<figure class="epigraph"><blockquote><p>What follows is not a record but a reckoning. The dates set down here are those that I and my fellow maesters have proposed from every source available to us: the testimony of the languages themselves, read through their sound changes and their borrowings, and what history, legend and the stones of the land still tell. Where the evidence is thin we write "about", and the reader would do well to read it so.</p></blockquote><figcaption>Archmaester Maxen, <cite>On the Reckoning of Years</cite></figcaption></figure>`;
-let TLSTATE={r:[],g:[],sort:'asc'}, TLEDIT=false;
-try{const s=JSON.parse(localStorage.getItem('conlang-tl')||'null'); if(s&&Array.isArray(s.r)) TLSTATE={r:s.r,g:Array.isArray(s.g)?s.g:[],sort:s.sort==='desc'?'desc':'asc'};}catch(e){}
+let TLSTATE={r:[],g:[],sort:'asc',view:'chart',z:0.3}, TLEDIT=false, TLSEL=null;
+try{const s=JSON.parse(localStorage.getItem('conlang-tl')||'null'); if(s&&Array.isArray(s.r)) TLSTATE={r:s.r,g:Array.isArray(s.g)?s.g:[],sort:s.sort==='desc'?'desc':'asc',view:s.view==='list'?'list':'chart',z:+s.z>0?+s.z:0.3};}catch(e){}
 // topics an event can be tagged with (the filter shows them in this order)
 const TLTAGS_DEF=['Settlement','Language','Politics','War','Society','Religion','Culture','Economy','Technology','Disaster','Magic','Legend'];
 const tlTags=()=>{const T=D.timeline||{}; const base=Array.isArray(T.tags)&&T.tags.length?T.tags:TLTAGS_DEF; const extra=[]; tlEvents().forEach(e=>(e.g||[]).forEach(g=>{if(!base.includes(g)&&!extra.includes(g)) extra.push(g)})); return [...base,...extra.sort()];};
@@ -3437,6 +3463,50 @@ function tlEvents(){
  T.events.forEach(e=>{const o=ov[e.id]; if(o&&o.deleted) return; out.push(o&&o.ev?{...o.ev,id:e.id}:e);});
  Object.values(ov).forEach(o=>{if(o.deleted||!o.ev||T.events.some(e=>e.id===o.id)) return; out.push({...o.ev,id:o.id});});
  return out;
+}
+// the events that pass the region and topic filters
+function tlFiltered(){
+ const T=D.timeline||{regions:[]}; const sel=TLSTATE.r.filter(r=>T.regions.includes(r)); const gs=TLSTATE.g;
+ return tlEvents().filter(e=>!sel.length||(e.r||[]).includes('all')||(e.r||[]).some(r=>sel.includes(r))).filter(e=>!gs.length||(e.g||[]).some(g=>gs.includes(g)));
+}
+// colour of an event: its first region (the first selected one, when regions are filtered)
+const tlColor=e=>{const T=D.timeline||{regions:[]}; const rr=e.r||[]; if(rr.includes('all')) return 'var(--trall)'; const sel=TLSTATE.r; const r=rr.find(x=>sel.includes(x))||rr[0]; const i=T.regions.indexOf(r); return i<0?'var(--muted)':`var(--tr${i%10})`;};
+const TLZOOMS=[0.05,0.08,0.12,0.2,0.3,0.45,0.7,1,1.5,2.5,4];
+let TLMEASURE=null;
+function tlTextW(t){ if(!TLMEASURE){TLMEASURE=document.createElement('canvas').getContext('2d');} TLMEASURE.font='13px '+getComputedStyle(document.body).fontFamily; return TLMEASURE.measureText(t).width; }
+// the to-scale chart: years run left to right; each event sits at its year (a bar for its length if it lasted a while); titles stack in rows so none overlap
+function timelineChart(){
+ const T=D.timeline||{eras:[],regions:[]}; const ev=tlFiltered();
+ if(!ev.length) return `<p class="ety">No events are recorded for these ${TLSTATE.g.length&&TLSTATE.r.length?'regions and topics':TLSTATE.g.length?'topics':'regions'} yet.</p>`;
+ const z=TLSTATE.z; let lo=Infinity, hi=-Infinity; ev.forEach(e=>{lo=Math.min(lo,e.y); hi=Math.max(hi,e.y2!=null?e.y2:e.y)});
+ const step=[25,50,100,250,500,1000,2000].find(s=>s*z>=70)||2000;
+ const y0=Math.floor((lo-step/2)/step)*step, y1=Math.ceil((hi+step)/step)*step;
+ const X=y=>Math.round((y-y0)*z)+8;
+ const items=ev.map(e=>{const x=X(e.y); const bw=e.y2!=null&&e.y2>e.y?Math.max(6,Math.round((e.y2-e.y)*z)):0; const lw=Math.ceil(tlTextW(e.t||''))+16; return {e,x,bw,end:x+Math.max(bw,lw)+10};});
+ items.sort((a,b)=>(a.x-b.x)||(b.bw-a.bw));
+ const lanes=[]; items.forEach(it=>{let l=lanes.findIndex(end=>end<=it.x); if(l<0){l=lanes.length; lanes.push(0);} lanes[l]=it.end; it.l=l;});
+ const RH=28, top=60; let W=X(y1)+8; items.forEach(it=>{W=Math.max(W,it.end+8)}); const H=top+lanes.length*RH+12;
+ let h=`<div class="tlc-in" style="width:${W}px;height:${H}px" data-y0="${y0}" data-z="${z}"><div class="tlc-ax">`;
+ const f=v=>`${Math.abs(v).toLocaleString('en')} ${v<0?'BC':'AC'}`;
+ let g='';
+ for(let y=y0;y<=y1;y+=step){h+=`<span class="tlc-tk" style="left:${X(y)}px">${y===0?'0':f(y)}</span>`; g+=`<i class="tlc-gl" style="left:${X(y)}px"></i>`;}
+ h+='</div>'+g;
+ (T.eras||[]).forEach(er=>{if(er.from>y0&&er.from<y1) h+=`<div class="tlc-era" style="left:${X(er.from)}px;right:0"><b>${esc(er.name)}</b></div>`; else if(er.from<=y0&&!(T.eras||[]).some(o=>o.from>er.from&&o.from<=y0)) h+=`<div class="tlc-era" style="left:${X(y0)}px;right:0;border-left:0"><b>${esc(er.name)}</b></div>`;});
+ items.forEach(it=>{const e=it.e; const sel=TLSEL===e.id;
+  h+=`<button type="button" class="tlc-it${sel?' sel':''}" data-tlpick="${esc(e.id)}" style="left:${it.x}px;top:${top+it.l*RH}px;width:${it.end-it.x-10}px;--c:${tlColor(e)}" aria-label="${esc((e.t||'')+', '+(e.d||tlYear(e.y,e.y2)))}" title="${esc(e.d||tlYear(e.y,e.y2))}">${it.bw?`<span class="tlc-span" style="width:${it.bw}px"></span>`:'<span class="tlc-pt"></span>'}<span class="tlc-lb">${esc(e.t||'')}</span></button>`;});
+ return h+'</div>';
+}
+// the full entry for the event picked on the chart
+function tlDetail(){
+ const e=TLSEL&&tlEvents().find(x=>x.id===TLSEL); if(!e) return `<p class="ety tlc-hint" style="margin:10px 0 0">Choose an event on the timeline to read its full entry.</p>`;
+ const ed=TLEDIT&&canEdit(); const rr=e.r||[]; const tags=rr.includes('all')?['All of Westeros']:rr;
+ return `<article class="tlc-det" style="--c:${tlColor(e)}"><div class="tlc-det-h"><div><div class="tl-date">${e.d?esc(e.d):tlYear(e.y,e.y2)}</div><b class="tl-t">${esc(e.t||'')}</b></div><button type="button" class="x" data-tlclose aria-label="Close">×</button></div><div class="tl-body">${tlParas(e.x)}<div class="chips">${tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}${(e.g||[]).map(g=>`<span class="chip tl-tag">${esc(g)}</span>`).join('')}</div>${ed?`<div class="tl-btns"><button type="button" class="btn sm ghost" data-tledit="${esc(e.id)}">Edit</button><button type="button" class="btn sm ghost danger" data-tldel="${esc(e.id)}">Delete</button></div>`:''}</div></article>`;
+}
+function timelineChartBlock(){
+ const T=D.timeline||{regions:[]}; const zi=TLZOOMS.indexOf(TLSTATE.z);
+ const used=new Set(); tlFiltered().forEach(e=>(e.r||[]).forEach(r=>used.add(r)));
+ const leg=T.regions.map((r,i)=>used.has(r)?`<span style="--c:var(--tr${i%10})"><i></i>${esc(r)}</span>`:'').join('')+(used.has('all')?`<span style="--c:var(--trall)"><i></i>All of Westeros</span>`:'');
+ return `<div class="tlc-bar"><div class="seg" id="tlzoom" role="group" aria-label="Zoom"><button type="button" data-tlz="-1" aria-label="Zoom out"${zi===0?' disabled':''}>−</button><button type="button" data-tlz="fit">Fit</button><button type="button" data-tlz="1" aria-label="Zoom in"${zi===TLZOOMS.length-1?' disabled':''}>+</button></div><div class="tlc-leg">${leg}</div></div><div class="tlc-sc" id="tlsc">${timelineChart()}</div><div id="tldet">${tlDetail()}</div>`;
 }
 function timelineList(){
  const T=D.timeline||{events:[],regions:[],eras:[]};
@@ -3479,7 +3549,7 @@ function timelineView(){
  ${ce?`<section class="block"><div class="tl-edbar"><h3 style="margin:0">Editing</h3><div class="seg" id="tledit" role="group" aria-label="Editing"><button type="button" data-tle="off" aria-pressed="${!TLEDIT}">Off</button><button type="button" data-tle="on" aria-pressed="${TLEDIT}">On</button></div>${TLEDIT?'<button type="button" class="btn sm" id="tladd">Add an event</button>':''}</div>${TLEDIT?'<p class="ety" style="margin:8px 0 0">Use Edit or Delete on any event below. Changes save straight away.</p>':''}</section>`:''}
  <section class="block"><h3>Regions</h3><div class="chips" id="tlreg"><button type="button" class="chip btn" data-tlr="" aria-pressed="${!sel.length}">All regions</button>${T.regions.map(r=>`<button type="button" class="chip btn" data-tlr="${esc(r)}" aria-pressed="${sel.includes(r)}">${esc(r)}</button>`).join('')}</div>
  <h3 style="margin-top:16px">Topics</h3><div class="chips" id="tltag"><button type="button" class="chip btn" data-tlg="" aria-pressed="${!TLSTATE.g.length}">All topics</button>${tlTags().map(g=>`<button type="button" class="chip btn" data-tlg="${esc(g)}" aria-pressed="${TLSTATE.g.includes(g)}">${esc(g)}</button>`).join('')}</div>
- <div class="seg" id="tlsort" role="group" aria-label="Order" style="margin-top:14px"><button type="button" data-tls="asc" aria-pressed="${TLSTATE.sort==='asc'}">Oldest first</button><button type="button" data-tls="desc" aria-pressed="${TLSTATE.sort==='desc'}">Newest first</button></div></section>
+ <div class="seg" id="tlview" role="group" aria-label="View" style="margin-top:14px;margin-right:10px"><button type="button" data-tlv="chart" aria-pressed="${TLSTATE.view!=='list'}">Timeline</button><button type="button" data-tlv="list" aria-pressed="${TLSTATE.view==='list'}">List</button></div><div class="seg" id="tlsort" role="group" aria-label="Order" style="margin-top:14px${TLSTATE.view==='list'?'':';display:none'}"><button type="button" data-tls="asc" aria-pressed="${TLSTATE.sort==='asc'}">Oldest first</button><button type="button" data-tls="desc" aria-pressed="${TLSTATE.sort==='desc'}">Newest first</button></div></section>
  <section class="block"><h3>Events <span class="count" id="tlcount"></span></h3><div id="tllist"></div></section>`;
 }
 function tlEditor(id){
@@ -3518,7 +3588,16 @@ function tlEditor(id){
 }
 function wireTimeline(){
  const save=()=>{try{localStorage.setItem('conlang-tl',JSON.stringify(TLSTATE))}catch(e){}};
- const fill=()=>{const box=document.getElementById('tllist'); box.innerHTML=timelineList(); document.getElementById('tlcount').textContent=box.querySelectorAll('.tl-ev').length;
+ const fill=()=>{const box=document.getElementById('tllist');
+  if(TLSTATE.view==='list'){box.innerHTML=timelineList(); document.getElementById('tlcount').textContent=box.querySelectorAll('.tl-ev').length;}
+  else{ const old=document.getElementById('tlsc'); const inn=old&&old.querySelector('.tlc-in'); let cy=null, st=old?old.scrollTop:0;
+   if(inn&&old.clientWidth) cy=+inn.dataset.y0+(old.scrollLeft+old.clientWidth/2-8)/+inn.dataset.z;
+   if(TLSEL&&!tlFiltered().some(e=>e.id===TLSEL)) TLSEL=null;
+   box.innerHTML=timelineChartBlock(); document.getElementById('tlcount').textContent=box.querySelectorAll('.tlc-it').length;
+   const sc=document.getElementById('tlsc'), ni=sc&&sc.querySelector('.tlc-in');
+   if(sc&&ni){ if(cy!=null) sc.scrollLeft=Math.max(0,(cy-+ni.dataset.y0)*+ni.dataset.z+8-sc.clientWidth/2); else if(TLSEL){const it=sc.querySelector('.tlc-it.sel'); if(it) sc.scrollLeft=Math.max(0,it.offsetLeft-sc.clientWidth/3);} sc.scrollTop=st; } }
+  document.querySelectorAll('#tlview [data-tlv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tlv===(TLSTATE.view==='list'?'list':'chart')));
+  const so=document.getElementById('tlsort'); if(so) so.style.display=TLSTATE.view==='list'?'':'none';
   document.querySelectorAll('#tlreg [data-tlr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tlr===''?!TLSTATE.r.length:TLSTATE.r.includes(b.dataset.tlr)));
   document.querySelectorAll('#tltag [data-tlg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tlg===''?!TLSTATE.g.length:TLSTATE.g.includes(b.dataset.tlg)));
   document.querySelectorAll('#tlsort [data-tls]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tls===TLSTATE.sort));};
@@ -3527,9 +3606,15 @@ function wireTimeline(){
  document.getElementById('tltag').addEventListener('click',ev=>{const b=ev.target.closest('[data-tlg]'); if(!b) return; const g=b.dataset.tlg;
   if(!g) TLSTATE.g=[]; else TLSTATE.g=TLSTATE.g.includes(g)?TLSTATE.g.filter(x=>x!==g):[...TLSTATE.g,g]; save(); fill();});
  document.getElementById('tlsort').addEventListener('click',ev=>{const b=ev.target.closest('[data-tls]'); if(!b) return; TLSTATE.sort=b.dataset.tls; save(); fill();});
+ document.getElementById('tlview').addEventListener('click',ev=>{const b=ev.target.closest('[data-tlv]'); if(!b) return; TLSTATE.view=b.dataset.tlv==='list'?'list':'chart'; save(); fill();});
  const te=document.getElementById('tledit'); if(te) te.addEventListener('click',ev=>{const b=ev.target.closest('[data-tle]'); if(!b) return; TLEDIT=b.dataset.tle==='on'; softRender();});
  const ad=document.getElementById('tladd'); if(ad) ad.addEventListener('click',()=>tlEditor(null));
  document.getElementById('tllist').addEventListener('click',async ev=>{
+  const pk=ev.target.closest('[data-tlpick]'); if(pk){ TLSEL=TLSEL===pk.dataset.tlpick?null:pk.dataset.tlpick; document.querySelectorAll('#tlsc .tlc-it').forEach(b=>b.classList.toggle('sel',b.dataset.tlpick===TLSEL)); document.getElementById('tldet').innerHTML=tlDetail(); const dt=document.querySelector('#tldet .tlc-det'); if(dt){const r=dt.getBoundingClientRect(); if(r.bottom>innerHeight||r.top<0) dt.scrollIntoView({block:'nearest',behavior:'smooth'});} return; }
+  if(ev.target.closest('[data-tlclose]')){ TLSEL=null; document.querySelectorAll('#tlsc .tlc-it.sel').forEach(b=>b.classList.remove('sel')); document.getElementById('tldet').innerHTML=tlDetail(); return; }
+  const zb=ev.target.closest('[data-tlz]'); if(zb){ const sc=document.getElementById('tlsc'); let i=TLZOOMS.indexOf(TLSTATE.z); if(i<0) i=4;
+   if(zb.dataset.tlz==='fit'){ const ev2=tlFiltered(); if(ev2.length&&sc){ let lo=Infinity,hi=-Infinity; ev2.forEach(e=>{lo=Math.min(lo,e.y); hi=Math.max(hi,e.y2!=null?e.y2:e.y)}); const want=(sc.clientWidth-260)/Math.max(100,hi-lo); let best=TLZOOMS[0]; TLZOOMS.forEach(v=>{if(v<=want) best=v}); TLSTATE.z=best; save(); fill(); sc.scrollLeft=0; document.getElementById('tlsc').scrollLeft=0; } return; }
+   i=Math.max(0,Math.min(TLZOOMS.length-1,i+(+zb.dataset.tlz))); TLSTATE.z=TLZOOMS[i]; save(); fill(); return; }
   const eb=ev.target.closest('[data-tledit]'); if(eb){tlEditor(eb.dataset.tledit); return;}
   const db=ev.target.closest('[data-tldel]'); if(!db) return;
   const id=db.dataset.tldel; const e=tlEvents().find(x=>x.id===id); if(!e) return;
