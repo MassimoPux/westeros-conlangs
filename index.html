@@ -470,19 +470,24 @@ ol.tl:not(.lanes) .tl-erali .tl-era{margin-top:18px}
 .tlc-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.85rem;color:var(--muted)}
 .tlc-leg span{display:inline-flex;align-items:center;gap:5px}
 .tlc-leg i{width:10px;height:10px;border-radius:2px;background:var(--c);display:inline-block}
-.tlc-sc{position:relative;overflow:auto;max-height:72vh;border:1px solid var(--rule);border-radius:4px;background:var(--bg);overscroll-behavior:contain}
+.tlc-sc{position:relative;overflow:auto;max-height:70vh;border:1px solid var(--rule);border-radius:4px;background:var(--bg);overscroll-behavior:contain}
 .tlc-in{position:relative}
-.tlc-ax{position:sticky;top:0;z-index:2;height:30px;background:var(--panel);border-bottom:1px solid var(--rule)}
-.tlc-tk{position:absolute;top:0;height:30px;border-left:1px solid var(--rule);padding:6px 0 0 4px;font-size:.78rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.tlc-gl{position:absolute;top:30px;bottom:0;border-left:1px dotted var(--rule);pointer-events:none}
-.tlc-era{position:absolute;top:30px;bottom:0;pointer-events:none;border-left:2px solid var(--accent)}
-.tlc-era b{position:sticky;top:34px;z-index:1;display:inline-block;margin:4px 0 0 6px;padding:1px 6px;background:var(--bg);border-radius:3px;font:600 .78rem var(--f-display);letter-spacing:.06em;color:var(--accent);white-space:nowrap}
-.tlc-it{position:absolute;height:24px;display:block;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:var(--fg)}
-.tlc-it .tlc-span{position:absolute;left:0;top:0;height:4px;border-radius:2px;background:var(--c)}
-.tlc-it .tlc-pt{position:absolute;left:-4px;top:-2px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg)}
-.tlc-it .tlc-lb{position:absolute;left:0;top:6px;white-space:nowrap;font-size:13px;line-height:17px;padding:0 6px;border-left:2px solid var(--c);background:var(--bg);border-radius:0 3px 3px 0}
-.tlc-it:hover .tlc-lb,.tlc-it:focus-visible .tlc-lb{background:var(--panel);text-decoration:underline}
-.tlc-it.sel .tlc-lb{background:var(--c);color:var(--panel);font-weight:600}
+.tlc-ax{position:sticky;top:0;z-index:3;height:28px;background:var(--panel);border-bottom:1px solid var(--rule)}
+.tlc-tk{position:absolute;top:0;height:28px;padding:6px 0 0 5px;font-size:.8rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;border-left:1px solid var(--rule)}
+.tlc-gl{position:absolute;top:28px;bottom:0;border-left:1px solid var(--rule);opacity:.45;pointer-events:none}
+.tlc-era{position:absolute;top:28px;bottom:0;border-left:2px solid var(--accent);pointer-events:none}
+.tlc-era b{position:sticky;top:30px;z-index:2;display:inline-block;margin:2px 0 0 4px;padding:0 6px;background:var(--panel);border:1px solid var(--accent);border-radius:3px;font:600 .72rem var(--f-display);letter-spacing:.06em;color:var(--accent);white-space:nowrap}
+.tlc-band{position:relative;border-top:1px solid var(--rule)}
+.tlc-band.alt{background:color-mix(in srgb,var(--panel) 55%,transparent)}
+.tlc-bn{position:sticky;left:0;z-index:2;display:inline-flex;align-items:center;gap:6px;margin:5px 0 0;padding:1px 10px 1px 8px;font:600 .78rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--fg);background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--c);border-radius:0 3px 3px 0}
+.tlc-bn i{display:none}.tlc-bn span{font-weight:400;color:var(--muted);letter-spacing:0}
+.tlc-it{position:absolute;height:26px;display:block;padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:var(--fg);--c:var(--accent)}
+.tlc-band .tlc-it{--c:inherit}
+.tlc-it .tlc-span{position:absolute;left:0;top:0;height:5px;border-radius:3px;background:var(--c);opacity:.85}
+.tlc-it .tlc-pt{position:absolute;left:-4px;top:-2px;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.tlc-it .tlc-lb{position:absolute;left:0;top:7px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:18px;padding:0 6px 0 7px;border-left:1px solid var(--c);color:var(--fg)}
+.tlc-it:hover .tlc-lb,.tlc-it:focus-visible .tlc-lb{background:var(--panel);text-decoration:underline;border-radius:0 3px 3px 0}
+.tlc-it.sel .tlc-lb{background:var(--c);color:var(--panel);font-weight:600;border-radius:0 3px 3px 0}
 .tlc-it:focus-visible{outline:none}.tlc-it:focus-visible .tlc-lb{outline:2px solid var(--accent);outline-offset:1px}
 .tlc-det{margin-top:12px;border:1px solid var(--rule);border-left:4px solid var(--c,var(--accent));border-radius:4px;padding:12px 14px;background:var(--panel)}
 .tlc-det .tl-date{margin-bottom:2px}
@@ -3442,8 +3447,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 
 // ---------- historical timeline ----------
 const TLQUOTE=`<figure class="epigraph"><blockquote><p>What follows is not a record but a reckoning. The dates set down here are those that I and my fellow maesters have proposed from every source available to us: the testimony of the languages themselves, read through their sound changes and their borrowings, and what history, legend and the stones of the land still tell. Where the evidence is thin we write "about", and the reader would do well to read it so.</p></blockquote><figcaption>Archmaester Maxen, <cite>On the Reckoning of Years</cite></figcaption></figure>`;
-let TLSTATE={r:[],g:[],sort:'asc',view:'chart',z:0.3}, TLEDIT=false, TLSEL=null;
-try{const s=JSON.parse(localStorage.getItem('conlang-tl')||'null'); if(s&&Array.isArray(s.r)) TLSTATE={r:s.r,g:Array.isArray(s.g)?s.g:[],sort:s.sort==='desc'?'desc':'asc',view:s.view==='list'?'list':'chart',z:+s.z>0?+s.z:0.3};}catch(e){}
+let TLSTATE={r:[],g:[],sort:'asc',view:'chart',z:1}, TLEDIT=false, TLSEL=null;
+try{const s=JSON.parse(localStorage.getItem('conlang-tl')||'null'); if(s&&Array.isArray(s.r)) TLSTATE={r:s.r,g:Array.isArray(s.g)?s.g:[],sort:s.sort==='desc'?'desc':'asc',view:s.view==='list'?'list':'chart',z:s.zv===2&&+s.z>0?+s.z:1,zv:2};}catch(e){}
 // topics an event can be tagged with (the filter shows them in this order)
 const TLTAGS_DEF=['Settlement','Language','Politics','War','Society','Religion','Culture','Economy','Technology','Disaster','Magic','Legend'];
 const tlTags=()=>{const T=D.timeline||{}; const base=Array.isArray(T.tags)&&T.tags.length?T.tags:TLTAGS_DEF; const extra=[]; tlEvents().forEach(e=>(e.g||[]).forEach(g=>{if(!base.includes(g)&&!extra.includes(g)) extra.push(g)})); return [...base,...extra.sort()];};
@@ -3479,22 +3484,32 @@ function timelineChart(){
  const T=D.timeline||{eras:[],regions:[]}; const ev=tlFiltered();
  if(!ev.length) return `<p class="ety">No events are recorded for these ${TLSTATE.g.length&&TLSTATE.r.length?'regions and topics':TLSTATE.g.length?'topics':'regions'} yet.</p>`;
  const z=TLSTATE.z; let lo=Infinity, hi=-Infinity; ev.forEach(e=>{lo=Math.min(lo,e.y); hi=Math.max(hi,e.y2!=null?e.y2:e.y)});
- const step=[25,50,100,250,500,1000,2000].find(s=>s*z>=70)||2000;
+ const step=[25,50,100,250,500,1000,2000].find(s=>s*z>=110)||2000;
  const y0=Math.floor((lo-step/2)/step)*step, y1=Math.ceil((hi+step)/step)*step;
- const X=y=>Math.round((y-y0)*z)+8;
- const items=ev.map(e=>{const x=X(e.y); const bw=e.y2!=null&&e.y2>e.y?Math.max(6,Math.round((e.y2-e.y)*z)):0; const lw=Math.ceil(tlTextW(e.t||''))+16; return {e,x,bw,end:x+Math.max(bw,lw)+10};});
- items.sort((a,b)=>(a.x-b.x)||(b.bw-a.bw));
- const lanes=[]; items.forEach(it=>{let l=lanes.findIndex(end=>end<=it.x); if(l<0){l=lanes.length; lanes.push(0);} lanes[l]=it.end; it.l=l;});
- const RH=28, top=60; let W=X(y1)+8; items.forEach(it=>{W=Math.max(W,it.end+8)}); const H=top+lanes.length*RH+12;
- let h=`<div class="tlc-in" style="width:${W}px;height:${H}px" data-y0="${y0}" data-z="${z}"><div class="tlc-ax">`;
+ const X=y=>Math.round((y-y0)*z)+12;
+ // one band per region; an event goes in its first region (the first selected one when regions are filtered)
+ const sel=TLSTATE.r; const bandOf=e=>{const rr=e.r||[]; if(rr.includes('all')) return 'all'; return rr.find(x=>sel.includes(x))||rr[0]||'?';};
+ const order=['all',...T.regions,'?']; const bands={};
+ ev.forEach(e=>{const k=bandOf(e); (bands[k]=bands[k]||[]).push(e);});
+ const MAXL=230, RH=30;
+ let W=X(y1)+90, html="";
+ order.filter(k=>bands[k]).forEach((k,bi)=>{
+  const items=bands[k].map(e=>{const x=X(e.y); const bw=e.y2!=null&&e.y2>e.y?Math.max(6,Math.round((e.y2-e.y)*z)):0; const lw=Math.min(MAXL,Math.ceil(tlTextW(e.t||'')))+18; return {e,x,bw,lw,end:x+Math.max(bw,lw)+14};});
+  items.sort((a,b)=>(a.x-b.x)||(b.bw-a.bw));
+  const lanes=[]; items.forEach(it=>{let l=lanes.findIndex(end=>end<=it.x); if(l<0){l=lanes.length; lanes.push(0);} lanes[l]=it.end; it.l=l; W=Math.max(W,it.end+12);});
+  const name=k==='all'?'All of Westeros':k==='?'?'Elsewhere':k; const ci=T.regions.indexOf(k); const col=k==='all'?'var(--trall)':ci<0?'var(--muted)':`var(--tr${ci%10})`;
+  html+=`<div class="tlc-band${bi%2?' alt':''}" style="height:${30+lanes.length*RH+6}px;--c:${col}"><div class="tlc-bn"><i></i>${esc(name)} <span>${items.length}</span></div>`;
+  items.forEach(it=>{const e=it.e; const sl=TLSEL===e.id; const when=e.d||tlYear(e.y,e.y2);
+   html+=`<button type="button" class="tlc-it${sl?' sel':''}" data-tlpick="${esc(e.id)}" style="left:${it.x}px;top:${30+it.l*RH}px;width:${Math.max(it.bw,it.lw)}px" aria-label="${esc((e.t||'')+', '+when)}" title="${esc((e.t||'')+' — '+when)}">${it.bw?`<span class="tlc-span" style="width:${it.bw}px"></span>`:'<span class="tlc-pt"></span>'}<span class="tlc-lb" style="max-width:${MAXL+12}px">${esc(e.t||'')}</span></button>`;});
+  html+='</div>';
+ });
+ let h=`<div class="tlc-in" style="width:${W}px" data-y0="${y0}" data-z="${z}"><div class="tlc-ax">`;
  const f=v=>`${Math.abs(v).toLocaleString('en')} ${v<0?'BC':'AC'}`;
  let g='';
  for(let y=y0;y<=y1;y+=step){h+=`<span class="tlc-tk" style="left:${X(y)}px">${y===0?'0':f(y)}</span>`; g+=`<i class="tlc-gl" style="left:${X(y)}px"></i>`;}
  h+='</div>'+g;
- (T.eras||[]).forEach(er=>{if(er.from>y0&&er.from<y1) h+=`<div class="tlc-era" style="left:${X(er.from)}px;right:0"><b>${esc(er.name)}</b></div>`; else if(er.from<=y0&&!(T.eras||[]).some(o=>o.from>er.from&&o.from<=y0)) h+=`<div class="tlc-era" style="left:${X(y0)}px;right:0;border-left:0"><b>${esc(er.name)}</b></div>`;});
- items.forEach(it=>{const e=it.e; const sel=TLSEL===e.id;
-  h+=`<button type="button" class="tlc-it${sel?' sel':''}" data-tlpick="${esc(e.id)}" style="left:${it.x}px;top:${top+it.l*RH}px;width:${it.end-it.x-10}px;--c:${tlColor(e)}" aria-label="${esc((e.t||'')+', '+(e.d||tlYear(e.y,e.y2)))}" title="${esc(e.d||tlYear(e.y,e.y2))}">${it.bw?`<span class="tlc-span" style="width:${it.bw}px"></span>`:'<span class="tlc-pt"></span>'}<span class="tlc-lb">${esc(e.t||'')}</span></button>`;});
- return h+'</div>';
+ (T.eras||[]).forEach(er=>{if(er.from>y0&&er.from<y1) h+=`<div class="tlc-era" style="left:${X(er.from)}px" title="${esc(er.name)}"><b>${esc(er.name)}</b></div>`;});
+ return h+html+'</div>';
 }
 // the full entry for the event picked on the chart
 function tlDetail(){
@@ -3503,10 +3518,8 @@ function tlDetail(){
  return `<article class="tlc-det" style="--c:${tlColor(e)}"><div class="tlc-det-h"><div><div class="tl-date">${e.d?esc(e.d):tlYear(e.y,e.y2)}</div><b class="tl-t">${esc(e.t||'')}</b></div><button type="button" class="x" data-tlclose aria-label="Close">×</button></div><div class="tl-body">${tlParas(e.x)}<div class="chips">${tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}${(e.g||[]).map(g=>`<span class="chip tl-tag">${esc(g)}</span>`).join('')}</div>${ed?`<div class="tl-btns"><button type="button" class="btn sm ghost" data-tledit="${esc(e.id)}">Edit</button><button type="button" class="btn sm ghost danger" data-tldel="${esc(e.id)}">Delete</button></div>`:''}</div></article>`;
 }
 function timelineChartBlock(){
- const T=D.timeline||{regions:[]}; const zi=TLZOOMS.indexOf(TLSTATE.z);
- const used=new Set(); tlFiltered().forEach(e=>(e.r||[]).forEach(r=>used.add(r)));
- const leg=T.regions.map((r,i)=>used.has(r)?`<span style="--c:var(--tr${i%10})"><i></i>${esc(r)}</span>`:'').join('')+(used.has('all')?`<span style="--c:var(--trall)"><i></i>All of Westeros</span>`:'');
- return `<div class="tlc-bar"><div class="seg" id="tlzoom" role="group" aria-label="Zoom"><button type="button" data-tlz="-1" aria-label="Zoom out"${zi===0?' disabled':''}>−</button><button type="button" data-tlz="fit">Fit</button><button type="button" data-tlz="1" aria-label="Zoom in"${zi===TLZOOMS.length-1?' disabled':''}>+</button></div><div class="tlc-leg">${leg}</div></div><div class="tlc-sc" id="tlsc">${timelineChart()}</div><div id="tldet">${tlDetail()}</div>`;
+ const zi=TLZOOMS.indexOf(TLSTATE.z);
+ return `<div class="tlc-bar"><div class="seg" id="tlzoom" role="group" aria-label="Zoom"><button type="button" data-tlz="-1" aria-label="Zoom out"${zi===0?' disabled':''}>−</button><button type="button" data-tlz="fit">Whole span</button><button type="button" data-tlz="1" aria-label="Zoom in"${zi===TLZOOMS.length-1?' disabled':''}>+</button></div><span class="ety tlc-hint">Scroll sideways to move through time. Choose a title to read the entry.</span></div><div class="tlc-sc" id="tlsc">${timelineChart()}</div><div id="tldet">${tlDetail()}</div>`;
 }
 function timelineList(){
  const T=D.timeline||{events:[],regions:[],eras:[]};
@@ -3587,7 +3600,7 @@ function tlEditor(id){
  });
 }
 function wireTimeline(){
- const save=()=>{try{localStorage.setItem('conlang-tl',JSON.stringify(TLSTATE))}catch(e){}};
+ const save=()=>{try{localStorage.setItem('conlang-tl',JSON.stringify({...TLSTATE,zv:2}))}catch(e){}};
  const fill=()=>{const box=document.getElementById('tllist');
   if(TLSTATE.view==='list'){box.innerHTML=timelineList(); document.getElementById('tlcount').textContent=box.querySelectorAll('.tl-ev').length;}
   else{ const old=document.getElementById('tlsc'); const inn=old&&old.querySelector('.tlc-in'); let cy=null, st=old?old.scrollTop:0;
@@ -3612,7 +3625,7 @@ function wireTimeline(){
  document.getElementById('tllist').addEventListener('click',async ev=>{
   const pk=ev.target.closest('[data-tlpick]'); if(pk){ TLSEL=TLSEL===pk.dataset.tlpick?null:pk.dataset.tlpick; document.querySelectorAll('#tlsc .tlc-it').forEach(b=>b.classList.toggle('sel',b.dataset.tlpick===TLSEL)); document.getElementById('tldet').innerHTML=tlDetail(); const dt=document.querySelector('#tldet .tlc-det'); if(dt){const r=dt.getBoundingClientRect(); if(r.bottom>innerHeight||r.top<0) dt.scrollIntoView({block:'nearest',behavior:'smooth'});} return; }
   if(ev.target.closest('[data-tlclose]')){ TLSEL=null; document.querySelectorAll('#tlsc .tlc-it.sel').forEach(b=>b.classList.remove('sel')); document.getElementById('tldet').innerHTML=tlDetail(); return; }
-  const zb=ev.target.closest('[data-tlz]'); if(zb){ const sc=document.getElementById('tlsc'); let i=TLZOOMS.indexOf(TLSTATE.z); if(i<0) i=4;
+  const zb=ev.target.closest('[data-tlz]'); if(zb){ const sc=document.getElementById('tlsc'); let i=TLZOOMS.indexOf(TLSTATE.z); if(i<0) i=TLZOOMS.indexOf(1);
    if(zb.dataset.tlz==='fit'){ const ev2=tlFiltered(); if(ev2.length&&sc){ let lo=Infinity,hi=-Infinity; ev2.forEach(e=>{lo=Math.min(lo,e.y); hi=Math.max(hi,e.y2!=null?e.y2:e.y)}); const want=(sc.clientWidth-260)/Math.max(100,hi-lo); let best=TLZOOMS[0]; TLZOOMS.forEach(v=>{if(v<=want) best=v}); TLSTATE.z=best; save(); fill(); sc.scrollLeft=0; document.getElementById('tlsc').scrollLeft=0; } return; }
    i=Math.max(0,Math.min(TLZOOMS.length-1,i+(+zb.dataset.tlz))); TLSTATE.z=TLZOOMS[i]; save(); fill(); return; }
   const eb=ev.target.closest('[data-tledit]'); if(eb){tlEditor(eb.dataset.tledit); return;}
