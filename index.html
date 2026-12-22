@@ -1112,6 +1112,54 @@ details.trsent[open]>summary{margin-bottom:8px}
       }
       return out;
     },
+    // ---------- Old Winterish ----------
+    // \u0259 can arrive as a consonant token (a later stage's word list), so these kinds count it as a vowel too
+    // 3: lenited g (\u0263) is lost; a \u0259 right after it is absorbed and the short vowel before it lengthens (ska\u0263\u0259m \u2192 sk\u0101m)
+    owGhLoss(toks) {
+      const out = [];
+      for (let i = 0; i < toks.length; i++) {
+        const t = toks[i];
+        if (isC(t) && t.c.replace('\u02b2', '') === '\u0263') {
+          let pi = out.length - 1; while (pi >= 0 && isB(out[pi])) pi--;
+          let ni = i + 1; while (ni < toks.length && isB(toks[ni])) ni++;
+          const p = out[pi], n = toks[ni];
+          if (p && isV(p) && !p.long && !p.diph && 'aeiou'.includes(p.v) && n && tokStr(n) === '\u0259') { out[pi] = { ...p, long: true }; for (let k = i + 1; k < ni; k++) out.push(clone(toks[k])); i = ni; }
+          continue;
+        }
+        out.push(clone(t));
+      }
+      return out;
+    },
+    // 5: i-affection: the stressed (first) vowel of a member becomes a diphthong when, after one or more consonants, the next vowel is i or \u012b
+    // (a leading h\u0259= or ha= prefix is left out; + and = boundaries are passed over)
+    owAffect(toks, r) {
+      const isVx = t => isV(t) || (isC(t) && t.c === '\u0259');
+      const map = r.map || { a: 'ei', o: 'oi', u: 'ui', e: 'ei' };
+      const out = toks.map(clone);
+      const mem = [[]]; toks.forEach((t, i) => { if ((isB(t) && t.b === '-') || (isC(t) && t.c === ' ')) mem.push([]); else mem[mem.length - 1].push(i); });
+      for (let idx of mem) {
+        if (!idx.length) continue;
+        if (idx.length > 2 && tokStr(toks[idx[0]]) === 'h' && /^[\u0259a]$/.test(tokStr(toks[idx[1]])) && isB(toks[idx[2]]) && toks[idx[2]].b === '=') idx = idx.slice(3);
+        idx = idx.filter(i => !isB(toks[i]));
+        const k = idx.findIndex(i => isVx(toks[i])); if (k < 0) continue;
+        const v = toks[idx[k]]; if (!isV(v) || v.long || v.diph || !map[v.v]) continue;
+        let j = k + 1; while (j < idx.length && isC(toks[idx[j]]) && toks[idx[j]].c !== '\u0259') j++;
+        if (j === k + 1 || j >= idx.length) continue;
+        const n = toks[idx[j]]; if (!isV(n) || n.diph || n.v !== 'i') continue;
+        out[idx[k]] = { v: map[v.v], diph: true };
+      }
+      return out;
+    },
+    // 6: slender (palatalised) consonants become plain
+    depalatalise(toks) { return toks.map(t => isC(t) && t.c.length > 1 && t.c.endsWith('\u02b2') ? { c: t.c.slice(0, -1) } : clone(t)); },
+    // 11: a final \u0259 is lost after a single consonant that follows a vowel
+    owApocope(toks) {
+      const isVx = t => isV(t) || (isC(t) && t.c === '\u0259');
+      const n = toks.length; if (n < 3) return toks;
+      const a = toks[n - 1], b = toks[n - 2], c = toks[n - 3];
+      if (tokStr(a) === '\u0259' && isC(b) && b.c !== '\u0259' && b.c !== ' ' && isVx(c)) return toks.slice(0, -1).map(clone);
+      return toks;
+    },
     // ---------- Old Rillish ----------
     // ai, ou (and au, ei) written as two letters become one diphthong token, so that stress can count syllables
     joinDiph(toks) {
@@ -1666,6 +1714,8 @@ details.trsent[open]>summary{margin-bottom:8px}
     }
     // Central Norteric: as Proto-Norteric; slender consonants keep their \u02b2; a word can only start with h\u0259 when it is the unstressed future prefix (h\u0259tun [h\u0259\u02c8tun])
     // East Coastal Norteric: as Central Norteric; \u0159 is the raised trill [r\u031d]
+    // Old Winterish: as Central Norteric (ei, oi are [\u025bi], [\u0254i]; y, \u0233 are [y], [y\u02d0])
+    if (sys === 'owi') sys = 'cn';
     if (sys === 'ecn') { w = w.replace(/\u0159/g, 'r\u031d'); sys = 'cn'; }
     if (sys === 'cn') { w = w.replace(/a(?!\u02d0?r)/g, '\u00e6').replace(/e(?!\u02d0)/g, '\u025b').replace(/o/g, '\u0254'); if (/^h\u0259./.test(w)) return 'h\u0259\u02c8' + w.slice(2); }
     if (sys === 'ow') { w = w.replace(/ch/g, 't\u0283').replace(/sh/g, '\u0283').replace(/\u00f2/g, '\u0254').replace(/([aeiouy\u00f8\u00e6\u0254])([iu])(?![aeiouy\u00f8\u00e6\u0254\u032f])/g, '$1$2\u032f'); }
@@ -1721,6 +1771,8 @@ details.trsent[open]>summary{margin-bottom:8px}
     // Central Norteric: a slender consonant before \u0259 is written with i after it (hak\u0259n\u02b2\u0259s \u2192 hak\u0259ni\u0259s); before i and e it is not marked
     cn: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y']],
     // East Coastal Norteric: as Central Norteric, with \u0283 sh, t\u0283 ch and d\u0292 j (written j only after the old j has become y); \u0159 stays \u0159
+    // Old Winterish: the front rounded vowels y, \u0233 are written \u00fc, \u01d6 (before the old j becomes y); \u00f0 dh, \u0263 gh
+    owi: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u0233','\u01d6'],['y','\u00fc'],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
     ecn: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y'],['t\u0283','ch'],['d\u0292','j'],['\u0283','sh']],
     wwo: [['-',''],['\u026c','lh'],['m\u0325','mh'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
     ow: [['-',''],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u00f0','dh']],
