@@ -1644,6 +1644,7 @@ details.trsent[open]>summary{margin-bottom:8px}
   function ipaWord(w, sys, suffix, stress) {
     w = w.normalize('NFC').toLowerCase();
     if (sys === 'gm') return gmIpa(w);
+    if (sys === 'hv') return hvIpa(w, stress && stress[w] === 'f');
     if (sys === 'pot' || sys === 'epot') {
       // stress on the first full vowel, never on \u0259; the little words are never stressed (in Early Proto-Oldtongue only ka)
       if (sys === 'pot' ? /^(xa|ka|ta|ira|ama|isa|ara)$/.test(w) : w === 'ka') return w;
@@ -1775,6 +1776,175 @@ details.trsent[open]>summary{margin-bottom:8px}
     if (pre && !/\u02c8/.test(out.join(''))) return pre + '\u02c8' + out.join('');
     return pre + out.join('');
   }
+  // ---------- High Valyrian: pronunciation and paradigms ----------
+  // The learned pronunciation of 300 AC: j is [d\u0292] ([\u0292] beside another consonant), v is [v]. Stress falls on the last syllable but one,
+  // or on the one before it when that is heavy and the last but one is light; commands (listed in the language's stress table, or fin) take it on the last.
+  const HV_V = 'a\u0101e\u0113i\u012bo\u014du\u016by\u0233', HV_LONG = { '\u0101': 'a', '\u0113': 'e', '\u012b': 'i', '\u014d': 'o', '\u016b': 'u', '\u0233': 'y' };
+  function hvIpa(w, fin) {
+    if (w.includes('-')) return w.split('-').filter(Boolean).map(p => hvIpa(p, fin)).join('');
+    const C = [['gh','\u0263'],['kh','x'],['rh','r\u0325'],['sh','\u0283'],['th','\u03b8'],['vh','v'],['\u00f1','\u0272'],['j','d\u0292'],['g','\u0261']];
+    const t = []; let i = 0; w = w.replace(/'/g, '');
+    const isV = c => c !== undefined && c !== '' && HV_V.includes(c), ipaV = c => HV_LONG[c] ? HV_LONG[c] + '\u02d0' : c;
+    while (i < w.length) {
+      if (isV(w[i])) {
+        let g = '';
+        if ((w[i] === 'i' || w[i] === 'u') && isV(w[i + 1]) && /[a\u0101e\u0113o\u014d]/.test(w[i + 1])) { g = w[i] + '\u032f'; i++; }
+        const long = !!HV_LONG[w[i]];
+        if (/[a\u0101]/.test(w[i]) && /[eo]/.test(w[i + 1] || '')) { t.push({ v: g + ipaV(w[i]) + w[i + 1] + '\u032f', heavy: true }); i += 2; continue; }
+        t.push({ v: g + ipaV(w[i]), heavy: long }); i++; continue;
+      }
+      if (w.startsWith('lj', i)) { t.push({ c: '\u028e', o: 'lj' }); i += 2; continue; }
+      const m = C.find(([a]) => w.startsWith(a, i)), o = m ? m[0] : w[i];
+      t.push({ c: m ? m[1] : w[i], o }); i += o.length;
+    }
+    t.forEach((x, k) => {
+      if (!x.c) return; const n = t[k + 1], p = t[k - 1];
+      if (x.o === 'n' && n && n.c) { if (n.o === 'j') x.c = '\u0272'; else if (/^(k|g|kh|gh)$/.test(n.o)) x.c = '\u014b'; else if (n.o === 'q') x.c = '\u0274'; }
+      if (x.o === 'j' && ((p && p.c) || (n && n.c))) x.c = '\u0292';
+    });
+    const vi = t.map((x, k) => x.v ? k : -1).filter(k => k >= 0), n = vi.length;
+    if (n < 2) return t.map(x => x.v || x.c).join('');
+    const starts = vi.map((k, s) => {
+      if (!s) return 0; const prev = vi[s - 1], cl = k - prev - 1; if (!cl) return k;
+      const a = t[k - 2], b = t[k - 1];
+      return cl > 1 && /^[ptkqbdg]$/.test(a.o) && (/^(l|r)$/.test(b.o) || /^(s|z)$/.test(b.o)) ? k - 2 : k - 1;
+    });
+    const heavy = s => t[vi[s]].heavy || (s + 1 < n ? starts[s + 1] > vi[s] + 1 : t.length > vi[s] + 1);
+    const at = fin ? n - 1 : n > 2 && heavy(n - 3) && !heavy(n - 2) ? n - 3 : n - 2;
+    return t.map((x, k) => (k === starts[at] ? '\u02c8' : '') + (x.v || x.c)).join('');
+  }
+  // the longest entry of a list that ends the word; an entry with ^ in front must be the whole word
+  const hvLast = (w, list) => Object.keys(list).filter(k => k[0] === '^' ? w === k.slice(1) : w.endsWith(k)).sort((a, b) => b.length - a.length)[0];
+  // the stem of the perfect: from the list of irregular verbs, or by the ending of the stem
+  function hvPerfect(inf, M) {
+    const irr = hvLast(inf, M.perfect || {}); if (irr) return (irr[0] === '^' ? '' : inf.slice(0, inf.length - irr.length)) + M.perfect[irr];
+    const kind = hvStem(inf, M); if (kind.v) return kind.st + kind.v + 't';
+    const s = kind.st, lg = x => x.replace(/([aeiouy])$/, (m, a) => (/[a\u0101][eo]$/.test(x) ? a : { a: '\u0101', e: '\u0113', i: '\u012b', o: '\u014d', u: '\u016b', y: '\u0233' }[a]));
+    if (/lj$/.test(s)) return s.slice(0, -2) + 'lt';
+    if (/\u00f1$/.test(s)) return s.slice(0, -1) + 'nt';
+    if (/gh$/.test(s)) return lg(s.slice(0, -2)) + 'd';
+    if (/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233][^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]$/.test(s)) return s + 'et';
+    if (/[lr]$/.test(s)) return s + 't';
+    if (/[pb]$/.test(s)) return s.slice(0, -1) + 'pt';
+    if (/[tkqd]$/.test(s)) return s.slice(0, -1) + 'tt';
+    if (/g$/.test(s)) return s + 'd';
+    if (/[mn]$/.test(s)) return s.slice(0, -1) + 'nt';
+    if (/[sz]$/.test(s)) return s.slice(0, -1) + 'st';
+    if (/[jv]$/.test(s)) return lg(s.slice(0, -1)) + 'd';
+    return null;
+  }
+  function hvStem(inf, M) {
+    const m = /^(.+)([aeiou])gon$/.exec(inf); if (!m) return null;
+    if (m[2] !== 'a') return { st: m[1], v: m[2] };
+    return hvLast(inf, Object.fromEntries((M.aStems || []).map(x => [x, 1]))) ? { st: m[1], v: 'a' } : { st: m[1], v: '' };
+  }
+  const HV_P = ['I', 'you', 'he, she, it', 'we', 'you (pl.)', 'they'];
+  const HV_T = ['Present', 'Aorist', 'Future', 'Imperfect', 'Perfect', 'Pluperfect', 'Past habitual'];
+  function hvVerb(inf, M) {
+    const K = hvStem(inf, M); if (!K || (M.noTable || []).includes(inf)) return null;
+    const { st, v } = K, LV = { a: '\u0101', e: '\u0113', i: '\u012b', o: '\u014d', u: '\u016b' };
+    const pal = /(\u00f1|lj)$/.test(st), dp = pal ? st.replace(/\u00f1$/, 'n').replace(/lj$/, 'l') : st;
+    const j = e => (pal && /^[^a\u0101e\u0113o\u014du\u016by\u0233]/.test(e) ? dp : st) + e; // \u00f1 and lj are plain n and l before i or a consonant
+    const P = hvPerfect(inf, M), perf = P ? e => P + e : null;
+    const row = (f, es) => es.map(f);
+    const ind = {}, sub = {}, pas = {}, psub = {}, other = [];
+    const EN = hvLast(inf, { emagon: 1 });
+    if (!v) {
+      const V = EN ? null : /[lr]$/.test(st) ? ['za', 'zi'] : /[ptkq]$/.test(st) && !/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]{2}$/.test(st) ? ['sa', 'si'] : ['as', 'is'];
+      ind.Present = row(j, ['an', '\u0101', V ? V[0] : '', 'i', '\u0101t', V ? V[1] : '']);
+      if (EN) { ind.Present[2] = st.slice(0, -2) + '\u0113za'; ind.Present[5] = st.slice(0, -2) + '\u0113zi'; }
+      sub.Present = row(j, ['on', '\u014d', 'os', 'oty', '\u014dt', 'osy']);
+    } else {
+      const L = LV[v], c = { a: 'a', e: 'i', i: 'i', o: 'v', u: 'v' }[v], sb = v === 'a' ? st + 'a' : st + c;
+      ind.Present = [v + 'n', L, v + 's', '\u012b', L + 't', v + 'si'].map(e => st + e);
+      sub.Present = ['on', '\u014d', 'os', 'oty', '\u014dt', 'osy'].map(e => sb + e);
+    }
+    const ao = v ? e => st + v + 'ss' + e : j;
+    ind.Aorist = row(ao, ['in', 'ia', 'is', 'iti', 'iat', v ? 'i' : 'isi']); sub.Aorist = row(ao, ['un', 'ua', 'us', 'uty', 'uat', 'usy']);
+    const F = v ? st + ({ a: '\u0113', o: '\u0113' }[v] || '\u012b') : dp + 'i';
+    ind.Future = ['nna', 'l\u0101', 'lza', 'li', 'l\u0101t', 'lzi'].map(e => F + e); sub.Future = ['lun', 'l\u016b', 'lus', 'luty', 'l\u016bt', 'lusy'].map(e => F + e);
+    ind.Imperfect = ['len', 'l\u0113', 'les', 'lin', 'l\u0113t', 'lis'].map(e => F + e); sub.Imperfect = ['lon', 'l\u014d', 'los', 'loty', 'l\u014dt', 'losy'].map(e => F + e);
+    if (perf) {
+      ind.Perfect = row(perf, ['an', '\u0101', 'as', 'i', '\u0101t', 'is']); sub.Perfect = row(perf, ['on', '\u014d', 'os', 'oty', '\u014dt', 'osy']);
+      ind.Pluperfect = row(perf, ['en', '\u0113', 'es', 'in', '\u0113t', 'is']); sub.Pluperfect = sub.Perfect.slice();
+      ind['Past habitual'] = row(perf, ['in', 'ia', 'is', 'iti', 'iat', 'isi']); sub['Past habitual'] = row(perf, ['un', 'ua', 'us', 'uty', 'uat', 'usy']);
+    }
+    // passive: one form for I and he, she, it; one for we and they; one for you, singular and plural
+    const pv = v || 'a', pL = LV[pv], ps = v ? (v === 'a' ? st + 'a' : st + { e: 'i', i: 'i', o: 'v', u: 'v' }[v]) : st, x = v ? s => st + s : j;
+    pas.Present = [x(pv + 'ks'), x(pv + 'ksi'), x(pL + 'ks')]; psub.Present = [ps + 'oks', ps + 'oksy', ps + '\u014dks'];
+    pas.Aorist = ['iks', 'iksi', 'iaks'].map(ao); psub.Aorist = ['uks', 'uksy', 'uaks'].map(ao);
+    pas.Future = ['laks', 'liks', 'l\u0101ks'].map(e => F + e); psub.Future = ['luks', 'luksy', 'l\u016bks'].map(e => F + e);
+    pas.Imperfect = ['leks', 'liks', 'l\u0113ks'].map(e => F + e); psub.Imperfect = ['loks', 'loksy', 'l\u014dks'].map(e => F + e);
+    if (perf) {
+      pas.Perfect = ['aks', 'aksi', '\u0101ks'].map(perf); psub.Perfect = ['oks', 'oksy', '\u014dks'].map(perf);
+      pas.Pluperfect = ['eks', 'iks', '\u0113ks'].map(perf); psub.Pluperfect = psub.Perfect.slice();
+      pas['Past habitual'] = ['iks', 'iksi', 'iaks'].map(perf); psub['Past habitual'] = ['uks', 'uksy', 'uaks'].map(perf);
+    }
+    const cm = v ? [st + LV[v] + 's', st + LV[v] + 't' + LV[v] + 's'] : [st + '\u0101s', st + '\u0101t\u0101s'];
+    other.push(['Command, to one', cm[0], 1], ['Command, to several', cm[1], 1], ['Doing (participle)', v ? st + v + 're' : st + 'are'], ['Doing as a rule (aorist participle)', v ? st + v + 'je' : j('ire')], ['About to do (future participle)', F + 'lare']);
+    if (perf) other.push(['Done (perfect participle)', P + 'a'], ['To have done (perfect infinitive)', P + 'agon']);
+    other.push(['To be done (passive infinitive)', x(pv + 'kson')], ['Command, passive', x(pL + 'ks'), 1]);
+    return { ind, sub, pas, psub, other };
+  }
+  const HV_C = ['Nominative', 'Accusative', 'Genitive', 'Dative', 'Locative', 'Instrumental', 'Comitative', 'Vocative'];
+  const HV_N = {
+    vala: { sg: ['a','e','o','ot','\u0101','osa','oma','us'], pl: ['i','\u012b','oti','oti','oti','ossi','ommi','is'] },
+    embar: { sg: ['ar','ri','ro','rot','\u0101r','rosa','roma','us'], pl: ['ri','r\u012b','roti','roti','roti','rossi','rommi','is'] },
+    loktys: { sg: ['ys','i','o','ot','\u0233','omy','omy','ys'], pl: ['yssy','\u012b','oti','oti','\u012b','ommi','ommi','yssys'],
+      pau: ['yn','yni','yno','ynty','ynny','yssy','ymmy','yssy'], col: ['yr','yri','yro','yrty','yrry','yrzy','yrmy','yrzy'] },
+    belmon: { sg: ['on','on','o','ot','ot','oso','oso','os'], pl: ['a','a','oti','oti','oti','ossi','ossi','as'] },
+    tubis: { sg: ['is','is','io','iot','\u012b','\u0233si','\u0233mi','ys'], pl: ['issa','issa','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233mmi','issas'] },
+    buzdari: { sg: ['i','i','o','ot','\u012b','isi','imi','is'], pl: ['i','\u012b','oti','oti','oti','issi','immi','issis'] },
+  };
+  // the model a noun follows, or null when its declension is not one of those recorded
+  function hvModel(f, M) {
+    if ((M.noTable || []).includes(f)) return null;
+    if ((M.loans || []).includes(f)) return ['buzdari', f.slice(0, -1)];
+    if (/[^i]a$/.test(f)) return ['vala', f.slice(0, -1)];
+    if (/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233rlmnsz\u00f1jh][a]r$/.test(f)) return ['embar', f.slice(0, -2)];
+    if (/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]ys$/.test(f)) return ['loktys', f.slice(0, -2)];
+    if (/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]on$/.test(f)) return ['belmon', f.slice(0, -2)];
+    if (/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]is$/.test(f)) return ['tubis', f.slice(0, -2)];
+    return null;
+  }
+  const HV_A = { // lunar, solar, terrestrial, aquatic
+    I: { sg: [['a','e','o','ot','\u0101','osa','oma','us'],['ys','i','o','ot','\u0233','osy','omy','ys'],['on','on','o','ot','ot','oso','omo','os'],['or','or','ro','rot','rot','roso','romo','os']],
+      pl: [['i','\u012b','oti','oti','oti','ossi','ommi','is'],['yzy','\u012b','oti','oti','\u012b','ossi','ommi','yzys'],['a','a','oti','oti','oti','ossi','ommi','as'],['ra','ra','roti','roti','roti','rossi','rommi','as']] },
+    II: { sg: [['e','e','o','ot','\u0113','ose','ome','es'],['ior','ior','\u0233ro','\u0233ro','\u0233ro','\u0233so','\u0233mo','ios']],
+      pl: [['i','i','oti','oti','oti','ossi','ommi','is'],['iar','iar','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233mmi','\u012bs']] },
+    III: { sg: [['ie','ie','io','iot','i\u0113','\u0233se','\u0233me','ies'],['ior','ior','\u0233ro','\u0233rot','\u0233rot','\u0233so','\u0233mo','ios']],
+      pl: [['\u012b','\u012b','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233mmi','\u012bs'],['iar','iar','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233mmi','\u012bs']] },
+  };
+  function hvParadigm(lang, base, cls) {
+    const M = lang.morphology, slots = [], forms = {}; if (/\s/.test(base)) return null;
+    const cap = base[0] !== base[0].toLowerCase(), up = f => cap ? f[0].toUpperCase() + f.slice(1) : f; base = base.toLowerCase();
+    const put = (group, r, c, f, o) => { const id = [group, r, c].filter(Boolean).join('|'); slots.push(Object.assign({ id, group, row: r, col: c, label: [r, c, group].filter(Boolean).join(', ').toLowerCase() }, o)); forms[id] = up(f); };
+    let note = '';
+    if (cls === 'verb') {
+      const V = hvVerb(base, M); if (!V) return null; const only = M.only && M.only[base];
+      const tab = (g, T, cols, o) => HV_T.forEach(t => { if (T[t] && (!only || only.includes(t))) T[t].forEach((f, i) => put(g, t, cols[i], f, o)); });
+      const fx = M.fixed && M.fixed[base]; if (fx) { for (const k of ['ind', 'sub']) if (fx[k]) Object.assign(V[k], fx[k]); if (fx.other) V.other = fx.other; }
+      tab('Indicative', V.ind, HV_P); if (!only) tab('Subjunctive', V.sub, HV_P, { fold: true });
+      const PP = ['I; he, she, it', 'we; they', 'you'];
+      if (!fx && !only) { tab('Passive', V.pas, PP, { fold: true }); tab('Passive subjunctive', V.psub, PP, { fold: true }); }
+      V.other.forEach(([l, f, imp]) => put('Commands, participles and infinitives', l, '', f, imp ? { imp: true } : null));
+      const K = hvStem(base, M); note = fx || only ? '' : /agon$/.test(base) && !K.v && !hvLast(base, M.perfect || {}) ? 'c' : '';
+      note = only ? M.notes.only : fx ? M.notes.fixed : note ? M.notes.cons : '';
+    } else if (cls === 'adj') {
+      const c = /ie$/.test(base) ? 'III' : /e$/.test(base) ? 'II' : /a$/.test(base) ? 'I' : null; if (!c) return null;
+      const st = base.slice(0, c === 'III' ? -2 : -1), A = HV_A[c], cols = c === 'I' ? ['Lunar', 'Solar', 'Terrestrial', 'Aquatic'] : ['Lunar, solar', 'Terrestrial, aquatic'];
+      // after some consonants the r of the aquatic endings would change the stem in ways that are not recorded
+      const shy = c === 'I' && !/[ptkqbdg]$/.test(st);
+      for (const [n, g] of [['sg', 'Singular'], ['pl', 'Plural']]) HV_C.forEach((cs, i) => cols.forEach((co, k) => { const e = A[n][k][i]; if (shy && k === 3 && /^r/.test(e)) return; put(g, cs, co, st + e, n === 'pl' ? { fold: true } : null); }));
+      note = M.notes['adj' + c] + (shy ? ' ' + M.notes.shy : '');
+    } else if (cls === 'noun') {
+      const m = hvModel(base, M); if (!m) return null; const N = HV_N[m[0]], st = m[1];
+      const nums = [['sg', 'Singular'], ['pl', 'Plural'], ['pau', 'Paucal (a few)'], ['col', 'Collective (all)']].filter(([k]) => N[k] && !(k === 'pl' && /(\u00f1|lj)$/.test(st)) && !(M.sgOnly || []).includes(base));
+      HV_C.forEach((cs, i) => nums.forEach(([k, l]) => put('', cs, l, st + N[k][i])));
+      note = M.notes.noun.replace('{m}', m[0]);
+    } else return null;
+    return { slots, forms, frames: [], note, gendered: false, hv: true };
+  }
   const ROMAN = {
     po: [['j','y'],['\u03b8','th'],['\u0283','sh'],['\u014b','ng'],['\u025b','\u00e8'],['\u0254','\u00f2'],['x','kh'],['-','']],
     pot: [['\u03b8','th'],['\u014b','ng'],['\u0254','\u00f2'],['x','kh'],['j','y'],['-','']],
@@ -1808,6 +1978,7 @@ details.trsent[open]>summary{margin-bottom:8px}
   function romanWord(w, sys, suffix) {
     w = w.normalize('NFC');
     if (sys === 'gm') return w.replace(/=/g, '');
+    if (sys === 'hv') return w;
     const cap = w[0] && w[0] !== w[0].toLowerCase();
     w = w.toLowerCase();
     // [\u0263]: g between vowels in Proto-Eldwykish and Proto-Wykish is romanised gh
@@ -1894,6 +2065,7 @@ details.trsent[open]>summary{margin-bottom:8px}
   function paradigm(langs, langId, base, cls, gender) {
     const lang = langs[langId];
     const M = lang.morphology; if (!M) return null;
+    if (M.engine === 'hv') return hvParadigm(lang, base, cls);
     const C = M.classes[cls] || M.classes.other;
     let rules = [];
     const starts = {}; // where each language's own sound changes begin in rules (for late slots)
@@ -2006,7 +2178,7 @@ K.finalRaise=(toks)=>{const o=toks.map(cl); const last=o.length-1; const t=o[las
 // e -> ja before r + consonant (ow breaking)
 K.breakR=(toks)=>{const o=[]; toks.forEach((t,i)=>{ const n1=toks[i+1],n2=toks[i+2]; if(isV(t)&&t.v==='e'&&!t.long&&!t.diph&&isC(n1)&&n1.c==='r'&&isC(n2)){ o.push({c:'j'},{v:'a',long:false}); } else o.push(cl(t)); }); return o;};
 })();
-  const api = { finalClusterOk: w => { const m = w.replace(/[-+=]/g, '').match(/[^aeiouy\u00f8\u025b\u0254\u00e6\u0101\u0113\u012b\u014d\u016b\u0233\u0304\u0303]+$/u); return !m || finalOk([...m[0]]); }, tokenize, show, apply, spell, KINDS, syllables, writing, paradigm, finalClass };
+  const api = { finalClusterOk: w => { const m = w.replace(/[-+=]/g, '').match(/[^aeiouy\u00f8\u025b\u0254\u00e6\u0101\u0113\u012b\u014d\u016b\u0233\u0304\u0303]+$/u); return !m || finalOk([...m[0]]); }, tokenize, show, apply, spell, KINDS, syllables, writing, paradigm, hvIpa, finalClass };
   if (typeof module !== 'undefined') module.exports = api; else root.SoundEngine = api;
 })(this);
 </script>
@@ -2125,9 +2297,9 @@ const TBL = [['nouns','Noun declension'],['tenses','Tenses'],['pronouns','Pronou
 const SECT = [['phonology','Phonology'],['phonotactics','Phonotactics'],['morphology','Morphology'],['syntax','Syntax'],['oral','Oral transmission and hypercorrection'],['notes','History, notes and examples']];
 const KIND = {proto:'Proto-language',attested:'Language',contact:'Contact language',planned:'Planned'};
 const FLAGK = {decision:'Your call',missing:'Missing information',check:'Please check'};
-const POS = {noun:'noun',verb:'verb',pron:'pronoun',prep:'preposition',adj:'adjective',adv:'adverb',conj:'conjunction',copula:'copula',interrog:'question word',particle:'particle',suffix:'suffix',dem:'demonstrative',postp:'postposition',aux:'auxiliary',interj:'interjection',prefix:'prefix',root:'root',rel:'relative'};
+const POS = {noun:'noun',verb:'verb',pron:'pronoun',prep:'preposition',adj:'adjective',adv:'adverb',conj:'conjunction',copula:'copula',interrog:'question word',particle:'particle',suffix:'suffix',dem:'demonstrative',postp:'postposition',aux:'auxiliary',interj:'interjection',prefix:'prefix',root:'root',rel:'relative',num:'numeral',phrase:'phrase',quant:'quantifier'};
 const posName = p => String(p||'').split('/').map(x=>POS[x]||x).join(' / ');
-const GEN = {c:'common',n:'neuter',m:'masculine',f:'feminine'};
+const GEN = {c:'common',n:'neuter',m:'masculine',f:'feminine',lun:'lunar',sol:'solar',ter:'terrestrial',aqu:'aquatic'};
 // a language that split the common gender (Proto-Orkish G1): women and female animals and nouns in -a are feminine, the rest masculine
 const kidGender=(k,s,form)=>{ if(!s.gender) return undefined; let p=L[k.id]; while(p&&!p.genderSplit) p=L[p.parent]; if(!p||s.gender!=='c') return s.gender; const g=(s.gloss||'').split(/[;(]/)[0]; if(/\b(woman|wife|mother|daughter|sister|widow|mare|cow|queen|girl|maiden|bride)\b/i.test(g)) return 'f'; if(/\b(man|father|grandfather|son|grandson|brother|king|lord|bull|boar|stag|husband|leader|ancestor|chief)\b/i.test(g)||/\+rika$/.test(s.structure||'')) return 'm'; return /a$/.test((form||'').replace(/[-+=]/g,''))?'f':'m'; };
 const fold = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -2186,9 +2358,9 @@ function dendroBlock(rootId){
 function dendro(rootId){
  const col=dCol(); const kids=dKids; const isRoot=l=>rootId?l.id===rootId:!l.parent;
  const order=[]; const visit=l=>{order.push(l); if(col.has(l.id)&&!isRoot(l)) return; kids(l.id).sort((a,b)=>(a.lineFrom?1:0)-(b.lineFrom?1:0)||((b.splitYear??b.year)-(a.splitYear??a.year))||(dDesc(a.id).length-dDesc(b.id).length)).forEach(visit)};
- (rootId?[L[rootId]]:D.languages.filter(l=>!l.parent&&l.kind!=='contact'&&l.year!=null)).forEach(visit);
+ (rootId?[L[rootId]]:D.languages.filter(l=>!l.parent&&l.kind!=='contact'&&l.year!=null&&!l.offChart)).forEach(visit);
  const sub=L.sub; if(sub&&order.includes(L.pe)){ const pd=new Set([L.pe,...dDesc('pe')].map(k=>k.id)); let at=order.indexOf(L.pe); order.forEach((k,i)=>{if(pd.has(k.id)) at=i}); order.splice(at+1,0,sub); } // below the tree, so its line rises to Proto-Eldwykish without crossing anything
- const Y0=rootId?(L[rootId].splitYear??L[rootId].year)-150:Math.min(-6000,...D.languages.filter(l=>!l.parent&&l.kind!=='contact'&&l.year!=null).map(l=>l.splitYear??l.year))-100,Y1=-3500,W=900,PADL=20,PADR=40,ROW=46,TOP=26;
+ const Y0=rootId?(L[rootId].splitYear??L[rootId].year)-150:Math.min(-6000,...D.languages.filter(l=>!l.parent&&l.kind!=='contact'&&l.year!=null&&!l.offChart).map(l=>l.splitYear??l.year))-100,Y1=-3500,W=900,PADL=20,PADR=40,ROW=46,TOP=26;
  const x=y=>PADL+(y-Y0)/(Y1-Y0)*(W-PADL-PADR);
  const row={}; order.forEach((l,i)=>row[l.id]=TOP+i*ROW+14);
  const H=TOP+order.length*ROW+44;
@@ -2262,6 +2434,7 @@ function tryBox(){
 }
 const KEYS={
  po:{sym:['θ','ʃ','ŋ','ɛ','ɔ'],short:[['th','θ'],['sh','ʃ'],['kh','x'],['ng','ŋ'],['E','ɛ'],['O','ɔ']]},
+ hv:{sym:['ā','ē','ī','ō','ū','ȳ','ñ'],short:[['a:','ā'],['e:','ē'],['i:','ī'],['o:','ō'],['u:','ū'],['y:','ȳ'],['n~','ñ']]},
  gm:{sym:["'",'á','é','í','ó','ú'],short:[['a/','á'],['e/','é'],['i/','í'],['o/','ó'],['u/','ú']]},
  pe:{sym:['θ','ð','ø','ā','ē','ī','ō','ū','ȳ'],short:[['th','θ'],['dh','ð'],['kh','x'],['a:','ā'],['e:','ē'],['i:','ī'],['o:','ō'],['u:','ū'],['y:','ȳ']]},
 };
@@ -2274,8 +2447,18 @@ function applyShort(el,id){
 }
 function insertSym(el,c){const st=el.selectionStart??el.value.length,en=el.selectionEnd??st;el.value=el.value.slice(0,st)+c+el.value.slice(en);el.focus();el.setSelectionRange(st+c.length,st+c.length);}
 function refreshKeys(){const id=document.getElementById('tlang').value;document.getElementById('tsym').innerHTML=symBar(id);document.getElementById('thint').innerHTML='Shortcuts: '+shortHint(id);}
+// High Valyrian: one table for each group of forms (mood, voice, number), the rarer ones folded
+function hvParaHtml(k,p,hl){
+ const f=s=>`<span lang="art-x-hv">${esc(SHOW==='ipa'&&s.imp?'['+SoundEngine.hvIpa(p.forms[s.id].toLowerCase(),true)+']':fmt(k,p.forms[s.id]))}</span>`, H=s=>hl&&hl.has(s.id)?' hit':'';
+ const groups=[...new Set(p.slots.map(s=>s.group))];
+ return groups.map(g=>{const cells=p.slots.filter(s=>s.group===g), rows=[...new Set(cells.map(s=>s.row))], cols=[...new Set(cells.map(s=>s.col))].filter(Boolean);
+  const at=new Map(cells.map(s=>[s.row+'|'+s.col,s]));
+  const t=`<div class="tbl"><table class="lex para">${cols.length?`<thead><tr><th></th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>`:''}<tbody>${rows.map(r=>`<tr><th>${esc(r)}</th>${(cols.length?cols:['']).map(c=>{const s=at.get(r+'|'+c); return `<td class="f${s?H(s):''}">${s?f(s):''}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const fold=cells.some(s=>s.fold), open=hl&&cells.some(s=>hl.has(s.id));
+  return fold?`<details class="adv"${open?' open':''}><summary>${esc(g)}</summary><div style="margin-top:8px">${t}</div></details>`:(g&&groups.length>1?`<h4 class="sub">${esc(g)}</h4>`:'')+t;}).join('')+(p.note?`<p class="ety" style="margin:6px 0 0">${escW(p.note,k.id)}</p>`:'');
+}
 function paraHtml(k,p,cls,hl){
- if(!p) return ''; const H=id=>hl&&hl.has(id)?' hit':'';
+ if(!p) return ''; if(p.hv) return hvParaHtml(k,p,hl); const H=id=>hl&&hl.has(id)?' hit':'';
  const W=SoundEngine.writing;
  let tbl='';
  const cells=p.slots.filter(s=>s.row);
@@ -2335,7 +2518,7 @@ function introView(){
  return `<div>${CRUMB}<h2>Introduction to the Survey</h2></div>${EPIGRAPH}`;
 }
 function langNote(l){
- const bcy=y=>`c. ${Math.abs(y).toLocaleString('en')} BC`;
+ const bcy=y=>`c. ${Math.abs(y).toLocaleString('en')} ${y<0?'BC':'AC'}`;
  const bits=[l.place||''];
  if(l.kind==='contact') bits.push('contact language');
  else if(l.timeless) bits.push('unchanging, sung since before c. '+Math.abs(l.dates?.start??-18000).toLocaleString('en')+' BC');
@@ -2345,7 +2528,7 @@ function langNote(l){
  return bits.filter(Boolean).join(' · ');
 }
 function languagesView(){
- return `<div>${CRUMB}<h2>Languages</h2><p class="lede">Every language in the survey, in family order, from Early Proto-Oldtongue, the speech of the First Men as they crossed the Arm of Dorne, down to its youngest descendants, and Gerna Mohr, the unchanging True Tongue of the children of the forest.</p></div>
+ return `<div>${CRUMB}<h2>Languages</h2><p class="lede">Every language in the survey, in family order, from Early Proto-Oldtongue, the speech of the First Men as they crossed the Arm of Dorne, down to its youngest descendants, and Gerna Mohr, the unchanging True Tongue of the children of the forest.${L.hv?' High Valyrian, which came to Westeros over the narrow sea, stands beside them.':''}</p></div>
  <section class="block"><h3>All languages <span class="count">${TREE.length}</span></h3><ul class="langlist">${TREE.map(({l,depth,contact})=>`<li style="--d:${depth}" class="${l.kind}${contact?' contact':''}"><a href="#${l.id}">${esc(l.name)}</a><span class="ety">${esc(langNote(l))}</span></li>`).join('')}</ul></section>`;
 }
 function familiesView(){
@@ -2366,7 +2549,7 @@ function overview(){
   <a href="#timeline"><b>Historical Timeline</b><span>The events that shaped the peoples of Westeros and their languages, by date and region.</span></a>
  </div></section>
  <section class="block"><h3>Family tree, by date</h3>${dendroBlock()}
- <p class="ety" style="margin-top:10px">${TREENOTE} The dotted line is the Unknown Western Substrate, a contact language that shaped Proto-Eldwykish without being its parent. The bold dotted line along the bottom is Gerna Mohr, the True Tongue of the children of the forest, which has never changed.</p></section>
+ <p class="ety" style="margin-top:10px">${TREENOTE} The dotted line is the Unknown Western Substrate, a contact language that shaped Proto-Eldwykish without being its parent. The bold dotted line along the bottom is Gerna Mohr, the True Tongue of the children of the forest, which has never changed.${L.hv?' <a href="#hv">High Valyrian</a>, a tongue of Essos brought to Westeros by the dragonlords, lies outside the chart.':''}</p></section>
  ${editStatus()}${tryBox()}${testSummary()}<section class="block"><h3>Words loaded</h3><div class="tbl"><table class="lex"><thead><tr><th>Language</th><th>Entries</th><th class="hide-s">Source</th></tr></thead><tbody>
  ${TREE.map(t=>t.l).filter(l=>counts[l.id]).map(l=>`<tr><td><a href="#${l.id}">${esc(l.name)}</a></td><td class="chg">${counts[l.id]}</td><td class="hide-s ety">${esc(l.sources.join(', '))}</td></tr>`).join('')}
  </tbody></table></div><p class="ety">Proto-Wykish has the 37 words from its document plus 81 worked out by the sound changes (marked auto), and the Unknown Western Substrate only has the words cited as loan sources.</p></section>
@@ -2454,7 +2637,7 @@ function formsOf(e,W=E){
  if(M.base==='grandparent'){const src=e.etymology?.fromId&&W[e.etymology.fromId]; const g=src?.etymology?.fromId&&W[src.etymology.fromId]; if(!g||src.lang!==lang.parent||g.lang!==L[lang.parent].parent) return []; base=stemOf(g);}
  if(M.base==='ancestor'){let x=e, k=lang; while(k&&k.id!==M.from){const src=x.etymology?.fromId&&W[x.etymology.fromId]; if(!src||src.lang!==k.parent) return []; x=src; k=L[k.parent];} if(!k) return []; base=stemOf(x);}
  const out=[];
- for(const c of [...new Set(e.pos.split('/').map(x=>PCLS[x]).filter(Boolean))]){
+ for(const c of [...new Set(e.pos.split('/').map(x=>PCLS[x]||(M.engine==='hv'&&x==='adj'?'adj':'')).filter(Boolean))]){
   try{const p=SoundEngine.paradigm(L,e.lang,base,c,e.gender); if(p) out.push({cls:c,p});}catch(x){}
  }
  return out;
@@ -2918,7 +3101,7 @@ function wordEditor(e,opts={}){
  <label class="fld"><span>Meaning</span><input id="f-gloss" value="${esc(w.gloss)}" required></label>
  <div class="fld-row">
   <label class="fld"><span>Word class</span><input id="f-pos" list="f-poss" value="${esc(w.pos)}"><datalist id="f-poss">${posList.map(p=>`<option value="${esc(p)}">${esc(posName(p))}</option>`).join('')}</datalist></label>
-  <label class="fld"><span>Gender</span><select id="f-gen"><option value="">None</option><option value="c"${w.gender==='c'?' selected':''}>Common</option><option value="m"${w.gender==='m'?' selected':''}>Masculine</option><option value="f"${w.gender==='f'?' selected':''}>Feminine</option><option value="n"${w.gender==='n'?' selected':''}>Neuter</option></select></label>
+  <label class="fld"><span>Gender</span><select id="f-gen"><option value="">None</option><option value="c"${w.gender==='c'?' selected':''}>Common</option><option value="m"${w.gender==='m'?' selected':''}>Masculine</option><option value="f"${w.gender==='f'?' selected':''}>Feminine</option><option value="n"${w.gender==='n'?' selected':''}>Neuter</option>${lang.id==='hv'||['lun','sol','ter','aqu'].includes(w.gender)?['lun','sol','ter','aqu'].map(g=>`<option value="${g}"${w.gender===g?' selected':''}>${GEN[g][0].toUpperCase()+GEN[g].slice(1)}</option>`).join(''):''}</select></label>
   <label class="fld"><span>Base (optional)</span><input id="f-base" value="${esc(w.base||'')}" autocapitalize="off" spellcheck="false"></label>
  </div>
  <label class="fld"><span>Notes</span><textarea id="f-notes" rows="2">${esc(w.notes||'')}</textarea></label>
