@@ -1160,6 +1160,24 @@ details.trsent[open]>summary{margin-bottom:8px}
       if (tokStr(a) === '\u0259' && isC(b) && b.c !== '\u0259' && b.c !== ' ' && isVx(c)) return toks.slice(0, -1).map(clone);
       return toks;
     },
+    // ---------- North-East Coastal Norteric ----------
+    // 1: final devoicing: a voiced obstruent at the end of a word or compound member, or in a final run of obstruents, becomes voiceless (r.map);
+    // sonorants, vowels, a \u0259 consonant token and + = boundaries end the run
+    necDevoice(toks, r) {
+      const map = r.map || { b: 'p', d: 't', g: 'k', z: 's', '\u0292': '\u0283', v: 'f' };
+      const son = new Set(r.sonorants || ['m', 'n', 'r', 'l', '\u0159', 'w', 'j', '\u0259', ' ']);
+      const out = toks.map(clone);
+      const ends = []; toks.forEach((t, i) => { if ((isB(t) && t.b === '-') || (isC(t) && t.c === ' ')) ends.push(i); }); ends.push(toks.length);
+      for (const e of ends) {
+        for (let j = e - 1; j >= 0; j--) {
+          const t = toks[j];
+          if (!isC(t) || son.has(t.c.replace('\u02b2', ''))) break;
+          const b = t.c.replace('\u02b2', '');
+          if (map[b]) out[j] = { c: map[b] + (t.c.includes('\u02b2') ? '\u02b2' : '') };
+        }
+      }
+      return out;
+    },
     // ---------- Old Rillish ----------
     // ai, ou (and au, ei) written as two letters become one diphthong token, so that stress can count syllables
     joinDiph(toks) {
@@ -1716,6 +1734,8 @@ details.trsent[open]>summary{margin-bottom:8px}
     // East Coastal Norteric: as Central Norteric; \u0159 is the raised trill [r\u031d]
     // Old Winterish: as Central Norteric (ei, oi are [\u025bi], [\u0254i]; y, \u0233 are [y], [y\u02d0])
     if (sys === 'owi') sys = 'cn';
+    // North-East Coastal Norteric: as East Coastal; \u0137, \u0123 are the palatal stops [c], [\u025f]
+    if (sys === 'nec') { w = w.replace(/\u0137/g, 'c').replace(/\u0123/g, '\u025f'); sys = 'ecn'; }
     if (sys === 'ecn') { w = w.replace(/\u0159/g, 'r\u031d'); sys = 'cn'; }
     if (sys === 'cn') { w = w.replace(/a(?!\u02d0?r)/g, '\u00e6').replace(/e(?!\u02d0)/g, '\u025b').replace(/o/g, '\u0254'); if (/^h\u0259./.test(w)) return 'h\u0259\u02c8' + w.slice(2); }
     if (sys === 'ow') { w = w.replace(/ch/g, 't\u0283').replace(/sh/g, '\u0283').replace(/\u00f2/g, '\u0254').replace(/([aeiouy\u00f8\u00e6\u0254])([iu])(?![aeiouy\u00f8\u00e6\u0254\u032f])/g, '$1$2\u032f'); }
@@ -1771,6 +1791,8 @@ details.trsent[open]>summary{margin-bottom:8px}
     // Central Norteric: a slender consonant before \u0259 is written with i after it (hak\u0259n\u02b2\u0259s \u2192 hak\u0259ni\u0259s); before i and e it is not marked
     cn: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y']],
     // East Coastal Norteric: as Central Norteric, with \u0283 sh, t\u0283 ch and d\u0292 j (written j only after the old j has become y); \u0159 stays \u0159
+    // North-East Coastal Norteric: as East Coastal; the palatal stops \u0137, \u0123 stay as written
+    nec: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y'],['t\u0283','ch'],['d\u0292','j'],['\u0283','sh']],
     // Old Winterish: the front rounded vowels y, \u0233 are written \u00fc, \u01d6 (before the old j becomes y); \u00f0 dh, \u0263 gh
     owi: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u0233','\u01d6'],['y','\u00fc'],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
     ecn: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y'],['t\u0283','ch'],['d\u0292','j'],['\u0283','sh']],
