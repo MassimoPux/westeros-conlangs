@@ -95,6 +95,7 @@ h4.sub{font:600 .75rem var(--f-body);text-transform:uppercase;letter-spacing:.08
 .dendro .axis{fill:var(--muted);font:11px var(--f-body);font-variant-numeric:tabular-nums}
 .dendro .ln{stroke:var(--accent);stroke-width:2.5;fill:none}
 .dendro .ln.planned{stroke:var(--muted);stroke-dasharray:6 5;stroke-width:1.5}
+.dendro .ln.merge{stroke:var(--miss);stroke-dasharray:7 4;stroke-width:2;fill:none}
 .dendro .ln.contact{stroke:var(--miss);stroke-dasharray:2 4;stroke-width:1.5}
 .dendro .dot{fill:var(--accent);stroke:var(--panel);stroke-width:2}
 .dendro .dot.planned{fill:var(--panel);stroke:var(--muted)}
@@ -2407,6 +2408,9 @@ function dendro(rootId){
   const more=folded?` (+${hidden.length} folded)`:'';
   g+=`<a href="#${l.id}" aria-label="${esc(l.name)}: ${esc(tip)}" data-tip="${esc(tip)}" data-name="${esc(l.name)}"><circle cx="${x(folded?ext:l.year)}" cy="${y}" r="6" class="dot ${l.kind}${l.register?' register':''}${folded?' folded':''}"/><text x="${lx}" y="${y-9}" class="lbl ${l.kind}${l.register?' register':''}">${esc(l.name)}${l.dateUnset&&!folded?' (date not set)':''}${l.register?' · sacred register':''}${more}</text></a>`;
  });
+ // a language formed by a merger (Koine Woodish): a dashed line from each other parent's end to where it forms
+ order.forEach(l=>(l.mergeFrom||[]).forEach(m=>{ const k=L[m]; if(!k||row[m]==null||row[l.id]==null) return; const mx=x(l.splitYear??l.year), ex=x(k.year), y1=row[m], y2=row[l.id];
+  top+=`<g class="merge"><title>${esc(k.name)} merges into ${esc(l.name)}, c. ${Math.abs(l.splitYear??l.year).toLocaleString('en')} BC</title>${ex<mx?`<line x1="${ex}" x2="${mx}" y1="${y1}" y2="${y1}" class="ln merge"/>`:''}<line x1="${mx}" x2="${mx}" y1="${y1}" y2="${y2}" class="ln merge"/></g>`; }));
  return `<div class="dendro"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${rootId?'Family tree of the '+esc(L[rootId].name)+' branch over time':'Family tree of the languages over time'}">${g}${top}</svg></div>`;
 }
 function dFilter(inp){ const sel=inp.closest('.dbar').querySelector('[data-act="dfoc"]'); const q=inp.value.trim().toLowerCase(); let n=0, first=null;
@@ -2520,7 +2524,7 @@ function editStatus(){
  return '';
 }
 const EPIGRAPH=`<figure class="epigraph"><blockquote><p>Every tongue bears the marks of those who spoke it before, and every word carries something of the history of its people.</p></blockquote><figcaption>Archmaester Maxen, <cite>Prefatory Remarks</cite></figcaption></figure>`;
-const TREENOTE='Each branch starts when its speakers split off and ends at the stage the language page describes. Tap a name to open its page. Dashed branches are planned. The purple dash-dot line is Old Drowned Speech, a sacred register spoken across all the islands rather than the language of one island.';
+const TREENOTE='Each branch starts when its speakers split off and ends at the stage the language page describes. Tap a name to open its page. Dashed branches are planned. The purple dash-dot line is Old Drowned Speech, a sacred register spoken across all the islands rather than the language of one island. The long purple dashes running up from the end of a branch show a merger: East Woodish joins West Woodish to form Koine Woodish.';
 const CRUMB='<p class="crumb"><a href="#overview">A Comprehensive Survey of The Languages of Westeros</a></p>';
 // language families: each one has its own page with its own tree
 const FAMILIES=[{id:'ironmen',name:'Ironmen Languages',root:'pe',about:'The languages of the Iron Islands, all descended from Proto-Eldwykish, with their own family tree.'}];
