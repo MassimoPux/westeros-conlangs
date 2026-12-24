@@ -1895,6 +1895,20 @@ details.trsent[open]>summary{margin-bottom:8px}
     belmon: { sg: ['on','on','o','ot','ot','oso','oso','os'], pl: ['a','a','oti','oti','oti','ossi','ossi','as'] },
     tubis: { sg: ['is','is','io','iot','\u012b','\u0233si','\u0233mi','ys'], pl: ['issa','issa','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233mmi','issas'] },
     buzdari: { sg: ['i','i','o','ot','\u012b','isi','imi','is'], pl: ['i','\u012b','oti','oti','oti','issi','immi','issis'] },
+    // from the wiki's word pages (dāria, trēsy, avero, jelmio, oktion, vēzos, deks, anne, zaldrīzes, kēli, ambir); singular and plural only
+    'd\u0101ria': { sg: ['ia','ie','io','iot','i\u0101','\u0233sa','\u0233ma','\u0233s'], pl: ['\u012b','\u012b','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233mmi','\u012bs'] },
+    'tr\u0113sy': { sg: ['y','i','o','ot','\u0233','omy','omy','ys'], pl: ['i','\u012b','oti','oti','\u012b','ommi','ommi','ys'] },
+    avero: { sg: ['o','o','\u014d','ot','ot','oso','oso','os'], pl: ['a','a','oti','oti','oti','ossi','ossi','as'] },
+    jelmio: { sg: ['io','io','i\u014d','iot','iot','\u0233so','\u0233so','ios'], pl: ['ia','ia','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233ssi','\u012bs'] },
+    oktion: { sg: ['ion','ion','io','iot','iot','\u0233so','\u0233so','ios'], pl: ['ia','ia','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233ssi','\u012bs'] },
+    'v\u0113zos': { sg: ['os','os','o','ot','ot','oso','oso','os'], pl: ['ossa','ossa','oti','oti','oti','ossi','ossi','ossas'] },
+    deks: { sg: ['s','s','o','ot','ot','so','so','s'], pl: ['ossa','ossa','oti','oti','oti','ossi','ossi','ossas'] },
+    anne: { sg: ['e','\u012b','o','ot','\u0113','ose','ome','ys'], pl: ['i','\u012b','oti','oti','oti','ossi','ommi','\u012bs'] },
+    'zaldr\u012bzes': { sg: ['es','\u012b','o','ot','\u0113','ose','ome','ys'], pl: ['esse','\u012b','oti','oti','oti','ossi','ommi','esses'] },
+    'k\u0113li': { sg: ['i','i','io','iot','\u012b','\u0233si','\u0233mi','ys'], pl: ['a','a','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233mmi','as'] },
+    ambir: { sg: ['ir','ir','rio','riot','\u012br','r\u0233si','r\u0233mi','ys'], pl: ['ra','ra','r\u0233ti','r\u0233ti','r\u0233ti','r\u0233ssi','r\u0233mmi','as'] },
+    // a collective in -yr used as a noun of its own (azantyr “army”) takes the collective endings of loktys
+    azantyr: { sg: ['yr','yri','yro','yrty','yrry','yrzy','yrmy','yrzy'] },
   };
   // the model a noun follows, or null when its declension is not one of those recorded
   function hvModel(f, M) {
@@ -1905,7 +1919,10 @@ details.trsent[open]>summary{margin-bottom:8px}
     if (/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]ys$/.test(f)) return ['loktys', f.slice(0, -2)];
     if (/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]on$/.test(f)) return ['belmon', f.slice(0, -2)];
     if (/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]is$/.test(f)) return ['tubis', f.slice(0, -2)];
-    return null;
+    const C = '[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]', end = (re, m, n) => new RegExp(re + '$').test(f) ? [m, f.slice(0, -n)] : null;
+    return end('ia', 'd\u0101ria', 2) || end(C + 'y', 'tr\u0113sy', 1) || end('ion', 'oktion', 3) || end('io', 'jelmio', 2) || end(C + 'o', 'avero', 1)
+      || end(C + 'os', 'v\u0113zos', 2) || end(C + 'es', 'zaldr\u012bzes', 2) || end(C + 'e', 'anne', 1) || end(C + 'ir', 'ambir', 2) || end(C + 'i', 'k\u0113li', 1)
+      || end('yr', 'azantyr', 2) || end('[ptkqbdgfvzmlnr]s', 'deks', 1) || null;
   }
   const HV_A = { // lunar, solar, terrestrial, aquatic
     I: { sg: [['a','e','o','ot','\u0101','osa','oma','us'],['ys','i','o','ot','\u0233','osy','omy','ys'],['on','on','o','ot','ot','oso','omo','os'],['or','or','ro','rot','rot','roso','romo','os']],
@@ -3972,11 +3989,51 @@ const TRC={
  fs:{rel:'eða', order:'V2', sub:'SVO', negMain:'after', negSub:'after', neg:'fe', q:'invert', infEnd:true, noDat:'sȳt',
   cop:{pres:'ān',past:'dōr',fut:'ha ān'}, never:'oge', deg:{sup:'traslen',cmp:'afa'}, article:trArt('ða'),
   notes:['Verb-second in main clauses: after a fronted word the subject follows the verb.','Subordinate and relative clauses are subject, verb, object (S1), opened by eða.','With the future, ha takes the second place and the infinitive goes to the end.','fe follows the finite verb.','The dative is fading (G9): every preposition takes the direct form, and the person who gets something follows the thing with sȳt.','gar is “you” to the captain and to any man of another island (G6); bar among your own.']},
+ hv:{hv:true, rel:'', relBefore:true, order:'SOV', sub:'SOV', negMain:'after', negSub:'after', negLast:true, neg:'daor', q:'none', never:'dōrī', cases:'hv',
+  cop:{pres:'issa',past:'īles',fut:'kessa'}, deg:{},
+  notes:['Subject, object, verb, in every clause. There are no articles.','Nouns take eight cases: nominative subject, accusative object, genitive owner (before its noun), dative for “to” and the one who gets something, locative for “in, at”, instrumental for means and “than”, comitative for “with” a companion.','Adjectives and possessives follow their noun in the full form and agree with it in gender, case and number; “this, that” and numbers come before it.','The verb agrees with its subject, so subject pronouns are left out. The English past is the perfect, “was …-ing” the imperfect.','Negation is daor at the end of the clause, with the verb in the subjunctive. “Do not …!” is the infinitive + daor.','Relative clauses come before their noun, verb last, joined to it by lua, which agrees with the noun.','Postpositions (syt “for”, ondoso “by”, bē “on”, gō “under”…) follow a genitive; hen “from” and va “towards” come before a locative, va “into” before a dative.']},
  tyd:{rel:'eza', dsAnd:'uza', order:'V2', sub:'V2', negMain:'after', negSub:'after', neg:'fe', q:'invert', infEnd:true,
   cop:{pres:'ān',past:'dōr',fut:'χɑ ān'}, never:'oqe', deg:{sup:'trɑslen',cmp:'ɑfa'},
   notes:['Verb-second in every clause, main or subordinate.','With the future, χɑ takes the second place and the infinitive goes to the end.','fe follows the finite verb.','sizi "and" carries on with the same subject; uza starts a clause about someone else (S1).']}
 };
 const trReady=id=>!!TRC[id];
+// ---- High Valyrian: cases, agreement and person endings, read off the paradigms its page works out ----
+const HVT={
+ pron:{'1s':{nom:'nyke',acc:'yne',gen:'yno',dat:'ynot',loc:'nykē',ins:'ynoma',com:'ynoma',voc:'nykys',pos:'ñuha'},
+  '2s':{nom:'ao',acc:'avy',gen:'aō',dat:'aōt',loc:'aō',ins:'aōma',com:'aōma',voc:'aōs',pos:'aōha'},
+  '3c':{nom:'ziry',acc:'ziry',gen:'zijo',dat:'zijot',loc:'zirȳ',ins:'zijosy',com:'zijomy',voc:'zirys',pos:'zȳha'},
+  '3n':{nom:'ūja',acc:'ūī',gen:'ūō',dat:'ūjot',loc:'ūjā',ins:'josa',com:'joma',voc:'ūjus',pos:'jāha'},
+  '1p':{nom:'īlon',acc:'īlōn',gen:'īlo',dat:'īlot',loc:'īlō',ins:'īloma',com:'īloma',voc:'īlos',pos:'īlva'},
+  '2p':{nom:'jeme',acc:'jemī',gen:'jemo',dat:'jemot',loc:'jemē',ins:'jemme',com:'jemme',voc:'jemys',pos:'jeva'},
+  '3p':{nom:'pōnta',acc:'pōnte',gen:'pōnto',dat:'pōntot',loc:'pōntā',ins:'pōntosa',com:'pōntoma',voc:'pōntus',pos:'pōja'}},
+ en:{'1s':['I','me','my'],'2s':['you','you','your'],'3c':['he/she','him/her','his/her'],'3n':['it','it','its'],'1p':['we','us','our'],'2p':['you all','you all','your'],'3p':['they','them','their']},
+ CS:{nom:'Nominative',acc:'Accusative',gen:'Genitive',dat:'Dative',loc:'Locative',ins:'Instrumental',com:'Comitative',voc:'Vocative'},
+ G:{lun:'Lunar',sol:'Solar',ter:'Terrestrial',aqu:'Aquatic'},
+ pers:p=>({'1s':'1s','2s':'2s','2h':'2s','2':'2s','2p':'2p','3c':'3c','3m':'3c','3f':'3c','3n':'3n','1p':'1p','1r':'1p','3p':'3p'})[p]||'3c',
+ col:{'1s':'I','2s':'you','3s':'he, she, it','1p':'we','2p':'you (pl.)','3p':'they'},
+ pcol:{'1s':'I; he, she, it','3s':'I; he, she, it','1p':'we; they','3p':'we; they','2s':'you','2p':'you'},
+ caseOf:role=>/^case:/.test(role||'')?role.slice(5):({subj:'nom',pred:'nom',voc:'voc',gen:'gen',dat:'dat',instr:'ins',obj:'acc',pobj:'acc'})[role]||'nom',
+ // English prepositions: the case they take and the word that goes with it (post: after the noun)
+ prep:(w,pass)=>{const g=(x,post=1)=>({cs:'gen',w:x,post}); return ({in:{cs:'loc'},at:{cs:'loc'},inside:g('iemnȳ'),within:g('iemnȳ'),on:g('bē'),upon:g('bē'),onto:g('bē'),
+  under:g('gō'),beneath:g('gō'),below:g('gō'),underneath:g('gō'),between:g('rȳ'),through:g('rȳ'),throughout:g('rȳ'),across:g('rȳ'),
+  to:{cs:'dat'},unto:{cs:'dat'},into:{cs:'dat',w:'va'},toward:{cs:'loc',w:'va'},towards:{cs:'loc',w:'va'},from:{cs:'loc',w:'hen'},out:{cs:'dat',w:'hen'},of:{cs:'gen'},
+  for:g('syt'),by:pass?g('ondoso'):{cs:'loc',w:'va'},with:{anim:true},without:{cs:'com',w:'mijiot',post:1},over:g('toliot'),above:g('toliot'),after:g('toliot'),
+  before:g('naejot'),behind:g('inkot'),near:g('vamiot'),beside:g('vamiot'),like:{cs:'loc',w:'hae'},as:{cs:'loc',w:'hae'},among:{cs:'loc'},amongst:{cs:'loc'},than:{cs:'ins'},
+  since:{cs:'loc',w:'hen'},because:{cs:'dat',w:'hen'}})[w]||{cs:'loc',guess:true};}
+};
+// in the High Valyrian word list a sense limited in brackets “(of things) to see”, or a noun without a recorded declension, comes after the plain one
+function hvRank(e,h){ let r=0; if(/^\s*\(/.test(h)) r+=2; if(/^noun/.test(e.pos||'')){ try{ if(!formsOf(e).length) r+=0.6; }catch(err){} } return r; }
+const HV_ANIM=/^(man|men|woman|women|person|people|king|kings|queen|queens|knight|knights|lord|lords|lady|ladies|father|fathers|mother|mothers|son|sons|daughter|daughters|brother|brothers|sister|sisters|friend|friends|child|children|boy|boys|girl|girls|wife|husband|wolf|wolves|dog|dogs|horse|horses|dragon|dragons|soldier|soldiers|army|slave|slaves|god|gods|priest|priests|sailor|sailors|captain|prince|princess)$/;
+function hvPara(base,cls){ try{ return SoundEngine.paradigm(L,'hv',base,cls); }catch(err){ return null; } }
+// an adjective (or possessive, or lua) agreeing with its noun: gender, case and number
+function hvAgree(base,g,cs,num){
+ const p=hvPara(base,'adj'); if(!p) return null; const N=num==='pl'?'Plural':'Singular', C=HVT.CS[cs]||'Nominative', gc=HVT.G[g]||'Lunar';
+ const two=/^(lun|sol)$/.test(g)?'Lunar, solar':'Terrestrial, aquatic';
+ for(const col of [gc,two,g==='aqu'?'Terrestrial':null]){ if(!col) continue; const id=[N,C,col].join('|'); if(p.forms[id]) return {t:p.forms[id],label:`${C.toLowerCase()} ${N.toLowerCase()}, ${(col==='Terrestrial'&&g==='aqu'?'aquatic (as terrestrial)':gc.toLowerCase())}`}; }
+ return null;
+}
+// the comparative in -kta (rōva “big” → rovykta), recorded for first-class adjectives only
+function hvCmp(base){ if(!/[^i]a$/.test(base)) return null; const st=base.slice(0,-1).replace(/([āēīōūȳ])([^āēīōūȳaeiouy]*)$/,(m,v,c)=>({'ā':'a','ē':'e','ī':'i','ō':'o','ū':'u','ȳ':'y'})[v]+c); return st+'ykta'; }
 // ---- English: word endings and irregular forms ----
 const EN_IRR=(()=>{const m={}; ('was:be.p were:be.p is:be.3 am:be are:be been:be.pp being:be.ing went:go.p gone:go.pp took:take.p taken:take.pp men:man.pl women:woman.pl children:child.pl feet:foot.pl teeth:tooth.pl mice:mouse.pl geese:goose.pl people:person.pl oxen:ox.pl wolves:wolf.pl knives:knife.pl wives:wife.pl lives:life.pl leaves:leaf.pl halves:half.pl thieves:thief.pl shelves:shelf.pl loaves:loaf.pl '+
  'saw:see.p seen:see.pp gave:give.p given:give.pp made:make.p came:come.p said:say.p held:hold.p fought:fight.p found:find.p told:tell.p knew:know.p known:know.pp thought:think.p brought:bring.p bought:buy.p sold:sell.p ate:eat.p eaten:eat.pp drank:drink.p drunk:drink.pp slew:slay.p slain:slay.pp spoke:speak.p spoken:speak.pp stood:stand.p sat:sit.p lay:lie.p lain:lie.pp fell:fall.p fallen:fall.pp rose:rise.p risen:rise.pp drew:draw.p drawn:draw.pp wrote:write.p written:write.pp rode:ride.p ridden:ride.pp swam:swim.p sang:sing.p sung:sing.pp began:begin.p begun:begin.pp led:lead.p left:leave.p kept:keep.p slept:sleep.p wept:weep.p felt:feel.p met:meet.p paid:pay.p sent:send.p built:build.p lost:lose.p heard:hear.p bore:bear.p born:bear.pp borne:bear.pp tore:tear.p wore:wear.p struck:strike.p stole:steal.p stolen:steal.pp broke:break.p broken:break.pp chose:choose.p chosen:choose.pp froze:freeze.p frozen:freeze.pp flew:fly.p flown:fly.pp grew:grow.p grown:grow.pp threw:throw.p thrown:throw.pp blew:blow.p sank:sink.p sunk:sink.pp drove:drive.p driven:drive.pp hid:hide.p hidden:hide.pp shook:shake.p woke:wake.p forgot:forget.p fled:flee.p fed:feed.p bled:bleed.p sought:seek.p taught:teach.p caught:catch.p dug:dig.p hung:hang.p won:win.p swore:swear.p sworn:swear.pp has:have.3 had:have.p does:do.3 did:do.p done:do.pp ran:run.p sought:seek.p bound:bind.p ground:grind.p wound:wind.p dwelt:dwell.p knelt:kneel.p sold:sell.p shot:shoot.p shone:shine.p strove:strive.p cast:cast.p cut:cut.p hit:hit.p put:put.p set:set.p shut:shut.p burnt:burn.p dreamt:dream.p learnt:learn.p').split(' ').forEach(x=>{if(!x) return; const [w,r]=x.split(':'); const [l,f]=r.split('.'); m[w]={l,f:f||''};}); return m;})();
@@ -4034,8 +4091,8 @@ function trIndex(lang){
    const clean=h.replace(/\([^)]*\)/g,'').replace(/["“”]/g,''); const full=h.trim();
    clean.split(/,|:/).forEach((s,si)=>{
     let k=s.trim().toLowerCase().replace(/^(to|a|an|the)\s+/,''); if(!k||k.length>40) return;
-    ps.forEach((p,pi)=>{const v={e,p,full,rank:hi*3+si+pi+(trArch(e)?40:0),arch:trArch(e)};
-     add(k,v); if(/^be\s/.test(k)) add(k.slice(3),{...v,rank:v.rank+1});
+    ps.forEach((p,pi)=>{const v={e,p,full,rank:hi*3+si+pi+(trArch(e)?40:0)+(lang==='hv'?hvRank(e,h):0),arch:trArch(e)};
+     add(k,v); if(/^be\s/.test(k)) add(k.slice(3),{...v,rank:v.rank+1}); if(lang==='hv'&&/\s(somewhere|someone|something)$/.test(k)) add(k.replace(/\s(somewhere|someone|something)$/,''),{...v,rank:v.rank+1});
      // every word of a longer meaning, so that "stone" finds "natural boulder or shore stone"
      const ws=k.split(/[^a-z']+/).filter(w=>w&&!STOP.has(w)); const hd=(k.split(/\s(?:of|for|that|who|which|with|in|on|from)\s/)[0].match(/[a-z']+$/)||[''])[0];
      if(ws.length>1) ws.forEach(w=>{if(!wm.has(w)) wm.set(w,[]); wm.get(w).push({...v,rank:v.rank+(w===hd?8:12),head:w===hd});});});
@@ -4111,6 +4168,13 @@ function trDefaults(cards,lang){
    const lf=new Set((c.lem||[]).map(o=>o.f)); const pastLike=(lf.has('p')||lf.has('ed'))&&pw&&(pw.kind==='pron'&&pw.pcase==='sub'||EN_REL.has(pw.low))&&!c.cands?.some(x=>!x.loose&&x.f===''&&PCLS2(x.p)!=='verb');
    if((afterModal||afterBe||pastLike)&&c.cls!=='verb'&&!c.fn&&c.kind!=='pron'){const vv=c.cands?.find(x=>PCLS2(x.p)==='verb'&&(!x.loose||x.head)); if(vv){c.cls='verb'; c.pick=vv.e.id+'|'+vv.p; return;} if(afterModal||!c.cands?.some(x=>!x.loose)){c.cls='verb'; c.pick=''; c.guess=true; return;}}}
   if(!v&&!c.fn&&!EN_FN[c.low]&&EN_PREPS.has(c.low)&&!(c.cands||[]).length){c.cls='adp'; c.guess=true; return;}
+  // High Valyrian says these with a case (and sometimes a postposition), so an English preposition is always one
+  if((TRC[lang]||{}).hv&&!c.fn&&c.kind!=='pron'){ const pw=prevW(c), lf=new Set((c.lem||[]).map(o=>o.f)); const vv=c.cands?.find(x=>PCLS2(x.p)==='verb'&&(!x.loose||x.head)), aa=c.cands?.find(x=>PCLS2(x.p)==='adj'&&!x.loose);
+   if(vv&&c.cls!=='verb'&&(lf.has('p')||lf.has('ed'))&&pw&&(pw.cls==='noun'||pw.kind==='pron')&&!['the','a'].includes(pw.fn)){c.cls='verb'; c.pick=vv.e.id+'|'+vv.p; return;}
+   if(aa&&c.cls==='noun'&&pw&&(pw.fn==='be'||EN_BE.has(pw.low)||['not','never','very','so','too'].includes(pw.low))&&(!next(c)||next(c).cls==='conj'||next(c).low==='and'||next(c).low==='than')){c.cls='adj'; c.pick=aa.e.id+'|'+aa.p; return;} }
+  if((TRC[lang]||{}).hv&&/^(like|as)$/.test(c.low)){const n=next(c), pw=prevW(c); if(n&&((n.cands||[]).some(x=>PCLS2(x.p)==='noun'&&!x.loose)||['the','a'].includes(n.fn)||n.kind==='pron'&&/pos/.test(n.pcase||''))&&pw&&!(pw.kind==='pron'&&pw.pcase==='sub')){c.cls='adp'; c.pick=''; return;}}
+  if((TRC[lang]||{}).hv&&c.fn==='will'&&c.cls==='noun'&&next(c)&&!['the','a'].includes(next(c).fn)){c.cls='verb'; c.pick=''; return;}
+  if((TRC[lang]||{}).hv&&EN_PREPS.has(c.low)&&c.low!=='before'&&c.low!=='after'&&c.low!=='since'&&c.low!=='until'){c.cls='adp'; c.pick=''; return;}
   if(!v&&!c.fn&&!EN_FN[c.low]){ const prv=prevW(c), nx=next(c); const f=new Set((c.lem||[]).map(o=>o.f));
    const objNext=nx&&(nx.kind==='pron'&&/obj|any|objpos/.test(nx.pcase)||['the','a'].includes(nx.fn)||nx.kind==='pron'&&nx.pcase==='pos');
    const startish=!prv||prv.cls==='conj'||EN_REL.has(prv.low)||['to','will','do','not','never'].includes(prv.fn)||prv.kind==='pron'&&prv.pcase==='sub';
@@ -4175,7 +4239,7 @@ function trDefaults(cards,lang){
   else if(c.fn==='do'){const v=next(c,d=>d.cls==='verb'||d.fn==='be'); if(v&&v.fn!=='do'){ if(c.low==='did') v.tense=v.tense||'past'; c.gram='do: no word needed'; } else {c.fn=null;}}
   else if(c.fn==='with'){c.gram=c.low+': means, in the dative';}
   else if(c.fn==='not'||c.fn==='never'||c.fn==='no'){const p=[...W].reverse().find(d=>d.i<c.i&&(d.cls==='verb'||d.fn==='be'||d.fn==='will'||d.fn==='do'||d.fn==='have')); const nv=next(c,d=>d.cls==='verb'&&!d.fn||d.fn==='be'); const v=c.fn!=='no'&&p&&p.cls==='verb'&&!p.fn&&!p.cop&&nv&&!EN_MODAL.has(p.low)?nv:p&&(p.cls==='verb'&&!p.fn||p.cop?p:next(p,d=>d.cls==='verb'&&!d.fn||d.fn==='be'))||next(c,d=>d.cls==='verb'||d.fn==='be'); if(v){v.neg=true; if(c.fn==='never') v.never=true;} c.gram=c.fn==='never'?'never: negative verb':c.fn==='no'?'no: the verb is negative':'not: negative verb';}
-  else if(c.fn==='to'){const n=next(c); if(n&&(n.cls==='verb'||n.fn==='be')){n.mood='inf'; c.gram='to: infinitive';} else c.fn=c.cands?.length?null:'to';}
+  else if(c.fn==='to'){const n=next(c); if(n&&(n.cls==='verb'||n.fn==='be')){n.mood='inf'; c.gram='to: infinitive';} else c.fn=c.cands?.length||(TRC[lang]||{}).hv?null:'to';}
   else if(c.fn==='of'){c.gram='of: genitive';}
   else if(c.fn==='poss'){c.gram="'s: genitive"; if(TRC[lang]?.genAfter){const n=next(c,d=>d.cls==='noun'&&d.kind!=='pron'); if(n) n.def=true;}}
   else if(c.fn==='have'){const v=next(c,d=>d.cls==='verb'); if(v&&(v.lem||[]).some(o=>o.f==='ed'||o.f==='pp'||o.f==='p')){v.tense='past'; c.gram='have: past';} else {c.fn=null; c.cls=c.cands?.length?PCLS2(c.cands[0].p):'verb';}}
@@ -4331,6 +4395,7 @@ function trPhraseSpans(cards,lang){
 // ---- building the sentence ----
 function trBuild(cards,lang){
  const C=TRC[lang], LG=L[lang]; const notes=[], missing=[], applied=new Set();
+ if(C.hv) cards.forEach(c=>{ if(/^(who|whom|what|where|when|why|how|which)$/.test(c.low)&&!c.rel&&cards.some(x=>x.sent===c.sent&&x.w==='?')){ const q=(c.cands||[]).find(x=>/^interrog/.test(x.e.pos||'')&&!x.loose)||(c.cands||[]).find(x=>/^interrog/.test(x.e.pos||'')); if(q) c.pick=q.e.id+'|'+q.p; else { const f={who:'sparos',whom:'sparos',what:'skoros',where:'skorion',when:'skorī',how:'skorkydoso'}[c.low]; const e=f&&D.lexicon.find(x=>x.lang==='hv'&&x.form===f); if(e){ c.cands=[{e,p:e.pos,full:e.gloss,rank:0,score:0},...(c.cands||[])]; c.pick=e.id+'|'+e.pos; } } c.front=true; if(c.role==='subj'&&cards.some(x=>x!==c&&x.sent===c.sent&&x.clause===c.clause&&x.role==='subj')) c.role='obj'; } });
  const ph=trPhrases().filter(p=>p.lang===lang);
  const lexByForm=f=>{const p=String(f).replace(/[-+=]/g,'').toLowerCase(); return D.lexicon.find(e=>e.lang===lang&&e.form.replace(/[-+=]/g,'').toLowerCase()===p)||null;};
  const W=(t,e,en,gram,extra={})=>({t,e,en,gram,...extra});
@@ -4351,7 +4416,23 @@ function trBuild(cards,lang){
   let t=ag; if(c.def&&C.artSlot){} else if(c.def&&AGDEF[lang]){ t=/[aeo]$/.test(ag)?(/a$/.test(ag)?ag:ag.slice(0,-1))+'u'+AGDEF[lang]:ag+'u'+AGDEF[lang]; if(lang==='okk') t=t.replace(/au(?=de$)/,'ō'); }
   if(num==='pl'||cs!=='dir') notes.push(`The ${num==='pl'?'plural':cs+' case'} of the agent noun ${ag} is not worked out for ${LG.name}; it is given as ${t}.`);
   return W(t,e,c.w,`agent noun ${ag} (from ${e.form})${c.def?', definite':''}`); };
+ const hvNoun=(c,role,cso)=>{
+  let cs=cso||HVT.caseOf(role); const num=c.num==='pl'?'pl':'sg'; if(role==='instr'&&(c.kind==='pron'||HV_ANIM.test(c.low))) cs='com';
+  if(c.kind==='pron'&&/sel(f|ves)$/.test(c.low)&&role!=='subj'){ const k=HVT.pers(c.pers||(PRON_OPTS[c.pron]||[])[0]); const t={'1s':'nykēla','2s':'aōla','3c':'zirȳla','3n':'jāla','1p':'īlōnda','2p':'jemēla','3p':'pōntāla'}[/selves$/.test(c.low)&&k==='2s'?'2p':k]; return W(t,lexByForm(t),c.w,'reflexive pronoun',{hv:{cs,g:'lun',num:'sg'}}); }
+  if(c.kind==='pron'){ const k=HVT.pers(c.pers||(PRON_OPTS[c.pron]||[])[0]); const r=HVT.pron[k]; const col=role==='poss'||role==='gen'?'pos':cs; const t=r[col]||r.nom;
+   return W(t,lexByForm(t),c.w,col==='pos'?`possessive ${t} (it agrees with its noun)`:`${HVT.CS[col].toLowerCase()} of the pronoun ${r.nom}`,{hv:{cs,g:k==='3n'?'ter':'lun',num:/^(1p|2p|3p)$/.test(k)?'pl':'sg',pers:k}}); }
+  if(c.keep) return W(c.w,null,c.w,'kept as written (a name)',{kept:true,hv:{cs,g:'lun',num}});
+  const rule=ruleFor(c); let v=pick(c), e=v?.e;
+  if(rule&&!TR.noRule?.[c.i]){const x=trFollow(rule.use,lang); if(x&&x.id!==e?.id){e=x; applied.add(rule.id);}}
+  if(!e) return MISS(c);
+  const hv={cs,g:e.gender||'lun',num}; const f=formsOf(e).find(x=>x.cls==='noun');
+  if(!f&&/^interrog/.test(e.pos||'')&&/os$/.test(e.form)){ const q=hvPara(e.form,'noun'); const id=q&&HVT.CS[cs]+'|Singular'; if(q&&q.forms[id]) return W(q.forms[id],e,c.w,`${HVT.CS[cs].toLowerCase()} of ${e.form} (declined like an -os noun)`,{hv}); }
+  if(!f){ if(/^noun/.test(e.pos||'')) notes.push(`The declension of ${e.form} “${String(e.gloss).split(/[;,(]/)[0].trim()}” is not recorded yet, so it stays in its dictionary form.`); return W(e.form,e,c.w,'dictionary form (declension not recorded)',{hv}); }
+  let id=HVT.CS[cs]+'|'+(num==='pl'?'Plural':'Singular'); if(!f.p.forms[id]){ if(num==='pl') notes.push(`${e.form} has no plural recorded, so the singular stands.`); id=HVT.CS[cs]+'|Singular'; }
+  return W(f.p.forms[id]||e.form,e,c.w,`${HVT.CS[cs].toLowerCase()} ${/Plural/.test(id)?'plural':'singular'} of ${e.form}`,{hv});
+ };
  const nounForm=(c,role,caseOverride)=>{
+  if(C.hv) return hvNoun(c,role,caseOverride);
   if(c.agent&&c.kind!=='pron'&&!c.keep) return agentForm(c,role);
   if(c.kind==='pron'){
    const rows=pronTable(lang); const r=rows[c.pers]||PRON_OPTS[c.pron].map(k=>rows[k]).find(Boolean);
@@ -4411,7 +4492,20 @@ function trBuild(cards,lang){
   const relW=relOf[c.i]?clauseWords(relOf[c.i],true):[];
   const ingW=ings.flatMap(a=>{const v=pick(a); const vw=v?W(v.e.form,v.e,a.w,'verb of the relative clause'):MISS(a); if(!C.rel) return [vw]; const r=lexByForm(C.rel); return [W(C.rel,r,'(who/that)','relative: the one who is …-ing'),vw];});
   const head=nounForm(c,role);
-  if(C.defFirst&&c.def&&role!=='gen'){
+  if(C.hv){
+   // “this, that” and numbers before the noun; adjectives and possessives after it, all agreeing with it
+   const H=head.hv||{cs:HVT.caseOf(role),g:'lun',num:c.num==='pl'?'pl':'sg'}; const pre=[], aft=[];
+   const agreeW=(base,e,en,what)=>{const r=hvAgree(base,H.g,H.cs,H.num); return r?W(r.t,e,en,`${what}${r.label} of ${base}, agreeing with its noun`):W(base,e,en,`${what}dictionary form of ${base}`);};
+   adjs.forEach(a=>{const v=pick(a); if(!v){aft.push(MISS(a)); return;} const before=/^(dem|num|quant)/.test(v.p||'')||/^(dem|num|quant)/.test(v.e.pos||''); let base=v.e.form, what='';
+    if(a.ptc){const vf=formsOf(v.e).find(x=>x.cls==='verb'); const pp=vf&&vf.p.forms['Commands, participles and infinitives|Done (perfect participle)']; if(pp){base=pp; what='perfect participle, ';}}
+    if(a.deg==='cmp'){const cf=hvCmp(base); if(cf){base=cf; what='comparative, ';} else notes.push(`No comparative is recorded for ${base}, so it stays plain.`);}
+    if(a.deg==='sup') notes.push(`High Valyrian forms the superlative in -je, but no rule for it is recorded, so ${base} stays plain.`);
+    (before?pre:aft).push(/^num/.test(v.e.pos||'')?W(base,v.e,a.w,'number: before the noun'):agreeW(base,v.e,a.w,what));});
+   ings.forEach(a=>{const v=pick(a); if(!v){aft.push(MISS(a)); return;} const vf=formsOf(v.e).find(x=>x.cls==='verb'); const pt=vf&&vf.p.forms['Commands, participles and infinitives|Doing (participle)']; aft.push(pt?agreeW(pt,v.e,a.w,'participle, '):W(v.e.form,v.e,a.w,'verb'));});
+   const possA=poss.map(p=>{const w0=nounForm(p,'poss'); const r=hvAgree(w0.t,H.g,H.cs,H.num); return r?{...w0,t:r.t,gram:`${r.label} of the possessive ${w0.t}, agreeing with its noun`}:w0;});
+   const luaW=relW.length?[agreeW('lua',lexByForm('lua'),'(who/that)','relative: ')]:[];
+   words.push(...relW,...luaW,...mods,...numW,...pre,head,...aft,...possA,...post);
+  } else if(C.defFirst&&c.def&&role!=='gen'){
    // the definite noun first, its adjectives and possessives after it
    words.push(...mods,...numW,head,...adjWs,...possW,...post);
   } else {
@@ -4426,7 +4520,25 @@ function trBuild(cards,lang){
    const after=nx&&nx.w===','?cards.slice(nx.i+1).find(x=>x.kind!=='punct'):null; if(after&&after.sent===c.sent&&after.clause===c.clause&&!words[words.length-1].punct) words[words.length-1]={...words[words.length-1],punct:','};}
   return words;
  }
+ function hvVerbW(c){
+  const e=c.cop?lexByForm('sagon'):pick(c)?.e;
+  if(!e){missing.push(c.w); return {fin:[W('⟨'+c.w+'⟩',null,c.w,null,{miss:true})],rest:[]};}
+  const f=formsOf(e).find(x=>x.cls==='verb'); const F=f&&f.p.forms;
+  if(!F){ notes.push(`No endings are worked out for ${e.form} “${String(e.gloss).split(/[;,(]/)[0].trim()}”, so it stays in its dictionary form.`); return {fin:[W(e.form,e,c.w,'dictionary form')],rest:[]}; }
+  let tense=c.tense||'pres'; if(c.pass&&tense==='pres'){const b=cards.find(x=>x.fn==='be'&&x.sent===c.sent&&x.clause===c.clause&&x.i<c.i&&x.tense); if(b) tense=b.tense;}
+  const k=c.hvPers||'3s', lab=id=>(f.p.slots.find(s=>s.id===id)?.label||id).toLowerCase()+' of '+e.form;
+  const imp=c.mood==='imp'||c.hvImp;
+  if(c.mood==='inf'||imp&&c.neg) return {fin:[W(e.form,e,c.w,c.neg&&imp?'infinitive: with daor it forbids':'infinitive')],rest:[]};
+  if(imp){const id='Commands, participles and infinitives|Command, to '+(c.hvPl?'several':'one'); return {fin:[W(F[id]||e.form,e,c.w,F[id]?lab(id):'dictionary form')],rest:[]};}
+  const T=c.cop&&tense==='past'?'Imperfect':({pres:'Present',past:'Perfect',fut:'Future',prog:'Present',pastprog:'Imperfect',perf:'Perfect'})[tense]||'Present';
+  let id;
+  if(c.pass){ const grp=c.neg?'Passive subjunctive':'Passive', col=HVT.pcol[k]; id=[grp,T,col].join('|'); if(!F[id]) id=['Passive',T,col].join('|'); if(!F[id]) id=['Passive','Present',col].join('|'); }
+  else { const grp=c.neg?'Subjunctive':'Indicative', col=HVT.col[k]; id=[grp,T,col].join('|'); if(!F[id]&&T==='Perfect') id=[grp,'Aorist',col].join('|'); if(!F[id]) id=['Indicative',T,col].join('|'); if(!F[id]) id=['Indicative','Present',col].join('|'); }
+  if(!F[id]) return {fin:[W(e.form,e,c.w,'dictionary form')],rest:[]};
+  return {fin:[W(F[id],e,c.w,lab(id))],rest:[]};
+ }
  function verbWords(c,sub){
+  if(C.hv) return hvVerbW(c);
   // returns {fin:[words], rest:[words]}
   const tense=c.tense||'pres';
   if(c.cop){
@@ -4488,6 +4600,13 @@ function trBuild(cards,lang){
    if(c.joins||c.cls==='conj'){const v=pick(c); items.push({type:'conj',words:[v?W(v.e.form,v.e,c.w,'conjunction'):MISS(c)]}); done.add(c.i); continue;}
    if(c.cls==='mod'||c.head!=null||c.role==='gen'&&c.genOf!=null){continue;}
    if(c.cls==='verb'){ if(!verb&&c.mood!=='inf'){verb=c; items.push({type:'verb',c});} else items.push({type:'inf',words:(()=>{const r=verbWords(c); return [...r.fin,...r.rest];})(),c}); done.add(c.i); continue;}
+   if(c.cls==='adp'&&C.hv){ const os=g.filter(d=>d.prep===c.i&&!done.has(d.i)); const sp=HVT.prep(c.low,k.cards.some(x=>x.pass)); let cs=sp.cs;
+     if(sp.anim){const o=os[0]; cs=o&&(o.kind==='pron'||HV_ANIM.test(o.low))?'com':'ins';}
+     const ow=os.flatMap(x=>np({...x},'case:'+cs)); os.forEach(x=>done.add(x.i));
+     const pw=sp.w?[W(sp.w,lexByForm(sp.w),c.w,`${sp.post?'postposition':'preposition'} with the ${HVT.CS[cs].toLowerCase()}`)]:[];
+     if(!sp.w&&ow.length) ow[0]={...ow[0],gram:(ow[0].gram||'')+` (“${c.w}” is the ${HVT.CS[cs].toLowerCase()} case)`};
+     if(sp.guess) notes.push(`No High Valyrian word is recorded for “${c.w}”, so the locative case stands for it.`);
+     items.push({type:'pp',words:sp.post?[...ow,...pw]:[...pw,...ow],front:c.front}); done.add(c.i); continue;}
    if(c.cls==='adp'&&C.preps==='case'&&!(pick(c)&&/^postp/.test(pick(c).p))){ const o=g.find(d=>d.prep===c.i); const cs=C.prepCase?C.prepCase(c.low):/^(to|for|toward|towards|unto)$/.test(c.low)?'dat':/^(of|from|out)$/.test(c.low)?'gen':'ins';
      const os=g.filter(d=>d.prep===c.i&&!done.has(d.i)); const ow=os.flatMap(x=>np({...x},'case:'+cs)); os.forEach(x=>done.add(x.i)); if(ow.length) ow[0]={...ow[0],gram:(ow[0].gram||'')+` (“${c.w}” is the case ending)`}; items.push({type:'pp',words:ow,front:c.front}); done.add(c.i); continue;}
    if(c.cls==='adp'){ const o=g.find(d=>d.prep===c.i); const v=pick(c); const cs=C.noDat?'dir':/dative|\+\s*dat/i.test(v?.e.gloss||'')?'dat':'dir'; const post=/^postp/.test(v?.p||'');
@@ -4496,6 +4615,13 @@ function trBuild(cards,lang){
      items.push({type:'pp',words:post?[...ow,pw]:[pw,...ow],front:c.front}); done.add(c.i); continue;}
    if(c.cls==='noun'&&C.noDat&&c.role==='dat'&&c.prep==null){ const sw=lexByForm(C.noDat); items.push({type:'late',words:[W(C.noDat,sw,'to','the one who gets something follows the thing'),...np(c,'pobj')]}); done.add(c.i); continue;}
    if(c.cls==='noun'){ if(c.prep!=null) continue; const ws=np(c,c.role); done.add(c.i); if(c.role==='subj'){ if(subj&&c.conjPre!=null) subj.words.push(...ws); else {subj={type:'subj',words:ws,c}; items.push(subj);} } else items.push({type:c.role||'obj',front:c.front,c,words:c.kind==='pron'&&(c.role==='obj'||c.role==='dat')&&ws.length===1?[{...ws[0],objPron:true}]:ws}); continue;}
+   if(c.cls==='adj'&&c.role==='pred'&&C.hv){const v=pick(c); if(!v){items.push({type:'pred',words:[MISS(c)]}); done.add(c.i); continue;}
+     const sc=k.cards.find(x=>x.role==='subj'&&x.head==null&&x.genOf==null); let gg='lun', nn='sg';
+     if(sc){ if(sc.kind==='pron'){const pk=HVT.pers(sc.pers||(PRON_OPTS[sc.pron]||[])[0]); gg=pk==='3n'?'ter':'lun'; nn=/^(1p|2p|3p)$/.test(pk)?'pl':'sg';} else {gg=pick(sc)?.e.gender||'lun'; nn=sc.num==='pl'?'pl':'sg';} }
+     else {const r=k.cards.find(x=>x.rel); const h=r&&cards[r.relHead]; if(h&&h.kind!=='pron'){gg=pick(h)?.e.gender||'lun'; nn=h.num==='pl'?'pl':'sg';}}
+     let base=v.e.form, what=''; if(c.deg==='cmp'){const cf=hvCmp(base); if(cf){base=cf; what='comparative, ';} else notes.push(`No comparative is recorded for ${base}, so it stays plain.`);}
+     if(c.deg==='sup') notes.push(`High Valyrian forms the superlative in -je, but no rule for it is recorded, so ${base} stays plain.`);
+     const r=hvAgree(base,gg,'nom',nn); items.push({type:'pred',words:[r?W(r.t,v.e,c.w,`${what}${r.label} of ${base}, agreeing with the subject`):W(base,v.e,c.w,'dictionary form')]}); done.add(c.i); continue;}
    if(c.cls==='adj'&&c.role==='pred'){const v=pick(c); const dg=v&&c.deg&&C.deg?[W(C.deg[c.deg],lexByForm(C.deg[c.deg]),c.deg==='sup'?'-est':'more',c.deg==='sup'?'most':'more')]:[]; items.push({type:'pred',words:[...dg,v?W(v.e.form,v.e,c.w,'adjectives do not change'):MISS(c)]}); done.add(c.i); continue;}
    if(c.cls==='wh'){const n=cards[c.i+1]; if(n&&n.cls==='noun'&&n.kind!=='pron'&&!done.has(n.i)&&n.clause===c.clause){const v=pick(c); const other=k.cards.some(x=>x!==n&&x.role==='subj'); items.push({type:'other',front:true,words:[v?W(v.e.form,v.e,c.w,'does not change'):MISS(c),...np(n,other?'obj':'subj')]}); done.add(c.i); done.add(n.i); continue;}}
    const v=pick(c); items.push({type:c.cls==='adv'?'adv':'other',front:c.front,words:[v?W(v.e.form,v.e,c.w,'does not change'):MISS(c)]}); done.add(c.i);
@@ -4512,6 +4638,14 @@ function trBuild(cards,lang){
   verb.polyS=null; verb.polyO=null;
   if(C.poly){ if(subj&&subj.c&&subj.c.kind==='pron'){verb.polyS=subj.c.pers; subj.c.pdrop=true; items.splice(items.indexOf(subj),1); subj=null;}
    const oi=items.find(x=>x.type==='obj'&&x.c&&x.c.kind==='pron'&&x.words.length===1); if(oi){verb.polyO=oi.c.pers; items.splice(items.indexOf(oi),1);} }
+  if(C.hv){ let pk='3s';
+   if(subj&&subj.c){const sc=subj.c; if(sc.kind==='pron'){pk=HVT.pers(sc.pers||(PRON_OPTS[sc.pron]||[])[0]); if(/^3[cn]$/.test(pk)) pk='3s';} else pk=sc.num==='pl'||k.cards.some(x=>x.role==='subj'&&x.conjPre!=null)?'3p':'3s';}
+   else if(!isRel&&verb.cop){const n=k.cards.find(x=>x.cls==='noun'&&x.prep==null&&x.genOf==null&&x.head==null&&!/^(who|what|where|when|how|why)$/.test(x.low)); if(n) pk=n.kind==='pron'?(()=>{const q=HVT.pers(n.pers||(PRON_OPTS[n.pron]||[])[0]); return /^3[cn]$/.test(q)?'3s':q;})():n.num==='pl'?'3p':'3s';}
+   else if(isRel){const r=k.cards.find(x=>x.rel); const h=r&&cards[r.relHead]; if(h) pk=h.kind==='pron'?(()=>{const q=HVT.pers(h.pers||(PRON_OPTS[h.pron]||[])[0]); return /^3[cn]$/.test(q)?'3s':q;})():h.num==='pl'?'3p':'3s';}
+   verb.hvPers=pk; verb.hvImp=!subj&&!sub&&!isQ&&!verb.cop&&(verb.tense||'pres')==='pres'&&verb.mood!=='inf'; verb.hvPl=k.cards.concat(cards.filter(x=>x.sent===k.sent)).some(x=>x.role==='voc'&&x.num==='pl')||/^(you all|y'all)$/.test('');
+   // the ending shows the person, so a pronoun subject is left out
+   if(subj&&subj.c&&subj.c.kind==='pron'&&subj.words.length===1){subj.c.pdrop=true; items.splice(items.indexOf(subj),1); subj=null;}
+  }
   const subjItem=subj; const vw=verbWords(verb,sub); if(C.negClitic&&verb.neg&&verb.gapInf) vw.negDone=true;
   if(C.negClitic&&verb.neg&&!vw.negDone&&vw.fin.length){vw.fin[0]={...vw.fin[0],t:vw.fin[0].t+(C.neg||'fe'),gram:(vw.fin[0].gram||'')+' · with the negative clitic'}; vw.negDone=true;} if(verb.proPers&&vw.fin.length&&/person ending/.test(vw.fin[0].gram||'')){subj.c.pdrop=true; subj=null;}
   const negW=C.neg??'fe'; if(verb.neg&&!negW&&!vw.negDone){notes.push(`No word for “not” is recorded for ${LG.name}, so the negative is left out.`); vw.negDone=true;}
@@ -4534,9 +4668,10 @@ function trBuild(cards,lang){
   if(order==='SOV'){
    // verb last, negative before it
    const front=!sub&&rest.find(x=>x.front)||null; const others0=rest.filter(x=>x!==front); const relPred=x=>(x.words||[]).some(w=>/relative word/.test(w.gram||'')); const others=[...others0.filter(x=>x.type!=='pred'||relPred(x)),...others0.filter(x=>x.type==='pred'&&!relPred(x))];
-   const neg2=C.negMain==='before'||sub?[...neg,...nev]:[];
+   if(C.hv&&verb.never&&nev.length){ neg.length=0; vw.fin.unshift(...nev); nev.length=0; }
+   const neg2=(C.negMain==='before'||sub)&&!C.negLast?[...neg,...nev]:[];
    const q=isYN&&C.q==='lox'?qw('lox'):[];
-   const fin=C.negMain==='before'||sub?[...vw.fin,...vw.rest]:[...vw.fin,...neg,...nev,...vw.rest];
+   const fin=(C.negMain==='before'||sub)&&!C.negLast?[...vw.fin,...vw.rest]:[...vw.fin,...neg,...nev,...vw.rest];
    const progAfter=C.progObjAfter&&vw.rest.length&&/prog/.test(verb.tense||'');
    const advs=C.advAfter?others.filter(x=>x.type==='adv'):[], mid=others.filter(x=>!advs.includes(x));
    const fW=front?front.words:[], advS=C.advAfterSubj&&front&&front.type==='adv'&&S.length;
@@ -4593,7 +4728,7 @@ function trBuild(cards,lang){
  // the words of a relative clause that ran on into the main clause are already placed with their noun
  const used=cultural(lang).filter(n=>applied.has(n.id));
  const relevant=cultural(lang).filter(n=>!applied.has(n.id)&&n.when&&n.when.split(',').map(s=>s.trim().toLowerCase()).some(w=>cards.some(c=>c.low===w||(c.lem||[]).some(o=>o.l===w)||c.low.includes(w)&&w.includes(' '))));
- {const ens=new Set(out.flatMap(s=>s.words.flatMap(w=>{const t=String(w.en||'').toLowerCase(); return [t,...t.split(' ')];}))); const lost=[...new Set(cards.filter(c=>c.kind!=='punct'&&!c.fn&&!c.drop&&!c.keep&&!phraseAt[c.i]&&!c.rel&&!c.compl&&!c.ds&&!c.pdrop&&!(c.cls==='adp'&&C.preps==='case')&&!ens.has(c.low)).map(c=>c.w))]; if(lost.length) notes.push(`Not placed in the translation, so check it: ${lost.join(', ')}.`);}
+ {const ens=new Set(out.flatMap(s=>s.words.flatMap(w=>{const t=String(w.en||'').toLowerCase(); return [t,...t.split(' ')];}))); const lost=[...new Set(cards.filter(c=>c.kind!=='punct'&&!c.fn&&!c.drop&&!c.keep&&!phraseAt[c.i]&&!c.rel&&!c.compl&&!c.ds&&!c.pdrop&&!(c.cls==='adp'&&(C.preps==='case'||C.hv))&&!ens.has(c.low)).map(c=>c.w))]; if(lost.length) notes.push(`Not placed in the translation, so check it: ${lost.join(', ')}.`);}
  return {sentences:out,missing:[...new Set(missing)],notes:[...new Set(notes)],applied:used,relevant,phrases:[...new Set(Object.values(phraseAt).map(x=>x.p))]};
 }
 // ---- page ----
@@ -4676,6 +4811,12 @@ function tbIndex(lang){
  if(C.cop){ if(C.cop.pres) fw(C.cop.pres,'be','the copula'); if(C.cop.past) put(String(C.cop.past),{e:{form:C.cop.past,gloss:'was',pos:'verb',lang},slot:'past',label:'the copula, past',cls:'fn',w:3,en:'was'});
   if(C.cop.fut){const ps=String(C.cop.fut).replace('…',' ').split(/\s+/).filter(Boolean); if(ps.length>1) fw(ps[0],'will','future helper');} }
  for(const e of words){ let fs=[]; try{fs=formsOf(e);}catch(err){} for(const f of fs){ const fu=f.p.forms.fut; if(fu&&/[\s…]/.test(fu)){ const w0=String(fu).replace('…',' ').split(/\s+/)[0]; if(!ex.has(tbNorm(w0))) fw(w0,'will','future helper'); } } }
+ if(C.hv){ const agr=(b,g,cls,slot)=>{const p=hvPara(b,'adj'); if(p) for(const v of Object.values(p.forms)) put(v,{e:{form:b,gloss:g,pos:cls,lang},slot,label:cls,cls:cls==='pron'?'pron':'fn',w:2,en:g});};
+   agr('lua','who/that','particle','fn'); Object.entries(HVT.pron).forEach(([pk,r])=>agr(r.pos,HVT.en[pk][2],'pron','pron_pos'));
+   words.filter(e=>/^adj/.test(e.pos||'')).forEach(e=>{const cf=hvCmp(e.form); const p=cf&&hvPara(cf,'adj'); if(p) for(const v of Object.values(p.forms)) put(v,{e:{...e,gloss:'more '+tbGloss(e,'adj')},slot:'cmp',label:'comparative',cls:'adj',w:1});});
+   words.filter(e=>/^interrog/.test(e.pos||'')&&/os$/.test(e.form)).forEach(e=>{const q=hvPara(e.form,'noun'); if(q) for(const sl of q.slots){ const v=q.forms[sl.id]; const cs=sl.id.split('|')[0]; if(v&&/Singular/.test(sl.id)) put(v,{e,slot:'interrog',label:cs.toLowerCase(),cls:'interrog',w:1}); }}); }
+ if(C.hv) for(const [pk,r] of Object.entries(HVT.pron)){ const en=HVT.en[pk]; for(const [cs,f] of Object.entries(r)){ const P={gen:'of ',dat:'to ',loc:'at ',ins:'with ',com:'with ',voc:'O '}; const g=cs==='nom'?en[0]:cs==='pos'?en[2]:(P[cs]||'')+en[1];
+   put(f,{e:{form:f,gloss:g,pos:'pron',lang},slot:cs==='nom'?'pron_sub':cs==='pos'?'pron_pos':'pron_'+cs,label:cs+' of the pronoun',cls:'pron',w:2,en:g}); } }
  if(C.pronCase) for(const [pk,r] of Object.entries(pr)){ const en=(PN[pk]||[])[1]||r.label; for(const [cs,fn] of Object.entries(C.pronCase)){ if(!fn) continue; let f; try{f=fn(r);}catch(err){} const P={dat:'to ',ins:'with ',loc:'at ',ill:'into ',abl:'from ',avr:'rather than ',gen:''}; if(f) put(f,{e:{form:f,gloss:(P[cs]||'')+en,pos:'pron',lang},slot:'pron_'+cs,label:cs+' of the pronoun',cls:'pron',w:2,en:(P[cs]||'')+en}); } }
  TBIX[lang]={D,ex,lo,maxLen}; return TBIX[lang];
 }
@@ -4710,7 +4851,7 @@ function tbRead(text,lang){
    items.push({t:toks.slice(i,i+hit.n).map(x=>x.t).join(' '),punct:toks[i+hit.n-1].punct,a:hit.a,loose:hit.loose}); i+=hit.n; }
   // choose a reading for each word: inflected forms over bare ones when both fit, a verb at the end of a verb-final clause
   items.forEach((it,k)=>{ if(!it.a){it.pick=null; return;} const last=k===items.length-1; const sov=C.order==='SOV';
-   const score=x=>(x.cls==='suffix'?-5:0)+(x.cls==='fn'?1.5:0)+(x.slot==='base'?0:0.5)+(x.cls==='pron'?1:0)+(sov&&last&&x.cls==='verb'?2:0)+(!last&&sov&&x.cls==='verb'&&!/^(fut|past)/.test(x.slot)?-0.5:0)+(x.e.archaic?-1:0);
+   const score=x=>(C.hv&&/^(postp|prep)/.test(x.e.pos||'')?1.2:0)+(C.hv&&x.e.form==='sagon'&&!/Perfect|Pluperfect|habitual/.test(x.slot||'')?1:0)+(x.cls==='suffix'?-5:0)+(x.cls==='fn'?1.5:0)+(x.slot==='base'?0:0.5)+(x.cls==='pron'?1:0)+(sov&&last&&x.cls==='verb'?2:0)+(!last&&sov&&x.cls==='verb'&&!/^(fut|past)/.test(x.slot)?-0.5:0)+(x.e.archaic?-1:0);
    it.alts=[...it.a].sort((p,q)=>score(q)-score(p)); it.pick=it.alts[0]; });
   const segs=[[]]; items.forEach(it=>{segs[segs.length-1].push(it); if(/[,;:]/.test(it.punct||'')) segs.push([]);});
   segs.forEach(sg=>{ if(!sg.length||sg.some(it=>it.pick&&(it.pick.cls==='verb'||it.pick.cls==='fn'&&/be|was/.test(it.pick.en||'')))) return; const cand=sg.filter(it=>it.alts&&it.alts.some(x=>x.cls==='verb')); if(!cand.length) return;
@@ -4719,8 +4860,16 @@ function tbRead(text,lang){
  });
  return {sents};
 }
+// High Valyrian slot names (Indicative|Perfect|we, Genitive|Plural) in the shape the reader knows
+function tbHvSlot(it){ const x=it.pick; if(!x||x.e?.lang!=='hv'||!/\|/.test(x.slot||'')) return it; const p=x.slot.split('|'); let s=x.slot, extra=[...(it.extra||[])];
+ const CS={Nominative:'nom',Accusative:'acc',Genitive:'gen',Dative:'dat',Locative:'loc',Instrumental:'ins',Comitative:'com',Vocative:'voc'};
+ if(x.cls==='noun'&&CS[p[0]]) s=CS[p[0]]+'_'+(/Plural|Paucal/.test(p[1])?'pl':'sg');
+ else if(x.cls==='adj') s='adj';
+ else if(x.cls==='verb'){ const T={Present:'pres',Aorist:'pres',Future:'fut',Imperfect:'pastprog',Perfect:'past',Pluperfect:'past','Past habitual':'past'};
+  if(/^Commands/.test(p[0])) s=/^Command/.test(p[1])?'imp':'base'; else { s=/^Passive/.test(p[0])?'pass':T[p[1]]||'pres'; const who={I:'I',you:'you',we:'we','you (pl.)':'you all'}[p[2]]; if(who&&s!=='pass') extra.unshift(who); } }
+ return {...it,extra,pick:{...x,slot:s}}; }
 function tbWord(it){
- const x=it.pick; if(!x) return it.name?{en:it.t.replace(/[.,;:!?…]+$/,''),role:'np'}:{en:'⟨'+it.t.replace(/[.,;:!?…]+$/,'')+'⟩',role:'?'};
+ it=tbHvSlot(it); const x=it.pick; if(!x) return it.name?{en:it.t.replace(/[.,;:!?…]+$/,''),role:'np'}:{en:'⟨'+it.t.replace(/[.,;:!?…]+$/,'')+'⟩',role:'?'};
  let g=x.en!=null?x.en:tbGloss(x.e,x.cls); if(g==='') return {en:'',role:'gone'}; const s=x.slot, cls=x.cls;
  if(cls==='fn') return {en:g,role:g==='not'||g==='never'?'neg':g==='will'?'aux':g==='be'||g==='was'?'cop':g==='who/that'?'rel':'other'};
  if(/^(will|shall|must)$/.test(g)&&/particle|aux|adv|verb/.test(x.e.pos||'')) return {en:g,role:'aux'};
@@ -4736,8 +4885,8 @@ function tbWord(it){
   return {en:[subj,v,obj].filter(Boolean).join(' '),role:/^vn/.test(s)?'vn':/^agent/.test(s)?'obj':'verb',q:it.q,base:g,hasSubj:!!subj}; }
  if(cls==='noun'||cls==='adj'&&/_(sg|pl)$/.test(s)){
   const pl=/_pl$|^pl$/.test(s); let n=pl?tbEnPlural(g):g; const def=/^def|art_/.test(s); if(def) n='the '+n;
-  const cs=(/^(?:def)?(nom|acc|gen|dat|ins|loc|ill|abl|avr|poss|dir)/.exec(s)||[])[1]||(/^(gen|dat|loc|ill|abl|ins|avr)$/.exec(s)||[])[1];
-  const P={gen:'of ',dat:'to ',ins:'in/with ',loc:'at ',ill:'into ',abl:'from ',avr:'rather than ',poss:'of '};
+  const cs=(/^(?:def)?(nom|acc|gen|dat|ins|loc|ill|abl|avr|poss|dir|com)/.exec(s)||[])[1]||(/^(gen|dat|loc|ill|abl|ins|avr)$/.exec(s)||[])[1];
+  const P={gen:'of ',dat:'to ',ins:'in/with ',loc:'at ',ill:'into ',abl:'from ',avr:'rather than ',poss:'of ',com:'with '};
   return {en:(P[cs]||'')+n,role:cs==='acc'?'obj':cs==='nom'?'subj':P[cs]?'pp':'np'}; }
  if(cls==='suffix') return {en:'('+g+')',role:'other'};
  return {en:g,role:/^(adv)/.test(x.e.pos)?'adv':/^(postp|prep|adp)/.test(x.e.pos)?'adp':/^conj/.test(x.e.pos)?'conj':/^(particle)/.test(x.e.pos)&&/not|no\b/.test(x.e.gloss)?'neg':'other'};
@@ -4746,10 +4895,13 @@ function tbEnglish(items,lang){
  const C=TRC[lang]||{}; let ws=items.map(it=>({...tbWord(it),punct:it.punct,it}));
  // a preposition before its noun: the case ending adds nothing
  for(let k=1;k<ws.length;k++) if(ws[k-1].role==='adp'&&!/postp/.test(ws[k-1].it.pick?.e.pos||'')) ws[k]={...ws[k],en:ws[k].en.replace(/^(to|in\/with|at|of|from|into) /,'')};
+ // High Valyrian puts possessives and adjectives after the noun: “my mother”, not “mother my”
+ if(C.hv){ for(let k=ws.length-1;k>=1;k--) if((ws[k].role==='poss'||ws[k].role==='other'&&ws[k].it.pick?.cls==='adj')&&/^(np|subj|obj|pp|poss|other)$/.test(ws[k-1].role)&&(ws[k-1].role!=='other'||ws[k-1].it.pick?.cls==='adj')&&!ws[k-1].punct&&!(ws[k].role!=='poss'&&ws[k+1]&&ws[k+1].role==='cop')){ const a=ws[k-1], b=ws[k]; const pre=(/^(to|in\/with|at|of|from|into|with) /.exec(a.en)||[''])[0]; ws[k-1]={...a,en:pre+b.en.replace(/^(to|in\/with|at|of|from|into|with) /,'')+' '+a.en.slice(pre.length),punct:b.punct}; ws.splice(k,1); } }
  // a postposition takes the noun phrase before it
- for(let k=1;k<ws.length;k++){ if(ws[k].role==='adp'&&(C.order==='SOV'||/postp/.test(ws[k].it.pick?.e.pos||''))){ let st=k-1; while(st>0&&/^(poss|adj|np)$/.test(ws[st-1].role)&&!ws[st-1].punct) st--; const g=ws[k].en;
+ for(let k=1;k<ws.length;k++){ if(ws[k].role==='adp'&&(C.order==='SOV'&&!C.hv||/postp/.test(ws[k].it.pick?.e.pos||''))){ let st=k-1; while(st>0&&/^(poss|adj|np)$/.test(ws[st-1].role)&&!ws[st-1].punct) st--; const g=ws[k].en;
    ws[st]={...ws[st],en:g+' '+ws[st].en.replace(/^(to|in\/with|with|at|of) /,''),role:'pp'}; for(let j=st+1;j<k;j++) ws[j]={...ws[j],en:ws[j].en.replace(/^(to|in\/with|with|at|of) /,''),role:'pp'}; ws[k]={...ws[k],en:'',role:'gone',punct:ws[k].punct}; if(ws[k].punct) ws[k-1]={...ws[k-1],punct:ws[k].punct}; } }
  ws=ws.filter(w=>w.role!=='gone'&&w.en!=='');
+ if(C.hv) return tbEnglishHv(ws);
  // clauses: split at commas and at "and"
  const clauses=[[]]; ws.forEach((w,k)=>{w.k=k; if((w.role==='conj'||w.role==='rel')&&clauses[clauses.length-1].length) clauses.push([]); clauses[clauses.length-1].push(w); if(/[,;:]$/.test(w.punct||'')) clauses.push([]); });
  const fix=cl=>{ if(!cl.length) return cl; const lastP=cl[cl.length-1].punct; cl=cl.map(w=>({...w,punct:''}));
@@ -4772,6 +4924,52 @@ function tbEnglish(items,lang){
  let s=clauses.filter(c=>c.length).map(fix).flat().map(w=>w.en+(w.punct||'')).join(' ').replace(/\s+/g,' ').trim();
  s=s.replace(/\bthe the\b/gi,'the').replace(/\bI \(is\)/g,'I (am)').replace(/\b(we|they|you|you all) \(is\)/gi,'$1 (are)').replace(/\bI be\b/g,'I am').replace(/\b(we|they|you|you all) be\b/gi,'$1 are').replace(/\bbe\b(?! \w+ing)/g,'is').replace(/\bI was\b/g,'I was');
  if(ws.some(w=>w.q)) s=s.replace(/[.!]?$/,'?');
+ return s.charAt(0).toUpperCase()+s.slice(1);
+}
+// High Valyrian into English: the cases say who does what, so each clause is rebuilt as subject, verb, object, the rest;
+// an owner in the genitive follows its noun (“of the king”), and a relative clause (… lua NOUN) follows its noun as “who …”
+function tbEnglishHv(ws){
+ ws=ws.map(w=>({...w}));
+ const PERS={I:['I','am','was'],you:['you','are','were'],'he, she, it':['','is','was'],we:['we','are','were'],'you (pl.)':['you all','are','were'],they:['','are','were']};
+ ws.forEach((w,k)=>{ const x=w.it.pick; if(!x) return; const sl=String(x.slot||'').split('|');
+  if(x.e.form==='sagon'&&sl.length===3){ const P=PERS[sl[2]]||['','is','was']; const t=/Future/.test(sl[1])?'will be':/Imperfect|Perfect|Aorist|habitual/.test(sl[1])&&!/Aorist/.test(sl[1])?P[2]:P[1]; ws[k]={...w,role:'verb',en:(P[0]?P[0]+' ':'')+t,hasSubj:!!P[0],cop:true}; }
+  else if(x.cls==='verb'&&/^Indicative\|Present\|he/.test(x.slot||'')&&w.role==='verb') ws[k]={...w,en:w.en.replace(/^(\w+)/,m=>/(s|sh|ch|x|z)$/.test(m)?m+'es':/[^aeiou]y$/.test(m)?m.slice(0,-1)+'ies':m==='have'?'has':m==='do'?'does':m+'s')};
+  if(x.cls==='verb'&&/^Passive/.test(x.slot||'')&&sl.length===3){ const pl=/we; they/.test(sl[2]), t=/Future/.test(sl[1])?'will be ':/Perfect|Imperfect|habitual/.test(sl[1])?(pl?'were ':'was '):(pl?'are ':'is '); ws[k]={...ws[k],en:String(ws[k].en).replace(/^is /,t)}; }
+  if(x.cls==='interrog') ws[k]={...ws[k],role:'wh',en:String(ws[k].en).replace(/\?$/,'')}; });
+ const isN=w=>w&&/^(subj|obj|np|pp)$/.test(w.role)&&w.it.pick?.cls!=='adj'||w&&w.role==='poss';
+ for(let k=ws.length-2;k>=0;k--){ const sl=ws[k].it.pick?.slot||''; if(/^(gen_|Genitive\|)/.test(sl)&&ws[k].it.pick?.cls==='noun'&&!ws[k].punct&&isN(ws[k+1])&&ws[k+1].role!=='poss'){ ws[k+1]={...ws[k+1],en:ws[k+1].en+' '+ws[k].en}; ws.splice(k,1); } }
+ const clauses0=[[]]; ws.forEach(w=>{ if(w.role==='conj'&&clauses0[clauses0.length-1].length) clauses0.push([]); clauses0[clauses0.length-1].push(w); if(/[,;:]$/.test(w.punct||'')) clauses0.push([]); });
+ // “and” between two nouns joins them, not two clauses: keep a part without a verb with its neighbour
+ const hasV=cl=>cl.some(w=>w.role==='verb'||w.role==='cop'); const clauses=[];
+ clauses0.filter(c=>c.length).forEach(cl=>{ const prev=clauses[clauses.length-1]; if(prev&&cl[0].role==='conj'&&!/[,;:]$/.test(prev[prev.length-1].punct||'')&&(!hasV(prev)||!hasV(cl))){ if(cl[1]){ cl[1]={...cl[1],en:cl[0].en+' '+cl[1].en}; prev.push(...cl.slice(1)); } else prev.push(...cl); } else clauses.push(cl); });
+ const fix=(cl,rel)=>{ if(!cl.length) return cl; const lastP=cl[cl.length-1].punct; cl=cl.map(w=>({...w,punct:''}));
+  const lead=cl.filter(w=>w.role==='conj'||w.role==='wh'), body0=cl.filter(w=>w.role!=='conj'&&w.role!=='wh');
+  let vi=body0.map(w=>w.role).lastIndexOf('verb'); if(vi<0) vi=body0.findIndex(w=>w.role==='cop');
+  const neg=body0.filter(w=>w.role==='neg');
+  if(vi<0){ const out=[...lead,...body0]; if(out.length) out[out.length-1].punct=lastP||''; return out; }
+  let v=body0[vi].en; if(neg.length&&body0[vi].cop){ const ng=neg[0].en==='never'?'never':'not'; v=/will be$/.test(v)?v.replace(/will be$/,'will '+ng+' be'):v+' '+ng; } else if(neg.length){ const ng=neg[0].en==='never'?'never':'not'; v=/^(will|is|was|are|were) /.test(v)?v.replace(/^(\w+) /,'$1 '+ng+' '):(body0[vi].role==='cop'?v+' '+ng:(ng==='never'?'never ':/^Subjunctive\|Present\|he/.test(body0[vi].it.pick?.slot||'')&&!body0[vi].hasSubj?'does not ':'do not ')+v.replace(/^(I|you|we|you all) /,'')); if(/^(I|you|we|you all) /.test(body0[vi].en)&&!/^(I|you|we|you all) /.test(v)) v=body0[vi].en.split(' ')[0]+' '+v; }
+  const vw={...body0[vi],en:v}; const body=body0.filter((w,k)=>k!==vi&&w.role!=='neg');
+  const si=vw.hasSubj||rel==='subj'?-1:body.findIndex(w=>w.role==='subj'); let sn=1; while(si>=0&&body[si+sn]&&body[si+sn].role==='subj'&&/^(and|or) /.test(body[si+sn].en)) sn++; const subj=si>=0?body.splice(si,sn):[];
+  const objs=body.filter(w=>w.role==='obj'||w.role==='np'||w.role==='subj'||w.role==='poss'||w.role==='other'&&w.it.pick?.cls==='adj'), pps=body.filter(w=>!objs.includes(w));
+  if(subj.length&&/^(is|was) /.test(vw.en+' ')&&/s$/.test(subj[0].en)&&/_pl$|Plural/.test(subj[0].it.pick?.slot||'')) vw.en=vw.en.replace(/^is\b/,'are').replace(/^was\b/,'were');
+  let out=[...lead,...subj,vw,...objs,...pps];
+  // questions with a question word: “Where are the knights?”, “What do you see?”, “Whom did the king kill?”
+  const wh=lead.find(w=>w.role==='wh');
+  if(wh&&!(subj.length===0&&!vw.hasSubj)){ if(vw.cop){ const be=vw.en.split(' '), who=vw.hasSubj?be.shift():null; out=[...lead,{...vw,en:be.join(' ')},...(who?[{en:who,role:'subj'}]:[]),...subj,...objs,...pps]; }
+   else { const sl=String(vw.it.pick?.slot||''), past=/Perfect|Pluperfect|habitual|Imperfect/.test(sl), fut=/Future/.test(sl); const who=vw.hasSubj?vw.en.split(' ')[0]:null, base=vw.base||vw.en;
+    if(!fut&&!/^(will|is|was|do|did) /.test(vw.en.replace(/^(I|you|we|you all) /,''))){ const aux=past?'did':(!who&&/he/.test(sl))?'does':'do'; out=[...lead,{en:aux,role:'aux'},...(who?[{en:who,role:'subj'}]:[]),...subj,{...vw,en:base},...objs,...pps]; } } }
+  // a comparative takes the instrumental as “than”
+  const ci=out.findIndex(w=>/^more /.test(w.en||'')); if(ci>=0){ const th=out.filter(w=>/^in\/with /.test(w.en||'')); if(th.length){ out=out.filter(w=>!th.includes(w)); const at=out.findIndex(w=>/^more /.test(w.en||'')); out.splice(at+1,0,...th.map(w=>({...w,en:w.en.replace(/^in\/with /,'than ')}))); } }
+  out[out.length-1]={...out[out.length-1],punct:lastP||''}; return out; };
+ // relative clauses: the words before lua belong to it, the noun after lua is what it describes
+ const out=[]; for(let c=0;c<clauses.length;c++){ let cl=clauses[c]; const r=cl.findIndex(w=>w.role==='rel'||w.en==='who/that');
+  if(r>0&&cl[r+1]){ const relW=cl.slice(0,r), head=cl[r+1], main=[head,...cl.slice(r+2)]; const relHasSubj=relW.some(w=>w.role==='subj'); const fr=fix(relW,relHasSubj?'':'subj').map(w=>({...w,punct:''}));
+   const fm=fix(main); const hi=fm.findIndex(w=>w===head||w.en===head.en&&w.it===head.it); const ins=[{en:relHasSubj?'whom':'who',role:'rel'},...fr];
+   if(hi>=0){ const hw=fm[hi]; const p0=hw.punct; fm.splice(hi,1,{...hw,punct:''},...ins); if(p0) fm[hi+ins.length]={...fm[hi+ins.length],punct:p0}; } out.push(...fm); }
+  else out.push(...fix(cl)); }
+ let s=out.filter(w=>w&&w.en).map(w=>w.en+(w.punct||'')).join(' ').replace(/\s+/g,' ').trim();
+ s=s.replace(/\bI \(is\)/g,'I (am)').replace(/\bI is\b/g,'I am').replace(/\b(we|they|you|you all) is\b/gi,'$1 are').replace(/\bI be\b/g,'I am').replace(/\b(we|they|you|you all) be\b/gi,'$1 are').replace(/(?<!will )\bbe\b(?! \w+ing)/g,'is');
+ if(ws.some(w=>w.q)) s=s.replace(/[.!?]?$/,'?');
  return s.charAt(0).toUpperCase()+s.slice(1);
 }
 function trBackView(){
