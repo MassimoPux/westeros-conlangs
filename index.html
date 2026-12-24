@@ -1179,6 +1179,19 @@ details.trsent[open]>summary{margin-bottom:8px}
       }
       return out;
     },
+    // ---------- Inland Norteric ----------
+    // slender harmony (caol le caol): a plain consonant right before a slender one becomes slender too, working right to left through a cluster
+    inHarmony(toks, r) {
+      const skip = new Set(r.except || ['h', 'j', 'w', '\u0259', ' ']);
+      const out = toks.map(clone);
+      // the next sound, looking through + and = (inside one word), but not across - (a compound)
+      const next = i => { let j = i + 1; while (j < out.length && isB(out[j]) && out[j].b !== '-') j++; return out[j]; };
+      for (let i = out.length - 2; i >= 0; i--) {
+        const t = out[i], n = next(i);
+        if (isC(t) && !t.c.includes('\u02b2') && !skip.has(t.c) && isC(n) && n.c.includes('\u02b2')) out[i] = { c: t.c + '\u02b2' };
+      }
+      return out;
+    },
     // ---------- Old Rillish ----------
     // ai, ou (and au, ei) written as two letters become one diphthong token, so that stress can count syllables
     joinDiph(toks) {
@@ -1736,6 +1749,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     // East Coastal Norteric: as Central Norteric; \u0159 is the raised trill [r\u031d]
     // Old Winterish: as Central Norteric (ei, oi are [\u025bi], [\u0254i]; y, \u0233 are [y], [y\u02d0])
     if (sys === 'owi') sys = 'cn';
+    if (sys === 'inl') sys = 'cn';
     // North-East Coastal Norteric: as East Coastal; \u0137, \u0123 are the palatal stops [c], [\u025f]
     if (sys === 'nec') { w = w.replace(/\u0137/g, 'c').replace(/\u0123/g, '\u025f'); sys = 'ecn'; }
     if (sys === 'ecn') { w = w.replace(/\u0159/g, 'r\u031d'); sys = 'cn'; }
@@ -1978,6 +1992,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     ril: [['-',''],['\u026c','\u0142'],['r\u0325','rh'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
     // Central Norteric: a slender consonant before \u0259 is written with i after it (hak\u0259n\u02b2\u0259s \u2192 hak\u0259ni\u0259s); before i and e it is not marked
     cn: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y']],
+    inl: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
     // East Coastal Norteric: as Central Norteric, with \u0283 sh, t\u0283 ch and d\u0292 j (written j only after the old j has become y); \u0159 stays \u0159
     // North-East Coastal Norteric: as East Coastal; the palatal stops \u0137, \u0123 stay as written
     nec: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y'],['t\u0283','ch'],['d\u0292','j'],['\u0283','sh']],
