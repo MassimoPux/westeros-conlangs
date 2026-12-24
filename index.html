@@ -1192,6 +1192,36 @@ details.trsent[open]>summary{margin-bottom:8px}
       }
       return out;
     },
+    // ---------- East Inland Norteric ----------
+    // the stressed vowel of each member: the first full vowel after the start or a - or space (hə= has no full vowel, so it is passed over)
+    einStressed(toks) {
+      const r = new Set(); let start = true;
+      toks.forEach((t, i) => { if ((isB(t) && t.b === '-') || (isC(t) && t.c === ' ')) { start = true; return; } if (start && isV(t)) { r.add(i); start = false; } });
+      return r;
+    },
+    // an echo vowel: after a short vowel, r, l or n before a labial or velar gets a ə between them (gorm [ˈgɔɾˠəmˠ])
+    einEcho(toks, r) {
+      const son = new Set(r.sonorants || ['r', 'l', 'n']), next = new Set(r.next || ['p', 'b', 'f', 'v', 'm', 'k', 'g', 'x', 'ɣ']);
+      const out = [];
+      toks.forEach((t, i) => {
+        out.push(clone(t));
+        const p = toks[i - 1], n = toks[i + 1];
+        if (isC(t) && son.has(t.c.replace('ʲ', '')) && isV(p) && !p.long && !p.diph && isC(n) && next.has(n.c.replace('ʲ', ''))) out.push({ c: 'ə' });
+      });
+      return out;
+    },
+    // a change to the stressed vowel only: r.map from → to (to may be two vowels: ē → ia); r.before lists the pairs of sounds that must follow
+    einStressedMap(toks, r) {
+      const st = KINDS.einStressed(toks); const out = [];
+      toks.forEach((t, i) => {
+        if (!st.has(i) || !isV(t)) { out.push(clone(t)); return; }
+        const key = tokStr(t);
+        if (r.before) { const a = toks[i + 1], b = toks[i + 2]; const pair = (isC(a) && isC(b)) ? a.c.replace('ʲ', '') + b.c.replace('ʲ', '') : ''; if (!r.before.includes(pair)) { out.push(clone(t)); return; } }
+        if (r.map[key] === undefined) { out.push(clone(t)); return; }
+        const to = tokenize(r.map[key], { noDiph: true }); out.push(...to);
+      });
+      return out;
+    },
     // ---------- Old Rillish ----------
     // ai, ou (and au, ei) written as two letters become one diphthong token, so that stress can count syllables
     joinDiph(toks) {
@@ -1749,6 +1779,8 @@ details.trsent[open]>summary{margin-bottom:8px}
     // East Coastal Norteric: as Central Norteric; \u0159 is the raised trill [r\u031d]
     // Old Winterish: as Central Norteric (ei, oi are [\u025bi], [\u0254i]; y, \u0233 are [y], [y\u02d0])
     if (sys === 'owi') sys = 'cn';
+    // East Inland Norteric: as Central Norteric; ia, ua are [iə], [uə]
+    if (sys === 'eil') { w = w.replace(/ia/g, 'iə').replace(/ua/g, 'uə'); sys = 'cn'; }
     if (sys === 'inl') sys = 'cn';
     // North-East Coastal Norteric: as East Coastal; \u0137, \u0123 are the palatal stops [c], [\u025f]
     if (sys === 'nec') { w = w.replace(/\u0137/g, 'c').replace(/\u0123/g, '\u025f'); sys = 'ecn'; }
@@ -1993,6 +2025,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     // Central Norteric: a slender consonant before \u0259 is written with i after it (hak\u0259n\u02b2\u0259s \u2192 hak\u0259ni\u0259s); before i and e it is not marked
     cn: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y']],
     inl: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
+    eil: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y'],['\u0283','sh'],['\u00e7','ch']],
     // East Coastal Norteric: as Central Norteric, with \u0283 sh, t\u0283 ch and d\u0292 j (written j only after the old j has become y); \u0159 stays \u0159
     // North-East Coastal Norteric: as East Coastal; the palatal stops \u0137, \u0123 stay as written
     nec: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y'],['t\u0283','ch'],['d\u0292','j'],['\u0283','sh']],
