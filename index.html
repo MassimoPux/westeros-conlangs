@@ -1222,6 +1222,72 @@ details.trsent[open]>summary{margin-bottom:8px}
       });
       return out;
     },
+    // ---------- Old Giantsish ----------
+    // the k-th sound after token i, looking through + and = but stopping at - (null there or at the end)
+    // ə can be a consonant token or a vowel token, depending on the rule that made it
+    giSchwa(t) { return !!t && (t.c === 'ə' || t.v === 'ə'); },
+    // the stressed vowel of each member, as einStressed, but ə never counts (so hə= is passed over)
+    giStressedSet(toks) {
+      const r = new Set(); let start = true;
+      toks.forEach((t, i) => { if ((isB(t) && t.b === '-') || (isC(t) && t.c === ' ')) { start = true; return; } if (start && isV(t) && t.v !== 'ə') { r.add(i); start = false; } });
+      return r;
+    },
+    giNext(toks, i, k) {
+      let j = i, n = 0;
+      while (++j < toks.length) { const t = toks[j]; if (isB(t)) { if (t.b === '-') return null; continue; } if (++n === k) return { t, j }; }
+      return null;
+    },
+    // the echo vowel ə (between r, l, n and a labial or velar) takes the colour of the short vowel before: daləf → dalaf
+    giEcho(toks, r) {
+      const son = new Set(['r', 'l', 'n']), next = new Set(['p', 'b', 'f', 'v', 'm', 'k', 'g', 'x', 'ɣ']);
+      return toks.map((t, i) => {
+        const a = toks[i - 1], b = toks[i - 2], n = toks[i + 1];
+        if (KINDS.giSchwa(t) && isC(a) && son.has(a.c.replace('ʲ', '')) && isV(b) && b.v !== 'ə' && !b.long && !b.diph && isC(n) && next.has(n.c.replace('ʲ', ''))) return { v: b.v, long: false };
+        return clone(t);
+      });
+    },
+    // a stressed short vowel + broad v or ɣ + ə melts into a diphthong: skaɣəm → skaum, movən → moun (u + v + ə → ū)
+    giDiph(toks) {
+      const st = KINDS.giStressedSet(toks), out = [], drop = new Set();
+      toks.forEach((t, i) => {
+        if (drop.has(i)) return;
+        if (st.has(i) && isV(t) && !t.long && !t.diph) {
+          const a = KINDS.giNext(toks, i, 1), b = KINDS.giNext(toks, i, 2);
+          if (a && b && isC(a.t) && (a.t.c === 'v' || a.t.c === 'ɣ') && KINDS.giSchwa(b.t)) {
+            out.push(...(t.v === 'u' ? [{ v: 'u', long: true }] : tokenize(t.v + 'u', { noDiph: true })));
+            drop.add(a.j); drop.add(b.j); return;
+          }
+        }
+        out.push(clone(t));
+      });
+      return out;
+    },
+    // a change to the stressed vowel (r.map, keyed as written: a, ī), by what follows: no r.next (always), 'slender' (a slender consonant) or 'broadRL' (broad r or l + a consonant)
+    giStressed(toks, r) {
+      const st = KINDS.giStressedSet(toks), out = [];
+      toks.forEach((t, i) => {
+        const key = isV(t) && !t.diph ? tokStr(t) : null;
+        if (!st.has(i) || key === null || r.map[key] === undefined) { out.push(clone(t)); return; }
+        const a = KINDS.giNext(toks, i, 1), b = KINDS.giNext(toks, i, 2);
+        let ok = !r.next;
+        if (r.next === 'slender') ok = !!(a && isC(a.t) && a.t.c.includes('ʲ'));
+        if (r.next === 'broadRL') ok = !!(a && b && isC(a.t) && (a.t.c === 'r' || a.t.c === 'l') && isC(b.t) && !KINDS.giSchwa(b.t) && b.t.c !== ' ');
+        if (!ok) { out.push(clone(t)); return; }
+        out.push(...tokenize(r.map[key], { noDiph: true }));
+      });
+      return out;
+    },
+    // a prothetic i before s or ʃ + a consonant at the start of a word: skag → iskag
+    giProthesis(toks) {
+      const out = [];
+      toks.forEach((t, i) => {
+        const p = toks[i - 1], n = toks[i + 1];
+        const start = i === 0 || (isC(p) && p.c === ' ');
+        if (start && isC(t) && ['s', 'ʃ'].includes(t.c.replace('ʲ', '')) && isC(n) && n.c !== 'ə' && n.c !== ' ') out.push({ v: 'i', long: false });
+        out.push(clone(t));
+      });
+      return out;
+    },
     // ---------- Old Rillish ----------
     // ai, ou (and au, ei) written as two letters become one diphthong token, so that stress can count syllables
     joinDiph(toks) {
@@ -1782,6 +1848,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     // East Inland Norteric: as Central Norteric; ia, ua are [iə], [uə]
     if (sys === 'eil') { w = w.replace(/ia/g, 'iə').replace(/ua/g, 'uə'); sys = 'cn'; }
     if (sys === 'wil') sys = 'cn';
+    if (sys === 'gia') { w = w.replace(/ia/g, 'iə').replace(/ua/g, 'uə'); sys = 'cn'; }
     if (sys === 'inl') sys = 'cn';
     // North-East Coastal Norteric: as East Coastal; \u0137, \u0123 are the palatal stops [c], [\u025f]
     if (sys === 'nec') { w = w.replace(/\u0137/g, 'c').replace(/\u0123/g, '\u025f'); sys = 'ecn'; }
@@ -2026,6 +2093,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     // Central Norteric: a slender consonant before \u0259 is written with i after it (hak\u0259n\u02b2\u0259s \u2192 hak\u0259ni\u0259s); before i and e it is not marked
     cn: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y']],
     inl: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
+    gia: [['-',''],['t\u0283','tch'],['d\u0292','dj'],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y'],['\u0283','sh'],['\u00e7','ch']],
     eil: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y'],['\u0283','sh'],['\u00e7','ch']],
     wil: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
     // East Coastal Norteric: as Central Norteric, with \u0283 sh, t\u0283 ch and d\u0292 j (written j only after the old j has become y); \u0159 stays \u0159
