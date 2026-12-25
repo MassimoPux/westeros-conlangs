@@ -1288,6 +1288,20 @@ details.trsent[open]>summary{margin-bottom:8px}
       });
       return out;
     },
+    // ---------- East Woodish ----------
+    // h + l, r, m, n at the start of a word or compound member (or after a space) becomes one voiceless sound: hlaw → ɬaw, hronm → r̥onm
+    ewoVoiceless(toks) {
+      const V = { l: 'ɬ', r: 'r̥', m: 'm̥', n: 'n̥' }, out = [];
+      for (let i = 0; i < toks.length; i++) {
+        const t = toks[i], n = toks[i + 1], p = toks[i - 1];
+        const start = i === 0 || (isB(p) && p.b === '-') || (isC(p) && p.c === ' ');
+        if (start && isC(t) && t.c.replace('ʲ', '') === 'h' && isC(n) && V[n.c.replace('ʲ', '')]) {
+          out.push({ c: V[n.c.replace('ʲ', '')] + (n.c.includes('ʲ') || t.c.includes('ʲ') ? 'ʲ' : '') }); i++; continue;
+        }
+        out.push(clone(t));
+      }
+      return out;
+    },
     // ---------- Old Rillish ----------
     // ai, ou (and au, ei) written as two letters become one diphthong token, so that stress can count syllables
     joinDiph(toks) {
@@ -1848,6 +1862,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     // East Inland Norteric: as Central Norteric; ia, ua are [iə], [uə]
     if (sys === 'eil') { w = w.replace(/ia/g, 'iə').replace(/ua/g, 'uə'); sys = 'cn'; }
     if (sys === 'wil') sys = 'cn';
+    if (sys === 'ewo') sys = 'cn';
     if (sys === 'gia') { w = w.replace(/ia/g, 'iə').replace(/ua/g, 'uə'); sys = 'cn'; }
     if (sys === 'inl') sys = 'cn';
     // North-East Coastal Norteric: as East Coastal; \u0137, \u0123 are the palatal stops [c], [\u025f]
@@ -2094,6 +2109,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     cn: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y']],
     inl: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
     gia: [['-',''],['t\u0283','tch'],['d\u0292','dj'],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y'],['\u0283','sh'],['\u00e7','ch']],
+    ewo: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u026c','lh'],['r\u0325','rh'],['m\u0325','mh'],['n\u0325','nh'],['\u00e7','ch'],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
     eil: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y'],['\u0283','sh'],['\u00e7','ch']],
     wil: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
     // East Coastal Norteric: as Central Norteric, with \u0283 sh, t\u0283 ch and d\u0292 j (written j only after the old j has become y); \u0159 stays \u0159
