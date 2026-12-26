@@ -2017,42 +2017,65 @@ details.trsent[open]>summary{margin-bottom:8px}
     return { ind, sub, pas, psub, other };
   }
   const HV_C = ['Nominative', 'Accusative', 'Genitive', 'Dative', 'Locative', 'Instrumental', 'Comitative', 'Vocative'];
+  // paucal and collective endings: linking vowel + n or r, then the case endings, whose last vowel (h) follows the declension
+  const hvPau = (v, h) => ['n', 'ni', 'no', 'nt' + h, 'nn' + h, 'ss' + h, 'mm' + h, 'ss' + h].map(e => v + e);
+  const hvCol = (v, h) => ['r', 'ri', 'ro', 'rt' + h, 'rr' + h, 'rz' + h, 'rm' + h, 'rz' + h].map(e => v + e);
+  const hvNd = (v, w, h) => [v + 'r', w + 'ndi', w + 'ndo', w + 'nd' + h].concat(hvCol(w, h).slice(4)); // terrestrial collectives have nd in these cases
+  const hvR = es => es.map(e => 'r' + e);
+  // the declensions, after the wiki's noun tables; each model is named for its example noun
   const HV_N = {
-    vala: { sg: ['a','e','o','ot','\u0101','osa','oma','us'], pl: ['i','\u012b','oti','oti','oti','ossi','ommi','is'] },
-    embar: { sg: ['ar','ri','ro','rot','\u0101r','rosa','roma','us'], pl: ['ri','r\u012b','roti','roti','roti','rossi','rommi','is'] },
-    loktys: { sg: ['ys','i','o','ot','\u0233','omy','omy','ys'], pl: ['yssy','\u012b','oti','oti','\u012b','ommi','ommi','yssys'],
-      pau: ['yn','yni','yno','ynty','ynny','yssy','ymmy','yssy'], col: ['yr','yri','yro','yrty','yrry','yrzy','yrmy','yrzy'] },
-    belmon: { sg: ['on','on','o','ot','ot','oso','oso','os'], pl: ['a','a','oti','oti','oti','ossi','ossi','as'] },
-    tubis: { sg: ['is','is','io','iot','\u012b','\u0233si','\u0233mi','ys'], pl: ['issa','issa','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233mmi','issas'] },
-    buzdari: { sg: ['i','i','o','ot','\u012b','isi','imi','is'], pl: ['i','\u012b','oti','oti','oti','issi','immi','issis'] },
-    // from the wiki's word pages (dāria, trēsy, avero, jelmio, oktion, vēzos, deks, anne, zaldrīzes, kēli, ambir); singular and plural only
-    'd\u0101ria': { sg: ['ia','ie','io','iot','i\u0101','\u0233sa','\u0233ma','\u0233s'], pl: ['\u012b','\u012b','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233mmi','\u012bs'] },
-    'tr\u0113sy': { sg: ['y','i','o','ot','\u0233','omy','omy','ys'], pl: ['i','\u012b','oti','oti','\u012b','ommi','ommi','ys'] },
-    avero: { sg: ['o','o','\u014d','ot','ot','oso','oso','os'], pl: ['a','a','oti','oti','oti','ossi','ossi','as'] },
-    jelmio: { sg: ['io','io','i\u014d','iot','iot','\u0233so','\u0233so','ios'], pl: ['ia','ia','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233ssi','\u012bs'] },
-    oktion: { sg: ['ion','ion','io','iot','iot','\u0233so','\u0233so','ios'], pl: ['ia','ia','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233ssi','\u012bs'] },
-    'v\u0113zos': { sg: ['os','os','o','ot','ot','oso','oso','os'], pl: ['ossa','ossa','oti','oti','oti','ossi','ossi','ossas'] },
-    deks: { sg: ['s','s','o','ot','ot','so','so','s'], pl: ['ossa','ossa','oti','oti','oti','ossi','ossi','ossas'] },
-    anne: { sg: ['e','\u012b','o','ot','\u0113','ose','ome','ys'], pl: ['i','\u012b','oti','oti','oti','ossi','ommi','\u012bs'] },
-    'zaldr\u012bzes': { sg: ['es','\u012b','o','ot','\u0113','ose','ome','ys'], pl: ['esse','\u012b','oti','oti','oti','ossi','ommi','esses'] },
-    'k\u0113li': { sg: ['i','i','io','iot','\u012b','\u0233si','\u0233mi','ys'], pl: ['a','a','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233mmi','as'] },
-    ambir: { sg: ['ir','ir','rio','riot','\u012br','r\u0233si','r\u0233mi','ys'], pl: ['ra','ra','r\u0233ti','r\u0233ti','r\u0233ti','r\u0233ssi','r\u0233mmi','as'] },
-    // a collective in -yr used as a noun of its own (azantyr “army”) takes the collective endings of loktys
-    azantyr: { sg: ['yr','yri','yro','yrty','yrry','yrzy','yrmy','yrzy'] },
+    // first
+    vala: { sg: ['a','e','o','ot','ā','osa','oma','us'], pl: ['i','ī','oti','oti','oti','ossi','ommi','is'], pau: hvPau('u', 'a'), col: hvCol('a', 'a') },
+    'dāria': { sg: ['ia','ie','io','iot','iā','ȳsa','ȳma','ȳs'], pl: ['ī','ī','ȳti','ȳti','ȳti','ȳssi','ȳmmi','īs'], pau: hvPau('ȳ', 'a'), col: hvCol('ia', 'a') },
+    embar: { sg: ['ar','ri','ro','rot','ār','rosa','roma','us'], pl: ['ri','rī','roti','roti','roti','rossi','rommi','is'], pau: hvR(hvPau('u', 'a')), col: hvR(hvCol('a', 'a')) },
+    // second
+    'trēsy': { sg: ['y','i','o','ot','ȳ','omy','omy','ys'], pl: ['i','ī','oti','oti','ī','ommi','ommi','ys'], pau: hvPau('y', 'y'), col: hvCol('y', 'y') },
+    loktys: { sg: ['ys','i','o','ot','ȳ','omy','omy','ys'], pl: ['yssy','ī','oti','oti','ī','ommi','ommi','yssys'], pau: hvPau('y', 'y'), col: hvCol('y', 'y') },
+    // third
+    'pēko': { sg: ['o','o','ō','ot','ot','oso','oso','os'], pl: ['a','a','oti','oti','oti','ossi','ossi','as'], pau: hvPau('u', 'o'), col: hvCol('o', 'o') },
+    'āeksio': { sg: ['io','io','iō','iot','iot','ȳso','ȳso','ios'], pl: ['ia','ia','ȳti','ȳti','ȳti','ȳssi','ȳssi','īs'], pau: hvPau('ȳ', 'o'), col: ['ior'].concat(hvCol('ȳ', 'o').slice(1)) },
+    'ēngos': { sg: ['os','os','o','ot','ot','oso','oso','os'], pl: ['ossa','ossa','oti','oti','oti','ossi','ossi','ossas'], pau: hvPau('u', 'o'), col: hvCol('o', 'o') },
+    // contracting nouns: s0 is the short form, used in the cases marked with =
+    contr: { sg: ['=','=','o','ot','ot','=o','=o','='], pl: ['ossa','ossa','oti','oti','oti','ossi','ossi','ossas'], pau: hvPau('u', 'o'), col: hvCol('o', 'o') },
+    belmon: { sg: ['on','on','o','ot','ot','oso','oso','os'], pl: ['a','a','oti','oti','oti','ossi','ossi','as'], pau: hvPau('u', 'o'), col: hvNd('o', 'o', 'o') },
+    'dārion': { sg: ['ion','ion','io','iot','iot','ȳso','ȳso','ios'], pl: ['ia','ia','ȳti','ȳti','ȳti','ȳssi','ȳssi','īs'], pau: hvPau('ȳ', 'o'), col: hvNd('io', 'ȳ', 'o') },
+    lentor: { sg: ['or','or','ro','rot','rot','roso','roso','os'], pl: ['ra','ra','roti','roti','roti','rossi','rossi','as'], pau: hvR(hvPau('u', 'o')), col: hvR(hvCol('o', 'o')) },
+'mȳr': { sg: ['','','o','ot','ot','oso','oso','=s'], pl: ['a','a','oti','oti','oti','ossi','ossi','as'], pau: hvPau('y', 'o'), col: hvCol('o', 'o') },
+    // fourth
+    gelte: { sg: ['e','ī','o','ot','ē','ose','ome','ys'], pl: ['i','ī','oti','oti','oti','ossi','ommi','īs'], pau: hvPau('i', 'e'), col: hvCol('e', 'e') },
+    'zaldrīzes': { sg: ['es','ī','o','ot','ē','ose','ome','ys'], pl: ['esse','ī','oti','oti','oti','ossi','ommi','esses'], pau: hvPau('i', 'e'), col: hvCol('e', 'e') },
+    'targārien': { sg: ['ien','ī','io','iot','iēn','ȳse','ȳme','ies'], pl: ['ī','ī','ȳti','ȳti','ȳti','ȳssi','ȳmmi','īs'], pau: hvPau('ȳ', 'e'), col: hvNd('io', 'ȳ', 'e') },
+    // fifth
+    'brōzi': { sg: ['i','i','io','iot','ī','ȳsi','ȳmi','ys'], pl: ['a','a','ȳti','ȳti','ȳti','ȳssi','ȳmmi','as'], pau: hvPau('i', 'i'), col: hvCol('i', 'i') },
+    tubis: { sg: ['is','is','io','iot','ī','ȳsi','ȳmi','ys'], pl: ['issa','issa','ȳti','ȳti','ȳti','ȳssi','ȳmmi','issas'], pau: hvPau('i', 'i'), col: hvCol('i', 'i') },
+    'rōbir': { sg: ['ir','ir','rio','riot','īr','rȳsi','rȳmi','ys'], pl: ['ra','ra','rȳti','rȳti','rȳti','rȳssi','rȳmmi','as'], pau: hvR(hvPau('i', 'i')), col: hvR(hvCol('i', 'i')) },
+    // sixth: borrowed words. * is the word as it stands
+    buzdari: { sg: ['*','i','o','ot','ī','isi','imi','is'], pl: ['i','ī','oti','oti','oti','issi','immi','issis'], pau: hvPau('i', 'i'), col: hvCol('i', 'i') },
   };
-  // the model a noun follows, or null when its declension is not one of those recorded
+  // stem + ending, with the sound changes where the two meet; null when the outcome is not recorded
+  function hvJoin(st, e) {
+    if (/(ñ|lj)$/.test(st) && /^[^aāeēoōuūyȳ]/.test(e)) st = st.replace(/ñ$/, 'n').replace(/lj$/, 'l');
+    if (e[0] !== 'r') return st + e;
+    if (/z$/.test(st)) return st.slice(0, -1) + 'j' + e.slice(1);
+    if (/h$/.test(st) && !/gh$/.test(st)) return st.slice(0, -1) + 'rh' + e.slice(1);
+    const nm = /^(.*?)([aeiouyāēīōūȳ])([mn])$/.exec(st);
+    if (nm) return nm[1] + (/[aā][eo]$/.test(nm[1] + nm[2]) ? nm[2] : { a: 'ā', e: 'ē', i: 'ī', o: 'ō', u: 'ū', y: 'ȳ' }[nm[2]] || nm[2]) + (nm[3] === 'n' ? 'd' : 'b') + e;
+    return /([ptkqbdgv]|gh)$/.test(st) || /[aeiouyāēīōūȳ]l$/.test(st) ? st + e : null;
+  }
+  // how a noun declines: {m: model, st: stem, s0: short stem, set: 'pau' or 'col' for a paucal or collective used as a word of its own}; null when it is not recorded
   function hvModel(f, M) {
     if ((M.noTable || []).includes(f)) return null;
-    if ((M.loans || []).includes(f)) return ['buzdari', f.slice(0, -1)];
-    if (/[^i]a$/.test(f)) return ['vala', f.slice(0, -1)];
-    if (/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233rlmnsz\u00f1jh][a]r$/.test(f)) return ['embar', f.slice(0, -2)];
-    if (/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]ys$/.test(f)) return ['loktys', f.slice(0, -2)];
-    if (/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]on$/.test(f)) return ['belmon', f.slice(0, -2)];
-    if (/[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]is$/.test(f)) return ['tubis', f.slice(0, -2)];
-    const C = '[^a\u0101e\u0113i\u012bo\u014du\u016by\u0233]', end = (re, m, n) => new RegExp(re + '$').test(f) ? [m, f.slice(0, -n)] : null;
-    return end('ia', 'd\u0101ria', 2) || end(C + 'y', 'tr\u0113sy', 1) || end('ion', 'oktion', 3) || end('io', 'jelmio', 2) || end(C + 'o', 'avero', 1)
-      || end(C + 'os', 'v\u0113zos', 2) || end(C + 'es', 'zaldr\u012bzes', 2) || end(C + 'e', 'anne', 1) || end(C + 'ir', 'ambir', 2) || end(C + 'i', 'k\u0113li', 1)
-      || end('yr', 'azantyr', 2) || end('[ptkqbdgfvzmlnr]s', 'deks', 1) || null;
+    if ((M.loans || []).includes(f)) return { m: 'buzdari', st: f.replace(/[aeiouyāēīōūȳ]$/, '') };
+    const own = M.ownNumber && M.ownNumber[f];
+    if (own) { const x = hvModel(own[0], M); return x && Object.assign(x, { set: own[1], of: own[0] }); }
+    if (M.contracted && M.contracted[f]) return { m: 'contr', st: M.contracted[f], s0: f };
+    const C = '[^aāeēiīoōuūyȳ]', end = (re, m, n) => new RegExp(re + '$').test(f) ? { m, st: f.slice(0, -n) } : null;
+    return (f === 'mȳr' ? { m: 'mȳr', st: 'mȳr', s0: 'mȳ' } : null) || end('ia', 'dāria', 2) || end('a', 'vala', 1) || end(C + 'ar', 'embar', 2)
+      || end(C + 'y', 'trēsy', 1) || end(C + 'ys', 'loktys', 2)
+      || end('ion', 'dārion', 3) || end('io', 'āeksio', 2) || end(C + 'o', 'pēko', 1) || end(C + 'os', 'ēngos', 2) || end(C + 'on', 'belmon', 2) || end(C + 'or', 'lentor', 2)
+      || (/[aeiouyāēīōūȳ]ks$/.test(f) ? { m: 'contr', st: f.slice(0, -1), s0: f } : null)
+      || end('ien', 'targārien', 3) || end(C + 'es', 'zaldrīzes', 2) || end(C + 'e', 'gelte', 1)
+      || end(C + 'is', 'tubis', 2) || end(C + 'ir', 'rōbir', 2) || end(C + 'i', 'brōzi', 1);
   }
   const HV_A = { // lunar, solar, terrestrial, aquatic
     I: { sg: [['a','e','o','ot','\u0101','osa','oma','us'],['ys','i','o','ot','\u0233','osy','omy','ys'],['on','on','o','ot','ot','oso','omo','os'],['or','or','ro','rot','rot','roso','romo','os']],
@@ -2062,7 +2085,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     III: { sg: [['ie','ie','io','iot','i\u0113','\u0233se','\u0233me','ies'],['ior','ior','\u0233ro','\u0233rot','\u0233rot','\u0233so','\u0233mo','ios']],
       pl: [['\u012b','\u012b','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233mmi','\u012bs'],['iar','iar','\u0233ti','\u0233ti','\u0233ti','\u0233ssi','\u0233mmi','\u012bs']] },
   };
-  function hvParadigm(lang, base, cls) {
+  function hvParadigm(lang, base, cls, sgOnly) {
     const M = lang.morphology, slots = [], forms = {}; if (/\s/.test(base)) return null;
     const cap = base[0] !== base[0].toLowerCase(), up = f => cap ? f[0].toUpperCase() + f.slice(1) : f; base = base.toLowerCase();
     const put = (group, r, c, f, o) => { const id = [group, r, c].filter(Boolean).join('|'); slots.push(Object.assign({ id, group, row: r, col: c, label: [r, c, group].filter(Boolean).join(', ').toLowerCase() }, o)); forms[id] = up(f); };
@@ -2085,10 +2108,15 @@ details.trsent[open]>summary{margin-bottom:8px}
       for (const [n, g] of [['sg', 'Singular'], ['pl', 'Plural']]) HV_C.forEach((cs, i) => cols.forEach((co, k) => { const e = A[n][k][i]; if (shy && k === 3 && /^r/.test(e)) return; put(g, cs, co, st + e, n === 'pl' ? { fold: true } : null); }));
       note = M.notes['adj' + c] + (shy ? ' ' + M.notes.shy : '');
     } else if (cls === 'noun') {
-      const m = hvModel(base, M); if (!m) return null; const N = HV_N[m[0]], st = m[1];
-      const nums = [['sg', 'Singular'], ['pl', 'Plural'], ['pau', 'Paucal (a few)'], ['col', 'Collective (all)']].filter(([k]) => N[k] && !(k === 'pl' && /(\u00f1|lj)$/.test(st)) && !(M.sgOnly || []).includes(base));
-      HV_C.forEach((cs, i) => nums.forEach(([k, l]) => put('', cs, l, st + N[k][i])));
-      note = M.notes.noun.replace('{m}', m[0]);
+      const m = hvModel(base, M); if (!m) return null; const N = HV_N[m.m]; let gap = false;
+      const word = e => e === '*' ? base : e[0] === '=' ? m.s0 + e.slice(1) : hvJoin(m.st, e);
+      const cols = m.set ? [[N[m.set], 'Singular']].concat(m.set === 'pau' ? [[N.pau.slice(0, 1).concat(N.pau[0]).map((e, i) => e + 'iī'[i]), 'Plural']] : [])
+        : [[N.sg, 'Singular']].concat(sgOnly ? [] : [[N.pl, 'Plural'], [N.pau, 'Paucal (a few)'], [N.col, 'Collective (all)']]);
+      const got = cols.map(([es, l]) => [l, es.map(word)]); gap = got.some(([, w]) => w.includes(null));
+      HV_C.forEach((cs, i) => got.forEach(([l, w]) => { if (w[i]) put('', cs, l, w[i]); }));
+      const like = m.m === 'contr' ? (/ks$/.test(m.s0) ? 'deks' : /h$/.test(m.st) ? 'rūs' : /v$/.test(m.st) ? 'ȳs' : m.s0) : m.m;
+      note = m.set ? M.notes[m.set].replace('{m}', up(m.of)) : m.m === 'buzdari' ? M.notes.loan : like === base ? '' : M.notes.noun.replace('{m}', /^(mȳr|targārien)$/.test(like) ? like[0].toUpperCase() + like.slice(1) : like);
+      if (gap) note += (note ? ' ' : '') + M.notes.gap;
     } else return null;
     return { slots, forms, frames: [], note, gendered: false, hv: true };
   }
@@ -2217,7 +2245,7 @@ details.trsent[open]>summary{margin-bottom:8px}
   function paradigm(langs, langId, base, cls, gender) {
     const lang = langs[langId];
     const M = lang.morphology; if (!M) return null;
-    if (M.engine === 'hv') return hvParadigm(lang, base, cls);
+    if (M.engine === 'hv') return cls === 'name' ? hvParadigm(lang, base, 'noun', true) : hvParadigm(lang, base, cls);
     const C = M.classes[cls] || M.classes.other;
     let rules = [];
     const starts = {}; // where each language's own sound changes begin in rules (for late slots)
@@ -2792,8 +2820,8 @@ function formsOf(e,W=E){
  if(M.base==='grandparent'){const src=e.etymology?.fromId&&W[e.etymology.fromId]; const g=src?.etymology?.fromId&&W[src.etymology.fromId]; if(!g||src.lang!==lang.parent||g.lang!==L[lang.parent].parent) return []; base=stemOf(g);}
  if(M.base==='ancestor'){let x=e, k=lang; while(k&&k.id!==M.from){const src=x.etymology?.fromId&&W[x.etymology.fromId]; if(!src||src.lang!==k.parent) return []; x=src; k=L[k.parent];} if(!k) return []; base=stemOf(x);}
  const out=[];
- for(const c of [...new Set(e.pos.split('/').map(x=>PCLS[x]||(M.engine==='hv'&&x==='adj'?'adj':'')).filter(Boolean))]){
-  try{const p=SoundEngine.paradigm(L,e.lang,base,c,e.gender); if(p) out.push({cls:c,p});}catch(x){}
+ for(const c of [...new Set(e.pos.split('/').map(x=>PCLS[x]||(M.engine==='hv'&&/^(adj|name)$/.test(x)?x:'')).filter(Boolean))]){
+  try{const p=SoundEngine.paradigm(L,e.lang,base,c,e.gender); if(p) out.push({cls:c==='name'?'noun':c,p});}catch(x){}
  }
  return out;
 }
@@ -4160,7 +4188,7 @@ const HVT={
   since:{cs:'loc',w:'hen'},because:{cs:'dat',w:'hen'}})[w]||{cs:'loc',guess:true};}
 };
 // in the High Valyrian word list a sense limited in brackets “(of things) to see”, or a noun without a recorded declension, comes after the plain one
-function hvRank(e,h){ let r=0; if(/^\s*\(/.test(h)) r+=2; if(/^noun/.test(e.pos||'')){ try{ if(!formsOf(e).length) r+=0.6; }catch(err){} } return r; }
+function hvRank(e,h){ let r=0; if(/^\s*\(/.test(h)) r+=2; if(/^noun/.test(e.pos||'')){ try{ if(!formsOf(e).length||(!/[yi]r$/.test(e.form)&&L.hv.morphology.ownNumber?.[String(e.form).toLowerCase()])) r+=0.6; }catch(err){} } return r; }
 const HV_ANIM=/^(man|men|woman|women|person|people|king|kings|queen|queens|knight|knights|lord|lords|lady|ladies|father|fathers|mother|mothers|son|sons|daughter|daughters|brother|brothers|sister|sisters|friend|friends|child|children|boy|boys|girl|girls|wife|husband|wolf|wolves|dog|dogs|horse|horses|dragon|dragons|soldier|soldiers|army|slave|slaves|god|gods|priest|priests|sailor|sailors|captain|prince|princess)$/;
 function hvPara(base,cls){ try{ return SoundEngine.paradigm(L,'hv',base,cls); }catch(err){ return null; } }
 // an adjective (or possessive, or lua) agreeing with its noun: gender, case and number
@@ -4926,7 +4954,7 @@ const tbSave=()=>{try{localStorage.setItem('conlang-tb',JSON.stringify({text:TB.
 const TBIX={};
 const tbNorm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[-+=']/g,'').replace(/[.,;:!?"“”«»()…]/g,'').trim();
 const tbLoose=s=>tbNorm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[θð]/g,'th').replace(/x/g,'kh').replace(/ʃ/g,'sh').replace(/[ŋ]/g,'ng').replace(/[ɔ]/g,'o').replace(/[ɛæ]/g,'e').replace(/ə/g,'e').replace(/j/g,'y').replace(/ø/g,'o').replace(/ɑ/g,'a').replace(/[χq]/g,'kh').replace(/ɫ/g,'l').replace(/ɣ/g,'gh');
-const tbGloss=(e,cls)=>{let g0=String(e?.gloss||''); const hv=g0.split(';'), pp=String(e?.pos||'').split('/'); if(cls&&hv.length===pp.length&&pp.indexOf(cls)>0&&!/^\s*\(/.test(hv[pp.indexOf(cls)])) g0=hv[pp.indexOf(cls)]; g0=g0.replace(/\([^)]*\)/g,''); if(/^[^;,]*marker[^;,]*:/.test(g0)) g0=g0.replace(/^[^:]*:\s*/,''); let g=g0.split(/[;,:]/)[0].trim().replace(/^to\s+/,''); if(/^(no|not)$/i.test(g)&&/\bnot\b/.test(g0)) g='not'; return g||'?';};
+const tbGloss=(e,cls)=>{let g0=String(e?.gloss||''); if(e?.pos==='name'&&/(given name|surname)/i.test(g0)) return e.form; const hv=g0.split(';'), pp=String(e?.pos||'').split('/'); if(cls&&hv.length===pp.length&&pp.indexOf(cls)>0&&!/^\s*\(/.test(hv[pp.indexOf(cls)])) g0=hv[pp.indexOf(cls)]; g0=g0.replace(/\([^)]*\)/g,''); if(/^[^;,]*marker[^;,]*:/.test(g0)) g0=g0.replace(/^[^:]*:\s*/,''); let g=g0.split(/[;,:]/)[0].trim().replace(/^to\s+/,''); if(/^(no|not)$/i.test(g)&&/\bnot\b/.test(g0)) g='not'; return g||'?';};
 function tbIndex(lang){
  if(TBIX[lang]&&TBIX[lang].D===D) return TBIX[lang];
  const k=L[lang], Wr=SoundEngine.writing; const ex=new Map(), lo=new Map(); let maxLen=1;
@@ -4989,7 +5017,7 @@ function tbRead(text,lang){
    items.push({t:toks.slice(i,i+hit.n).map(x=>x.t).join(' '),punct:toks[i+hit.n-1].punct,a:hit.a,loose:hit.loose}); i+=hit.n; }
   // choose a reading for each word: inflected forms over bare ones when both fit, a verb at the end of a verb-final clause
   items.forEach((it,k)=>{ if(!it.a){it.pick=null; return;} const last=k===items.length-1; const sov=C.order==='SOV';
-   const score=x=>(C.hv&&/^(postp|prep)/.test(x.e.pos||'')?1.2:0)+(C.hv&&x.e.form==='sagon'&&!/Perfect|Pluperfect|habitual/.test(x.slot||'')?1:0)+(x.cls==='suffix'?-5:0)+(x.cls==='fn'?1.5:0)+(x.slot==='base'?0:0.5)+(x.cls==='pron'?1:0)+(sov&&last&&x.cls==='verb'?2:0)+(!last&&sov&&x.cls==='verb'&&!/^(fut|past)/.test(x.slot)?-0.5:0)+(x.e.archaic?-1:0);
+   const score=x=>(C.hv&&/^(postp|prep)/.test(x.e.pos||'')?1.2:0)+(C.hv&&x.e.form==='sagon'&&!/Perfect|Pluperfect|habitual/.test(x.slot||'')?1:0)+(x.cls==='suffix'?-5:0)+(x.cls==='fn'?1.5:0)+(x.slot==='base'?0:C.hv&&/Paucal|Collective/.test(x.slot||'')?-0.5:0.5)+(x.cls==='pron'?1:0)+(sov&&last&&x.cls==='verb'?2:0)+(!last&&sov&&x.cls==='verb'&&!/^(fut|past)/.test(x.slot)?-0.5:0)+(x.e.archaic?-1:0);
    it.alts=[...it.a].sort((p,q)=>score(q)-score(p)); it.pick=it.alts[0]; });
   const segs=[[]]; items.forEach(it=>{segs[segs.length-1].push(it); if(/[,;:]/.test(it.punct||'')) segs.push([]);});
   segs.forEach(sg=>{ if(!sg.length||sg.some(it=>it.pick&&(it.pick.cls==='verb'||it.pick.cls==='fn'&&/be|was/.test(it.pick.en||'')))) return; const cand=sg.filter(it=>it.alts&&it.alts.some(x=>x.cls==='verb')); if(!cand.length) return;
