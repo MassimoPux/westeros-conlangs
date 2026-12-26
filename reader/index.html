@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Reader</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ece0c3,#1c160e);--panel:light-dark(#f6edd8,#251d13);--ink:light-dark(#2a1f14,#ece0c6);--mute:light-dark(#66543d,#b4a283);--rule:light-dark(#d3c099,#4a3b26);--acc:light-dark(#7a5813,#d6b263);--bad:light-dark(#8e3b1d,#e39a74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "EB Garamond",Georgia,serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,"Times New Roman",serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:6px 14px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#bar{position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px max(16px,3vw)}
+#bar h1{font-size:19px;margin-right:auto}
+#bar select{min-height:44px;max-width:100%;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:4px 8px}
+#app{display:grid;grid-template-columns:minmax(0,1fr);max-width:1080px;margin:auto;padding:0 max(16px,3vw)}
+#key{padding:14px 0;border-bottom:1px solid var(--rule)}
+#key p{margin:0 0 8px;color:var(--mute);font-size:15px}
+#langs{display:flex;flex-wrap:wrap;gap:6px}
+#langs button{min-height:36px;padding:2px 12px;border-color:transparent;font-size:16px;color:var(--ink)}
+#langs button[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
+article{padding:36px 0 80px;max-width:41em;width:100%;margin:auto;font-size:19px;line-height:1.72}
+article h2{font-size:clamp(32px,6vw,46px);margin-bottom:28px}
+article p{margin:0 0 .9em}
+.r{border-radius:3px;padding:.12em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:opacity .15s}
+.w{cursor:help;border-radius:3px}
+.w:hover,.w.on{box-shadow:inset 0 -2px 0 var(--ink)}
+article.pick .r:not(.sel){background:none!important;opacity:.38}
+#tip{position:fixed;z-index:9;max-width:min(300px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 12px;font-size:16px;line-height:1.35;pointer-events:none}
+#tip b{display:block;font-weight:600}#tip span{display:block}#tip small{display:block;font-size:14px;opacity:.8}
+.turn{display:flex;justify-content:space-between;gap:12px;margin-top:40px}
+#gate{max-width:26em;margin:12vh auto;padding:0 16px}#gate h2{font-size:32px;margin-bottom:12px}
+form label{display:block;margin:12px 0}form input{display:block;width:100%;min-height:44px;margin-top:4px;padding:6px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+dialog{border:1px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink);width:min(30em,calc(100vw - 32px));padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.5)}dialog h2{font-size:24px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.msg{min-height:1.5em;margin:8px 0 0}.bad{color:var(--bad)}
+@media(max-width:600px){#bar h1{width:100%;font-size:17px}#bar select{flex:1}article{font-size:18px;padding-top:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header id="bar" hidden><h1 id="title"></h1><select id="chap" aria-label="Chapter"></select><button id="keyb" aria-expanded="true" aria-controls="key">Languages</button><button id="eng" aria-pressed="false" hidden>Show English</button><button id="lockb" hidden>Phone copy</button><button id="forget" hidden>Lock this device</button></header>
+<div id="app" hidden><section id="key" aria-label="Languages in this chapter"><p>Choose a language to pick out its lines.</p><div id="langs"></div></section><article id="text"></article></div>
+<section id="gate"><h2 id="gh">Opening…</h2><p id="gp"></p>
+<form id="gf" hidden><label>Passphrase<input id="gpass" type="password" autocomplete="current-password" required></label><button class="main">Unlock</button><p class="msg bad" id="gm" role="alert"></p></form></section>
+<dialog id="lock" aria-labelledby="lt"><h2 id="lt">Lock a copy for your phone</h2>
+<p>The chapters are encrypted here, in your browser. Your passphrase is never saved or sent. Use at least five random words, because the locked file can be downloaded by anyone who finds it.</p><p id="ls"></p>
+<form id="lf"><label>Passphrase<input id="lp1" type="password" autocomplete="new-password" minlength="20" required></label><label>Same passphrase again<input id="lp2" type="password" autocomplete="new-password" required></label>
+<div class="row"><button class="main" id="lgo">Lock the chapters</button><button type="button" id="lx">Close</button></div><p class="msg" id="lm" role="status"></p></form></dialog>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i), put=(tag,txt,cls)=>{const e=document.createElement(tag); if(txt!=null)e.textContent=txt; if(cls)e.className=cls; return e;};
+const mem={get(k){try{return JSON.parse(localStorage.getItem('reader-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('reader-'+k,JSON.stringify(v))}catch(e){}}};
+// ---- locking: PBKDF2 -> AES-256-GCM over gzipped JSON ----
+const ITER=1000000, enc=new TextEncoder();
+const b64=u=>{let s=''; for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768)); return btoa(s);};
+const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const pipe=async(u,t)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer());
+async function mkKey(pass,salt,iter){
+ const k=await crypto.subtle.importKey('raw',enc.encode(pass.normalize('NFKC').trim()),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un64(salt),iterations:iter},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function seal(book,key,salt,iter){
+ const iv=crypto.getRandomValues(new Uint8Array(12)), z=await pipe(enc.encode(JSON.stringify(book)),new CompressionStream('gzip'));
+ return {v:1,salt,iter,iv:b64(iv),data:b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,z)))};}
+async function open(v,key){
+ const z=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(v.iv)},key,un64(v.data)));
+ return JSON.parse(new TextDecoder().decode(await pipe(z,new DecompressionStream('gzip'))));}
+// the device keeps a key that cannot be read back out, never the passphrase itself
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('reader',1); o.onupgradeneeded=()=>o.result.createObjectStore('k'); o.onerror=()=>no(o.error);
+ o.onsuccess=()=>{const t=o.result.transaction('k',mode), r=fn(t.objectStore('k')); t.oncomplete=()=>{o.result.close(); ok(r.result)}; t.onerror=()=>no(t.error);};});
+// ---- reading ----
+let B=null, C=null, PICK=null, ENG=false;
+const lang=id=>B.langs.find(l=>l.id===id)||{id,name:'Unknown language',light:'transparent',dark:'transparent'};
+const tint=id=>{const l=lang(id); return CSS.supports('color',l.light)&&CSS.supports('color',l.dark)?`light-dark(${l.light},${l.dark})`:'';};
+function draw(){
+ const art=$('text'); art.textContent=''; art.append(put('h2',C.title)); hide();
+ C.paras.forEach((p,pi)=>{const el=put('p'); p.forEach((r,ri)=>{
+  if(ri) el.append(' ');
+  const s=put(r.i?'em':'span',null,'r'); s.dataset.l=r.l; s.style.background=tint(r.l);
+  const ws=r.c&&!ENG?r.c.map(w=>w[0]):r.t.split(' ');
+  ws.forEach((w,i)=>{if(i)s.append(' '); const x=put('span',w,'w'); x.dataset.at=[pi,ri,i].join('.'); s.append(x);});
+  el.append(s);}); art.append(el);});
+ const i=B.chapters.indexOf(C), turn=put('div',null,'turn');
+ [[i-1,'Previous: '],[i+1,'Next: ']].forEach(([n,t])=>{const c=B.chapters[n]; if(!c){turn.append(put('span'));return;} const b=put('button',t+c.title); b.onclick=()=>go(c.id); turn.append(b);});
+ art.append(turn);
+ $('eng').hidden=!C.paras.some(p=>p.some(r=>r.c));
+ const box=$('langs'); box.textContent=''; const n={}; C.paras.flat().forEach(r=>n[r.l]=(n[r.l]||0)+r.t.length);
+ Object.keys(n).sort((a,b)=>n[b]-n[a]).forEach(id=>{const b=put('button',lang(id).name); b.style.background=tint(id); b.dataset.l=id; b.setAttribute('aria-pressed','false'); b.onclick=()=>pick(PICK===id?null:id); box.append(b);});
+ pick(null);
+}
+function pick(id){PICK=id; $('text').classList.toggle('pick',!!id);
+ document.querySelectorAll('.r').forEach(r=>r.classList.toggle('sel',r.dataset.l===id));
+ document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===id));}
+function go(id,keep){C=B.chapters.find(c=>c.id===id)||B.chapters[0]; $('chap').value=C.id; draw(); mem.set('at',C.id);
+ scrollTo(0,keep?(mem.get('y-'+C.id)||0):0);}
+let on=null;
+function hide(){$('tip').hidden=true; on?.classList.remove('on'); on=null;}
+function show(w){ if(w===on) return; hide(); on=w; w.classList.add('on');
+ const [p,r,i]=w.dataset.at.split('.').map(Number), run=C.paras[p][r], t=$('tip'); t.textContent='';
+ const c=!ENG&&run.c?run.c[i]:null;
+ if(c){t.append(put('b',c[0].replace(/[.,;:!?“”"…]/g,'')),put('span','“'+c[1]+'”')); if(c[2])t.append(put('small',c[2])); t.append(put('small',lang(run.l).name+(run.d?' (draft)':'')));}
+ else t.append(put('b',lang(run.l).name),put('small',run.c?'English version':'Not translated yet'));
+ t.hidden=false; const b=w.getClientRects()[0]; let y=b.top-t.offsetHeight-8; if(y<8)y=b.bottom+8;
+ t.style.left=Math.max(8,Math.min(b.left+b.width/2-t.offsetWidth/2,innerWidth-t.offsetWidth-8))+'px'; t.style.top=y+'px';}
+$('text').addEventListener('pointerover',e=>{if(e.pointerType==='mouse'){const w=e.target.closest('.w'); w?show(w):hide();}});
+$('text').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide();});
+document.addEventListener('click',e=>{const w=e.target.closest('.w'); w?(w===on&&!matchMedia('(hover:hover)').matches?hide():show(w)):hide();});
+let st; addEventListener('scroll',()=>{hide(); clearTimeout(st); st=setTimeout(()=>C&&mem.set('y-'+C.id,Math.round(scrollY)),200);},{passive:true});
+$('chap').onchange=e=>go(e.target.value);
+$('eng').onclick=()=>{ENG=!ENG; $('eng').setAttribute('aria-pressed',ENG); $('eng').textContent=ENG?'Show conlangs':'Show English'; const y=scrollY; draw(); scrollTo(0,y);};
+const keyOpen=v=>{$('key').hidden=!v; $('keyb').setAttribute('aria-expanded',v); mem.set('key',v);};
+$('keyb').onclick=()=>keyOpen($('key').hidden);
+function start(book){B=book; $('title').textContent=B.title; document.title=B.title; $('gate').hidden=true; $('bar').hidden=$('app').hidden=false;
+ const s=$('chap'); s.textContent=''; B.chapters.forEach(c=>{const o=put('option',c.title); o.value=c.id; s.append(o);});
+ keyOpen(mem.get('key')!==false); go(mem.get('at'),true);}
+function say(h,p){$('gh').textContent=h; $('gp').textContent=p||'';}
+// ---- on claude.ai: read the private storage ----
+async function fromDb(db){
+ const ix=(await db.doc('book/index').get()).data(); if(!ix) return say('No chapters yet','Chapters appear here once they are added.');
+ const chapters=await Promise.all(ix.chapters.map(async c=>{const ds=await Promise.all(Array.from({length:c.parts||1},(_,i)=>db.doc('book/'+c.id+'~'+i).get())); return {id:c.id,title:c.title,paras:ds.flatMap(d=>JSON.parse(d.data().paras))};}));
+ start({title:ix.title,langs:ix.langs,chapters,at:ix.at});
+ $('lockb').hidden=false;
+ const old=async()=>{const m=(await db.doc('vault/current').get()).data(); if(!m) return null;
+  const ps=await Promise.all(Array.from({length:m.parts},(_,i)=>db.doc('vault/'+m.id+'~'+i).get())); return {...m,data:ps.map(d=>d.data().s).join('')};};
+ $('lockb').onclick=async()=>{$('lm').textContent=''; $('ls').textContent=''; $('lock').showModal();
+  try{const m=(await db.doc('vault/current').get()).data(); $('ls').textContent=!m?'No locked copy yet.':m.bookAt===B.at?'The locked copy matches these chapters.':'The chapters have changed since the last locked copy.';}catch(e){}};
+ $('lx').onclick=()=>$('lock').close();
+ $('lf').onsubmit=async e=>{e.preventDefault(); const m=$('lm'), p=$('lp1').value; m.className='msg';
+  if(p.trim().length<20){m.className='msg bad'; m.textContent='Use at least 20 characters.'; return;}
+  if(p!==$('lp2').value){m.className='msg bad'; m.textContent='The two passphrases are different.'; return;}
+  $('lgo').disabled=true; m.textContent='Locking…';
+  try{
+   // the same passphrase keeps the same salt, so a phone that remembers its key can open the new copy
+   let key=null, salt=null, was=null; try{was=await old(); if(was&&was.iter===ITER){const k=await mkKey(p,was.salt,ITER); await open(was,k); key=k; salt=was.salt;}}catch(x){}
+   if(!key){salt=b64(crypto.getRandomValues(new Uint8Array(16))); key=await mkKey(p,salt,ITER);}
+   const v=await seal(B,key,salt,ITER); await open(v,key);
+   const id='v'+Date.now(), parts=v.data.match(/.{1,200000}/g);
+   for(let i=0;i<parts.length;i++) await db.doc('vault/'+id+'~'+i).set({s:parts[i]});
+   await db.doc('vault/current').set({v:1,id,parts:parts.length,salt,iter:ITER,iv:v.iv,bookAt:B.at||'',at:new Date().toISOString()});
+   if(was) for(let i=0;i<was.parts;i++) await db.doc('vault/'+was.id+'~'+i).delete().catch(()=>{});
+   $('lf').reset(); m.textContent='Locked. Tell Claude, and it will move the locked copy to your phone version.';
+  }catch(x){m.className='msg bad'; m.textContent='The locked copy could not be saved. Please try again.';}
+  $('lgo').disabled=false;};
+}
+// ---- anywhere else: unlock the encrypted file ----
+async function fromVault(){
+ let v; try{const r=await fetch('vault.json',{cache:'no-cache'}); if(!r.ok) throw 0; v=await r.json();}catch(e){return say('Nothing to read here','There is no locked copy yet.');}
+ const ready=b=>{start(b); $('forget').hidden=false; $('forget').onclick=async()=>{try{await idb('readwrite',s=>s.delete('key'))}catch(e){} location.reload();};};
+ try{const s=await idb('readonly',s=>s.get('key')); if(s&&s.salt===v.salt) return ready(await open(v,s.key));}catch(e){}
+ say('Locked','Enter the passphrase. This device will remember it.'); $('gf').hidden=false; $('gpass').focus();
+ $('gf').onsubmit=async e=>{e.preventDefault(); const b=$('gf').querySelector('button'); b.disabled=true; $('gm').textContent='';
+  try{const key=await mkKey($('gpass').value,v.salt,v.iter), book=await open(v,key); $('gpass').value='';
+   try{await idb('readwrite',s=>s.put({salt:v.salt,key},'key'))}catch(x){} ready(book);}
+  catch(x){$('gm').textContent='That passphrase does not open it.';} b.disabled=false;};
+}
+(async()=>{
+ if(!window.claude?.use) return fromVault();
+ const db=await window.claude.use('db'); if(!db) return say('The chapters could not be reached','Sign in to claude.ai as the owner and reload.');
+ try{await fromDb(db);}catch(e){say('The chapters could not be opened','Only the owner can read them. If that is you, reload the page.');}
+})();
+}
+</script></body></html>
