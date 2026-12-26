@@ -4460,13 +4460,22 @@ function trDefaults(cards,lang){
  // roles inside each clause
  const groups={}; cards.forEach(c=>{if(c.kind!=='punct') (groups[c.clause]=groups[c.clause]||[]).push(c);});
  Object.values(groups).forEach(g=>{
-  let verbSeen=false, lastHead=null, prep=null, copula=false, afterCop=false;
+  let verbSeen=false, lastHead=null, prep=null, copula=false, afterCop=false, gerSeen=false;
+  // High Valyrian: an opening -ing verb names the act (infinitive), or describes the subject of the clause after the comma (participle); it is not a command
+  if((TRC[lang]||{}).hv){ const c=g.find(x=>!['not','never'].includes(x.fn)&&x.fn!=='to'&&x.cls!=='conj');
+   // “waking dragons is …”, “killing kings”: the act, not a description of the plural noun
+   if(c&&c.cls==='adj'&&/.ing$/.test(c.low)&&!g.some(x=>x.cls==='verb'&&!/^(is|was)$/.test(x.low))){ const n=g[g.indexOf(c)+1], vv=(c.cands||[]).find(x=>PCLS2(x.p)==='verb'); if(vv&&n&&n.cls==='noun'&&n.num==='pl'){ c.cls='verb'; c.pick=vv.e.id+'|'+vv.p; } }
+   if(c&&c.cls==='verb'&&!c.cop&&!c.fn&&c.mood==='inf'&&g[0].fn==='to'&&g.some(x=>x!==c&&x.cop&&x.mood!=='inf')) c.hvGer=true;
+   const own=c&&(c.lem||[]).some(o=>o.l===c.low&&(c.cands||[]).some(x=>PCLS2(x.p)==='verb'&&!x.loose&&(x.e.gloss||'').includes(c.low)));
+   if(c&&c.cls==='verb'&&!c.cop&&!c.fn&&!c.mood&&/.ing$/.test(c.low)&&!own){ c.mood='inf'; c.hvGer=true;
+    if(!g.some(x=>x!==c&&x.cls==='verb')&&Object.values(groups).some(h=>h!==g&&h[0].sent===c.sent&&h[0].clause>c.clause&&h.some(x=>x.cls==='verb')&&!h[0].rel)&&cards.some(x=>x.w===','&&x.sent===c.sent)) c.hvPart=true; } }
   g.forEach((c,k)=>{
    if(c.phr) return;
    if(c.fn&&!(c.fn==='be'&&c.cop)) { if(c.fn==='be') return; if(c.fn==='of') prep={of:true}; if(c.fn==='with') prep={instr:true}; if(c.fn==='poss'&&lastHead){lastHead.role='gen'; lastHead.genOf='next';} return;}
    if(c.rel){c.role='rel'; return;}
    if(c.cls==='adj'&&copula&&afterCop&&!(g[k+1]&&(g[k+1].cls==='noun'||g[k+1].cls==='adj'))){c.role='pred'; afterCop=false; return;}
    afterCop=false;
+   if(c.hvGer){gerSeen=true; lastHead=null; return;}
    if(c.cls==='verb'){ if(c.cop){afterCop=true; copula=true;} if(!verbSeen||c.mood==='inf'){verbSeen=true;} else if(!c.mood) c.mood='inf'; lastHead=null; return;}
    if(c.cls==='adp'){prep=c; c.role='prep'; return;}
    if(c.cls==='noun'){
@@ -4482,7 +4491,7 @@ function trDefaults(cards,lang){
     if(lastHead&&lastHead.genOf==='next'){lastHead.genOf=c.i;}
     if(false){}
     else if(prep&&prep.i!=null){c.role='pobj'; c.prep=prep.i; prep=null;}
-    else if(!verbSeen&&!(c.kind==='pron'&&c.pcase==='obj')) c.role='subj';
+    else if(!verbSeen&&!gerSeen&&!(c.kind==='pron'&&c.pcase==='obj')) c.role='subj';
     else c.role=copula?'pred':(c.role==='subj'?'subj':'obj');
     if(c.role==='poss'){c.cls='mod'; return;}
     lastHead=c; return;}
@@ -4694,6 +4703,9 @@ function trBuild(cards,lang){
   let tense=c.tense||'pres'; if(c.pass&&tense==='pres'){const b=cards.find(x=>x.fn==='be'&&x.sent===c.sent&&x.clause===c.clause&&x.i<c.i&&x.tense); if(b) tense=b.tense;}
   const k=c.hvPers||'3s', lab=id=>(f.p.slots.find(s=>s.id===id)?.label||id).toLowerCase()+' of '+e.form;
   const imp=c.mood==='imp'||c.hvImp;
+  if(c.hvPart){ const p=F['Commands, participles and infinitives|Doing (participle)']; if(p) return {fin:[W(p,e,c.w,'participle of '+e.form+': doing it at the same time')],rest:[]}; }
+  if(c.hvGer&&!notes.some(n=>/^For an act named/.test(n))) notes.push('For an act named with “-ing” or “to”, the infinitive stands as a noun. That use is this translator’s inference: no example of it is recorded.');
+  if(c.hvGer&&c.neg) return {fin:[W(e.form,e,c.w,'infinitive'),W('daor',lexByForm('daor'),'not','negative')],rest:[],negDone:true};
   if(c.mood==='inf'||imp&&c.neg) return {fin:[W(e.form,e,c.w,c.neg&&imp?'infinitive: with daor it forbids':'infinitive')],rest:[]};
   if(imp){const id='Commands, participles and infinitives|Command, to '+(c.hvPl?'several':'one'); return {fin:[W(F[id]||e.form,e,c.w,F[id]?lab(id):'dictionary form')],rest:[]};}
   const T=c.cop&&tense==='past'?'Imperfect':({pres:'Present',past:'Perfect',fut:'Future',prog:'Present',pastprog:'Imperfect',perf:'Perfect'})[tense]||'Present';
@@ -4792,6 +4804,9 @@ function trBuild(cards,lang){
    if(c.cls==='wh'){const n=cards[c.i+1]; if(n&&n.cls==='noun'&&n.kind!=='pron'&&!done.has(n.i)&&n.clause===c.clause){const v=pick(c); const other=k.cards.some(x=>x!==n&&x.role==='subj'); items.push({type:'other',front:true,words:[v?W(v.e.form,v.e,c.w,'does not change'):MISS(c),...np(n,other?'obj':'subj')]}); done.add(c.i); done.add(n.i); continue;}}
    const v=pick(c); items.push({type:c.cls==='adv'?'adv':'other',front:c.front,words:[v?W(v.e.form,v.e,c.w,'does not change'):MISS(c)]}); done.add(c.i);
   }
+  // High Valyrian: an infinitive follows its own objects and places; one that hangs on another comes before it
+  if(C.hv&&items.some(x=>x.type==='inf')){ const out=[]; let held=[]; const flush=()=>{out.push(...held.reverse()); held=[];};
+   items.forEach(x=>{ if(x.type==='inf'){held.push(x); return;} if(['verb','conj','rel','voc','subj'].includes(x.type)||x.type==='obj'&&held.some(h=>h.c.hvGer)&&out[out.length-1]?.type==='obj'&&!x.c?.conjPre) flush(); out.push(x); }); flush(); items.splice(0,items.length,...out); }
   // a whole clause given as a fixed phrase
   if(!verb){ items.forEach(x=>words.push(...(x.words||[]))); return words; }
   const isQ=cards.some(x=>x.sent===k.sent&&x.kind==='punct'&&x.w==='?')&&!sub;
@@ -4808,7 +4823,7 @@ function trBuild(cards,lang){
    if(subj&&subj.c){const sc=subj.c; if(sc.kind==='pron'){pk=HVT.pers(sc.pers||(PRON_OPTS[sc.pron]||[])[0]); if(/^3[cn]$/.test(pk)) pk='3s';} else pk=sc.num==='pl'||k.cards.some(x=>x.role==='subj'&&x.conjPre!=null)?'3p':'3s';}
    else if(!isRel&&verb.cop){const n=k.cards.find(x=>x.cls==='noun'&&x.prep==null&&x.genOf==null&&x.head==null&&!/^(who|what|where|when|how|why)$/.test(x.low)); if(n) pk=n.kind==='pron'?(()=>{const q=HVT.pers(n.pers||(PRON_OPTS[n.pron]||[])[0]); return /^3[cn]$/.test(q)?'3s':q;})():n.num==='pl'?'3p':'3s';}
    else if(isRel){const r=k.cards.find(x=>x.rel); const h=r&&cards[r.relHead]; if(h) pk=h.kind==='pron'?(()=>{const q=HVT.pers(h.pers||(PRON_OPTS[h.pron]||[])[0]); return /^3[cn]$/.test(q)?'3s':q;})():h.num==='pl'?'3p':'3s';}
-   verb.hvPers=pk; verb.hvImp=!subj&&!sub&&!isQ&&!verb.cop&&(verb.tense||'pres')==='pres'&&verb.mood!=='inf'; verb.hvPl=k.cards.concat(cards.filter(x=>x.sent===k.sent)).some(x=>x.role==='voc'&&x.num==='pl')||/^(you all|y'all)$/.test('');
+   if(k.cards.some(x=>x.hvGer)&&!subj) pk='3s'; verb.hvPers=pk; verb.hvImp=!subj&&!k.cards.some(x=>x.hvGer)&&!sub&&!isQ&&!verb.cop&&(verb.tense||'pres')==='pres'&&verb.mood!=='inf'; verb.hvPl=k.cards.concat(cards.filter(x=>x.sent===k.sent)).some(x=>x.role==='voc'&&x.num==='pl')||/^(you all|y'all)$/.test('');
    // the ending shows the person, so a pronoun subject is left out
    if(subj&&subj.c&&subj.c.kind==='pron'&&subj.words.length===1){subj.c.pdrop=true; items.splice(items.indexOf(subj),1); subj=null;}
   }
