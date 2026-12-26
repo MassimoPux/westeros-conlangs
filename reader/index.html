@@ -50,12 +50,15 @@ select.in,textarea,input.in{width:100%;border:1px solid var(--rule);border-radiu
 textarea{font:17px/1.5 "EB Garamond",Georgia,serif;display:block;min-height:90px;resize:vertical}
 .seg{border:1px solid var(--rule);border-radius:8px;padding:10px;margin-top:10px}.seg .row{margin:0 0 8px;align-items:center}.seg select{flex:1 1 12em}.seg label{display:flex;gap:6px;align-items:center;margin:0}.seg input{width:20px;min-height:20px;margin:0}
 input[type=color]{padding:4px;height:48px}
+.vs{border:1px solid var(--rule);border-radius:8px;padding:10px;margin:12px 0 0}.vs legend{font-weight:600;padding:0 4px}.vs label{display:flex;gap:10px;align-items:flex-start;margin:6px 0;min-height:44px}.vs input{width:20px;min-height:20px;margin:4px 0 0;flex:none}.vs .r{font-family:"EB Garamond",Georgia,serif}.vs p{margin:4px 0}
+#bdlg,#mdlg,#sdlg{width:min(46em,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}#block,#sout{font:16px/1.4 ui-monospace,monospace;word-break:break-all}
+@media(max-width:600px){#edbar{padding-top:6px}#edbar .row{flex-wrap:nowrap;overflow-x:auto}#edbar .row>*{flex:none}#edmsg{margin:0 0 6px}}
 @media(max-width:600px){#bar h1{width:100%;font-size:17px}#bar select{flex:1}article{font-size:18px;padding-top:24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header id="bar" hidden><h1 id="title"></h1><select id="chap" aria-label="Chapter"></select><button id="keyb" aria-expanded="true" aria-controls="key">Languages</button><button id="eng" aria-pressed="false" hidden>Show English</button><button id="ipa" aria-pressed="false" hidden>Show IPA</button><button id="editb" aria-pressed="false" hidden>Edit</button><button id="lockb" hidden>Phone copy</button><button id="forget" hidden>Lock this device</button></header>
 <div id="app" hidden><section id="key" aria-label="Languages in this chapter"><p>Choose a language to pick out its lines.</p><div id="langs"></div></section><article id="text"></article></div>
-<section id="edbar" aria-label="Editing" hidden><div class="row"><span id="edmsg" role="status"></span><button id="undo" disabled>Undo</button><button id="nlang">Add or change a language</button><button id="rename">Rename chapter</button><button id="nchap">New chapter</button></div><div class="row" id="edlangs"></div></section>
+<section id="edbar" aria-label="Editing" hidden><div id="edmsg" role="status"></div><div class="row"><button id="undo" disabled>Undo</button><button id="send" hidden>Send edits</button><button id="bring" hidden>Bring in phone edits</button><button id="nlang">Add or change a language</button><button id="rename">Rename chapter</button><button id="nchap">New chapter</button></div><div class="row" id="edlangs"></div></section>
 <section id="gate"><h2 id="gh">Opening…</h2><p id="gp"></p>
 <form id="gf" hidden><label>Passphrase<input id="gpass" type="password" autocomplete="current-password" required></label><button class="main">Unlock</button><p class="msg bad" id="gm" role="alert"></p></form></section>
 <dialog id="lock" aria-labelledby="lt"><h2 id="lt">Lock a copy for your phone</h2>
@@ -70,6 +73,15 @@ input[type=color]{padding:4px;height:48px}
 <div class="row"><button class="main">Save</button><button type="button" id="ldx">Cancel</button></div></form></dialog>
 <dialog id="cdlg" aria-labelledby="cdt"><h2 id="cdt"></h2><form id="cdf"><label>Chapter title<input id="cdn" class="in" maxlength="120" required></label>
 <div class="row"><button class="main">Save</button><button type="button" id="cdx">Cancel</button><button type="button" id="cdd">Delete empty chapter</button></div></form></dialog>
+<dialog id="sdlg" aria-labelledby="sdt"><h2 id="sdt">Send edits to your computer</h2><div id="sbody"><ul id="slist"></ul>
+<p>Copy the locked text and get it to your computer. There, open the app, press Edit, then Bring in phone edits, and paste it.</p><textarea id="sout" readonly rows="4" aria-label="Locked edits"></textarea>
+<div class="row"><button class="main" id="scopy">Copy the locked text</button></div></div><p class="msg" id="sm" role="status"></p>
+<div class="row"><button id="sx">Close</button><button id="sdisc">Discard all edits on this phone</button></div></dialog>
+<dialog id="bdlg" aria-labelledby="bdt"><h2 id="bdt">Bring in phone edits</h2><p>On the phone, press Edit, then Send edits, and copy the locked text. Nothing changes here until you confirm.</p>
+<form id="bf"><label>Locked text from the phone<textarea id="block" required rows="4"></textarea></label><label>Passphrase of your phone copy<input id="bpass" class="in" type="password" autocomplete="current-password" required></label>
+<div class="row"><button class="main" id="bgo">Unlock the edits</button><button type="button" id="bx">Cancel</button></div><p class="msg" id="bm" role="status"></p></form></dialog>
+<dialog id="mdlg" aria-labelledby="mdt"><h2 id="mdt"></h2><ul id="mlist"></ul><form id="mf"><p id="mp"></p><div id="mask"></div>
+<div class="row"><button class="main" id="mgo"></button><button type="button" id="mx">Cancel</button></div></form></dialog>
 <div id="tip" role="tooltip" hidden></div>
 <script>
 {
@@ -144,7 +156,8 @@ function start(book){B=book; $('title').textContent=B.title; document.title=B.ti
  fillChaps();
  keyOpen(mem.get('key')!==false); go(mem.get('at'),true);}
 const fillChaps=()=>{const s=$('chap'); s.textContent=''; B.chapters.forEach(c=>{const o=put('option',c.title); o.value=c.id; s.append(o);}); if(C)s.value=C.id;};
-// ---- editing (only where the private storage is) ----
+// ---- editing ----
+const draft={get:()=>db0?mem.get('draft'):PH?.draft,set(v){ if(db0) return mem.set('draft',v); PH.draft=v; clearTimeout(PH.t); PH.t=setTimeout(flush,250);}};
 let PK=new Set(), UNDO=[], db0=null, chain=Promise.resolve(), stale=false;
 const msg=(t,bad)=>{$('edmsg').textContent=t; $('edmsg').className=bad?'bad':'';};
 const words=t=>t.trim().split(/\s+/).filter(Boolean);
@@ -160,7 +173,7 @@ function after(before,note){ if(!B.chapters.includes(C))C=B.chapters.find(c=>c.i
  const y=scrollY; fillChaps(); PK.clear(); draw(); bar(); scrollTo(0,y); $('undo').disabled=!UNDO.length;
  save(B.chapters.filter(c=>before[c.id]!==JSON.stringify(c)).map(c=>c.id),note);}
 const FAIL=new Set(); // chapters whose last save failed go along with the next one
-function save(ids,note){ msg('Saving…'); ids=[...new Set([...ids,...FAIL])].filter(i=>B.chapters.some(c=>c.id===i)); FAIL.clear();
+function save(ids,note){ if(!db0) return saveHere(note); msg('Saving…'); ids=[...new Set([...ids,...FAIL])].filter(i=>B.chapters.some(c=>c.id===i)); FAIL.clear();
  const snap=ids.map(id=>JSON.parse(JSON.stringify(B.chapters.find(c=>c.id===id)))), langs=JSON.parse(JSON.stringify(B.langs)), list=B.chapters.map(c=>({id:c.id,title:c.title}));
  chain=chain.then(async()=>{ if(stale) return;
   const ref=db0.doc('book/index'), sn=await ref.get(), ix=sn.data(); if(sn.metadata?.fromCache) throw new Error('offline');
@@ -201,16 +214,16 @@ function segRow(s){ const d=put('div',null,'seg'), row=put('div',null,'row'), se
  ic.type='checkbox'; ic.checked=!!s.i; il.append(ic,'Italic'); rm.type='button'; rm.onclick=()=>{d.remove(); keep();}; ta.setAttribute('aria-label','English text'); ta.value=s.t||''; ta.rows=Math.min(10,Math.max(2,Math.ceil((s.t||'').length/75)));
  row.append(sel,il,rm); d.append(row,ta); if(s.c||s.src)d.append(put('small','This segment has a conlang version.')); d.src=s.src||(s.c?s:null); return d;}
 const segs=()=>[...$('segs').children].map(d=>({l:d.querySelector('select').value,i:d.querySelector('input').checked?1:0,t:d.querySelector('textarea').value,src:d.src}));
-const keep=()=>{dirty=true; mem.set('draft',{ch:C.id,pi:P0.pi,add:P0.add,say:$('say').value,at:B.at,segs:segs()});};
-function openPara(pi,add,draft){ P0={pi,add}; dirty=!!draft; $('pm').textContent='';
+const keep=()=>{dirty=true; draft.set({ch:C.id,pi:P0.pi,add:P0.add,say:$('say').value,at:B.at,segs:segs()});};
+function openPara(pi,add,old){ P0={pi,add}; dirty=!!old; $('pm').textContent='';
  $('pt').textContent=add?'Add text':'Edit paragraph'; $('ph').textContent=add?'Type or paste English. A blank line starts a new paragraph.':'Each segment is a stretch of text in one language.';
  const near=C.paras[Math.max(pi,0)]||[], n={}; C.paras.flat().forEach(r=>n[r.l]=(n[r.l]||0)+r.t.length); const main=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||mem.get('last')||B.langs[0].id;
- const box=$('segs'); box.textContent=''; (draft?draft.segs:add?[{l:main,t:''}]:C.paras[pi]).forEach(s=>box.append(segRow(s)));
- const say=$('say'); say.textContent=''; say.append(put('option','The same as its segment')); say.firstChild.value=''; sorted().forEach(l=>{const o=put('option',l.name); o.value=l.id; say.append(o);}); say.value=draft?.say||''; $('sayl').hidden=!add; $('pdel').hidden=add;
+ const box=$('segs'); box.textContent=''; (old?old.segs:add?[{l:main,t:''}]:C.paras[pi]).forEach(s=>box.append(segRow(s)));
+ const say=$('say'); say.textContent=''; say.append(put('option','The same as its segment')); say.firstChild.value=''; sorted().forEach(l=>{const o=put('option',l.name); o.value=l.id; say.append(o);}); say.value=old?.say||''; $('sayl').hidden=!add; $('pdel').hidden=add;
  $('ped').showModal(); box.querySelector('textarea')?.focus();}
 $('addseg').onclick=()=>{const l=segs().pop()?.l||B.langs[0].id, d=segRow({l,t:''}); $('segs').append(d); d.querySelector('textarea').focus(); keep();};
 $('pf').addEventListener('input',keep);
-const shut=()=>{mem.set('draft',null); dirty=false; $('ped').close();};
+const shut=()=>{draft.set(null); dirty=false; $('ped').close();};
 $('px').onclick=shut; $('ped').addEventListener('cancel',e=>{if(dirty){e.preventDefault(); $('pm').textContent='You have unsaved text. Press Save, or Cancel to discard it.';}});
 $('pdel').onclick=()=>{const {pi}=P0; shut(); change(()=>{C.paras.splice(pi,1);},'Undo brings the paragraph back.');};
 $('pf').onsubmit=e=>{e.preventDefault(); const say=P0.add?$('say').value:'', out=[[]]; let moved=false, inq=false;
@@ -234,11 +247,85 @@ $('cdd').onclick=()=>{$('cdlg').close(); change(()=>{B.chapters.splice(B.chapter
 $('cdf').onsubmit=e=>{e.preventDefault(); const t=$('cdn').value.trim(); if(!t) return; $('cdlg').close();
  change(()=>{ if(CD)CD.title=t; else {const c={id:'ch-'+Date.now().toString(36),title:t,paras:[]}; B.chapters.splice(B.chapters.indexOf(C)+1,0,c); C=c; mem.set('at',c.id);}}); if(!CD)scrollTo(0,0);};
 $('undo').onclick=()=>{const u=JSON.parse(UNDO.pop()), before=Object.fromEntries(B.chapters.map(c=>[c.id,JSON.stringify(c)])); B.langs=u.langs; B.chapters=u.chapters; C=B.chapters.find(c=>c.id===u.at)||B.chapters[0]; after(before,'Undone.');};
-function setEdit(v){EDIT=v; document.body.classList.toggle('edit',v); $('edbar').hidden=!v; $('editb').setAttribute('aria-pressed',v); $('editb').textContent=v?'Done editing':'Edit'; PK.clear(); const y=scrollY; draw(); if(v){bar(); msg('Editing. Changes save by themselves.');} scrollTo(0,y);
- const d=v&&mem.get('draft'); if(d&&d.ch===C.id&&d.at===B.at&&d.pi<C.paras.length) openPara(d.pi,d.add,d);}
+function setEdit(v){EDIT=v; if(v&&!db0)navigator.storage?.persist?.().catch(()=>{}); document.body.classList.toggle('edit',v); $('edbar').hidden=!v; $('editb').setAttribute('aria-pressed',v); $('editb').textContent=v?'Done editing':'Edit'; PK.clear(); const y=scrollY; draw(); if(v){bar(); msg(db0?'Editing. Changes save by themselves.':'Editing. Changes are kept on this phone until you send them.');} scrollTo(0,y);
+ const d=v&&draft.get(); if(d&&d.ch===C.id&&d.at===B.at&&d.pi<C.paras.length) openPara(d.pi,d.add,d);}
 function startEditing(db){db0=db; B=JSON.parse(JSON.stringify(B)); C=B.chapters.find(c=>c.id===C.id); // stored data is read-only, so edit a copy
-  $('editb').onclick=()=>setEdit(!EDIT);}
+  $('bring').hidden=false; $('editb').onclick=()=>setEdit(!EDIT);}
 function say(h,p){$('gh').textContent=h; $('gp').textContent=p||'';}
+// ---- edits made on the phone: packed as changes against the locked copy ----
+const copy=x=>JSON.parse(JSON.stringify(x));
+const hash=p=>{let a=0xdeadbeef,b=0x41c6ce57; for(const c of JSON.stringify(p.map(r=>[r.l,r.t,r.i?1:0,r.c||0,r.d?1:0]))){const k=c.codePointAt(0); a=Math.imul(a^k,2654435761); b=Math.imul(b^k,1597334677);}
+ a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909); b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909); return (4294967296*(2097151&b)+(a>>>0)).toString(36);};
+// changes from a to b as [start, end, start in b, end in b]; same-sized stretches are split one to one
+function diff(a,b){ let s=0,e=a.length,f=b.length; while(s<e&&s<f&&a[s]===b[s])s++; while(e>s&&f>s&&a[e-1]===b[f-1]){e--;f--;}
+ const n=e-s,m=f-s,L=Array.from({length:n+1},()=>new Uint16Array(m+1)); for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[s+i]===b[s+j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const out=[]; let i=0,j=0; while(i<n||j<m){ if(i<n&&j<m&&a[s+i]===b[s+j]){i++;j++;continue;} const x=i,y=j; while((i<n||j<m)&&!(i<n&&j<m&&a[s+i]===b[s+j])) j>=m||(i<n&&L[i+1][j]>=L[i][j+1])?i++:j++;
+  if(i-x===j-y) for(let k=0;k<i-x;k++)out.push([s+x+k,s+x+k+1,s+y+k,s+y+k+1]); else out.push([s+x,s+i,s+y,s+j]);} return out;}
+function pack(base,now){ const P={f:1,chapters:[],langs:[],gone:base.chapters.filter(c=>!now.chapters.some(d=>d.id===c.id)).map(c=>c.id)};
+ now.chapters.forEach((c,i)=>{const o=base.chapters.find(d=>d.id===c.id), h=o?o.paras.map(hash):[], ops=diff(h,c.paras.map(hash)).map(([s,e,x,y])=>[s,e,c.paras.slice(x,y)]);
+  if(!o||ops.length||o.title!==c.title) P.chapters.push({id:c.id,title:c.title,was:o?o.title:null,after:now.chapters[i-1]?.id||null,base:h,ops});});
+ now.langs.forEach(l=>{const o=base.langs.find(d=>d.id===l.id); if(JSON.stringify(o)!==JSON.stringify(l))P.langs.push({now:l,was:o||null});}); return P;}
+const size=P=>P.gone.length+P.langs.length+P.chapters.reduce((n,c)=>n+c.ops.length+(c.was!==c.title?1:0),0);
+// fit packed changes onto a book that may have moved on; anything both sides changed is left to ask about
+function fit(book,P,sent){ const out=copy(book), asks=[], notes=[], done=[]; const cur=new Set(P.chapters.flatMap(c=>c.ops.flatMap(o=>o[2].map(hash)))), old=new Set((sent||[]).filter(h=>!cur.has(h)));
+ for(const {now,was} of P.langs){const i=out.langs.findIndex(l=>l.id===now.id), t=out.langs[i]; if(i<0){out.langs.push(now); done.push('New language: '+now.name);} else if(JSON.stringify(t)===JSON.stringify(now))continue; else if(JSON.stringify(t)===JSON.stringify(was)){out.langs[i]=now; done.push('Changed language: '+now.name);} else notes.push('The language '+t.name+' was changed in both places, so this version was kept.');}
+ for(const c of P.chapters){ let t=out.chapters.find(d=>d.id===c.id);
+  if(!t){t={id:c.id,title:c.title,paras:[]}; out.chapters.splice(out.chapters.findIndex(d=>d.id===c.after)+1,0,t); done.push('New chapter: '+c.title);}
+  else if(t.title!==c.title&&c.was!==c.title){ if(t.title===c.was){t.title=c.title; done.push('Renamed chapter: '+c.title);} else notes.push(t.title+' was renamed in both places, so this title was kept.');}
+  const ht=t.paras.map(hash), Q=diff(c.base,ht).map(([s,e,x,y])=>({s,e,x,y})), touch=(p,q)=>q.s<=p.e&&p.s<=q.e;
+  const has=(list,run)=>list.some((_,i)=>run.every((h,k)=>list[i+k]===h));
+  const W=c.ops.map(([s,e,ps])=>({s,e,ps})).filter(p=>!(p.ps.length?Q.some(q=>touch(p,q)&&has(ht.slice(q.x,q.y),p.ps.map(hash))):Q.some(q=>q.s<=p.s&&q.e>=p.e&&q.x===q.y)));
+  const over=(a,b)=>a.s===a.e&&b.s===b.e?a.s===b.s:a.s===a.e?b.s<a.s&&a.s<b.e:b.s===b.e?a.s<b.s&&b.s<a.e:a.s<b.e&&b.s<a.e;
+  const again=(p,q)=>p.ps&&q.ps===undefined&&p.s===p.e&&touch(p,q)&&ht.slice(q.x,q.y).some(h=>old.has(h));
+  const G=[]; [...Q,...W].sort((a,b)=>a.s-b.s||a.e-b.e).forEach(o=>{const g=G[G.length-1]; if(g&&g.o.some(p=>over(p,o)||again(p,o)||again(o,p))){g.o.push(o); g.e=Math.max(g.e,o.e);} else G.push({s:o.s,e:o.e,o:[o]});});
+  const parts=[]; let pos=0,tp=0,n=0; for(const g of G){ parts.push(t.paras.slice(tp,tp+g.s-pos)); tp+=g.s-pos; pos=g.e;
+   const q=g.o.filter(o=>!o.ps), p=g.o.filter(o=>o.ps), len=g.e-g.s+q.reduce((k,o)=>k+o.y-o.x-(o.e-o.s),0), mine=t.paras.slice(tp,tp+len); tp+=len;
+   if(!p.length){parts.push(mine); continue;} n++; let theirs=p.flatMap(o=>o.ps); if(!q.length){parts.push(theirs); continue;}
+   // an earlier version of the same edit, already brought in once, is simply replaced
+   const hm=mine.map(hash); if(hm.length&&hm.every(h=>sent?.includes(h))){parts.push(theirs); continue;} const a=hm.findIndex(h=>old.has(h)); if(a>=0&&p.length===1){let b=a; while(b<hm.length&&old.has(hm[b]))b++; parts.push([...mine.slice(0,a),...theirs,...mine.slice(b)]); continue;}
+   const k={title:t.title,mine,theirs,pick:null}; asks.push(k); parts.push(k);}
+  parts.push(t.paras.slice(tp)); t.parts=parts; if(n)done.push(t.title+': '+n+(n===1?' paragraph change':' paragraph changes'));}
+ for(const id of P.gone){const i=out.chapters.findIndex(c=>c.id===id); if(i>=0&&!out.chapters[i].paras.length&&out.chapters.length>1){done.push('Deleted empty chapter: '+out.chapters[i].title); out.chapters.splice(i,1);}}
+ return {asks,notes,done,finish(){out.chapters.forEach(c=>{if(c.parts){c.paras=c.parts.flatMap(p=>Array.isArray(p)?p:p.pick==='mine'?p.mine:p.pick==='both'?[...p.mine,...p.theirs]:p.theirs); delete c.parts;}}); return out;}};}
+// show what will change and ask about clashes; answers true once confirmed
+function review(f,here){ return new Promise(ok=>{ $('mdt').textContent=here?'Edits from your phone':'Your chapters were updated'; const ul=$('mlist'); ul.textContent=''; if(here)f.done.forEach(t=>ul.append(put('li',t))); f.notes.forEach(t=>ul.append(put('li',t)));
+  $('mp').textContent=f.asks.length?'These places were changed on both your computer and your phone. Choose what to keep.':''; const box=$('mask'); box.textContent='';
+  f.asks.forEach((k,i)=>{const s=put('fieldset',null,'vs'); s.append(put('legend',k.title)); [['mine','Computer',k.mine],['theirs','Phone',k.theirs],['both','Both, computer first',null]].forEach(([v,n,ps])=>{const l=put('label'), r=put('input'), d=put('div'); r.type='radio'; r.name='k'+i; r.value=v; r.required=true; r.onchange=()=>{k.pick=v;}; d.append(put('strong',n));
+    if(ps&&!ps.length)d.append(put('p','(deleted)')); ps?.forEach(p=>{const e=put('p'); p.forEach((r,j)=>{if(j)e.append(' '); const x=put(r.i?'em':'span',r.t,'r'); x.style.background=tint(r.l); e.append(x);}); d.append(e);}); l.append(r,d); s.append(l);}); box.append(s);});
+  $('mgo').textContent=here?'Add to my chapters':'Save these choices'; $('mx').hidden=!here; const end=v=>{$('mdlg').close(); ok(v);};
+  $('mf').onsubmit=e=>{e.preventDefault(); end(true);}; $('mx').onclick=()=>end(false); $('mdlg').oncancel=e=>{e.preventDefault(); if(here)end(false);}; $('mdlg').showModal();});}
+// the phone's side: edits stay on this device, encrypted, until they come back in a new locked copy
+let PH=null;
+async function flush(){ if(!PH) return; clearTimeout(PH.t); try{const v=PH.draft?await seal(PH.draft,PH.key,'',0):null; await idb('readwrite',s=>v?s.put(v,'draft'):s.delete('draft'));}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
+function saveHere(note){ msg('Saving…'); const P=pack(PH.base,B); chain=chain.then(()=>keepHere(P)).then(()=>msg('Saved on this phone.'+(note?' '+note:''))).catch(e=>{ if(e==='other'){stale=true; msg('These chapters were edited in another tab, so this edit was not saved. Reload the page.',true);} else msg('That could not be saved on this phone. Your next change will try again.',true);});}
+async function keepHere(P){ const was=await idb('readonly',s=>s.get('edits')); if((was?.rev||0)!==PH.rev) throw 'other';
+ const rec=size(P)||PH.sent.length?{rev:PH.rev+1,key:PH.key,v:await seal({P,sent:PH.sent},PH.key,'',0)}:null; await idb('readwrite',s=>rec?s.put(rec,'edits'):s.delete('edits')); PH.rev=rec?rec.rev:0; PH.P=P; count();}
+const count=()=>{const n=size(PH.P); $('send').textContent=n?`Send edits (${n})`:'Send edits'; $('send').disabled=!n;};
+async function phone(v,key){ PH={base:copy(B),key,rev:0,sent:[],P:pack(B,B),draft:null}; 
+ const go1=()=>{$('editb').hidden=$('send').hidden=false; $('editb').onclick=()=>setEdit(!EDIT); count();};
+ try{const d=await idb('readonly',s=>s.get('draft')); if(d)PH.draft=await open(d,key);}catch(e){}
+ let rec=null; try{rec=await idb('readonly',s=>s.get('edits'));}catch(e){}
+ if(rec){ let r=null; for(const k of [key,rec.key]) if(k&&!r) try{r=await open(rec.v,k);}catch(e){}
+  if(!r){ $('editb').hidden=false; $('editb').onclick=()=>{$('sbody').hidden=true; $('sm').textContent='This phone holds edits made under an earlier passphrase, and they can’t be opened with the new one. Lock the chapters with the earlier passphrase to get them back, or discard them to start editing.'; $('sdlg').showModal();}; return;}
+  PH.rev=rec.rev; PH.sent=r.sent; const f=fit(PH.base,r.P,r.sent); if(f.asks.length||f.notes.length) await review(f,false);
+  B=f.finish(); C=B.chapters.find(c=>c.id===C.id)||B.chapters[0]; const P=pack(PH.base,B); if(!size(P))PH.sent=[]; const y=scrollY; fillChaps(); draw(); scrollTo(0,y); PH.P=P; try{await keepHere(P);}catch(e){}}
+ go1();}
+$('send').onclick=async()=>{ await chain; const P=PH.P, f=fit(PH.base,P,[]), ul=$('slist'); ul.textContent=''; f.done.forEach(t=>ul.append(put('li',t))); $('sbody').hidden=false; $('sm').textContent=''; $('sout').value=''; $('scopy').disabled=true; $('sdlg').showModal();
+ const v=await seal({P,sent:PH.sent},PH.key,PH.salt,ITER); $('sout').value=['READER-EDITS',v.salt,v.iv,v.data,'END'].join('.'); $('scopy').disabled=false;};
+$('scopy').onclick=async()=>{ const t=$('sout'); let ok=true; try{await navigator.clipboard.writeText(t.value);}catch(e){t.focus(); t.select(); try{ok=document.execCommand('copy');}catch(x){ok=false;}}
+ $('sm').textContent=ok?'Copied. Your edits also stay on this phone until a new locked copy includes them.':'Copying was blocked. Select the text above and copy it yourself.';
+ PH.sent=[...new Set([...PH.sent,...PH.P.chapters.flatMap(c=>c.ops.flatMap(o=>o[2].map(hash)))])]; try{await keepHere(PH.P);}catch(e){}};
+let sure=false; $('sx').onclick=()=>$('sdlg').close(); $('sdlg').addEventListener('close',()=>{sure=false; $('sdisc').textContent='Discard all edits on this phone';});
+$('sdisc').onclick=async()=>{ if(!sure){sure=true; $('sdisc').textContent='Press again to discard them for good'; return;} try{await idb('readwrite',s=>{s.delete('draft'); return s.delete('edits');}); PH.draft=null; clearTimeout(PH.t); location.reload();}catch(e){$('sm').textContent='They could not be discarded. Please try again.';}};
+// the computer's side
+$('bring').onclick=()=>{ if(stale) return msg('These chapters changed somewhere else. Reload the page before editing.',true); $('bf').reset(); $('bm').textContent=''; $('bdlg').showModal();}; $('bx').onclick=()=>$('bdlg').close();
+$('bf').onsubmit=async e=>{e.preventDefault(); const bad=t=>{$('bm').className='msg bad'; $('bm').textContent=t;}, m=/READER-EDITS\.([\w+\/=]+)\.([\w+\/=]+)\.([\w+\/=]+)\.END/.exec($('block').value.replace(/\s+/g,''));
+ if(!m) return bad('That isn’t a complete block. Copy it again on the phone, from READER-EDITS to END.');
+ $('bgo').disabled=true; $('bm').className='msg'; $('bm').textContent='Unlocking…'; let r=null; try{r=await open({iv:m[2],data:m[3]},await mkKey($('bpass').value,m[1],ITER));}catch(x){} $('bgo').disabled=false; $('bpass').value='';
+ if(!r) return bad('That passphrase does not open these edits.'); if(r.P?.f!==1) return bad('These edits came from a different version of the page.');
+ const f=fit(B,r.P,r.sent); $('bdlg').close(); if(!f.done.length&&!f.asks.length&&!f.notes.length) return msg('Nothing new: these edits are already in your chapters.');
+ if(await review(f,true)){const n=f.finish(); change(()=>{B.langs=n.langs; B.chapters=n.chapters;},'The phone edits are in. Lock the chapters again to update your phone.');}};
 // ---- on claude.ai: read the private storage ----
 async function fromDb(db){
  const ix=(await db.doc('book/index').get()).data(); if(!ix) return say('No chapters yet','Chapters appear here once they are added.');
@@ -270,12 +357,12 @@ async function fromDb(db){
 // ---- anywhere else: unlock the encrypted file ----
 async function fromVault(){
  let v; try{const r=await fetch('vault.json',{cache:'no-cache'}); if(!r.ok) throw 0; v=await r.json();}catch(e){return say('Nothing to read here','There is no locked copy yet.');}
- const ready=b=>{start(b); $('forget').hidden=false; $('forget').onclick=async()=>{try{await idb('readwrite',s=>s.delete('key'))}catch(e){} location.reload();};};
- try{const s=await idb('readonly',s=>s.get('key')); if(s&&s.salt===v.salt) return ready(await open(v,s.key));}catch(e){}
+ const ready=(b,key)=>{start(b); phone(v,key).catch(()=>{}); PH.salt=v.salt; $('forget').hidden=false; $('forget').onclick=async()=>{try{await flush(); const r=await idb('readonly',s=>s.get('edits')); await idb('readwrite',s=>{if(r)s.put({...r,key:null},'edits'); return s.delete('key');})}catch(e){} location.reload();};};
+ try{const s=await idb('readonly',s=>s.get('key')); if(s&&s.salt===v.salt) return ready(await open(v,s.key),s.key);}catch(e){}
  say('Locked','Enter the passphrase. This device will remember it.'); $('gf').hidden=false; $('gpass').focus();
  $('gf').onsubmit=async e=>{e.preventDefault(); const b=$('gf').querySelector('button'); b.disabled=true; $('gm').textContent='';
   try{const key=await mkKey($('gpass').value,v.salt,v.iter), book=await open(v,key); $('gpass').value='';
-   try{await idb('readwrite',s=>s.put({salt:v.salt,key},'key'))}catch(x){} ready(book);}
+   try{await idb('readwrite',s=>s.put({salt:v.salt,key},'key'))}catch(x){} ready(book,key);}
   catch(x){$('gm').textContent='That passphrase does not open it.';} b.disabled=false;};
 }
 (async()=>{
