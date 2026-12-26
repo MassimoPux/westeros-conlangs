@@ -520,6 +520,7 @@ ol.tl:not(.lanes) .tl-erali .tl-era{margin-top:18px}
 .trgram{margin-top:12px;font-size:.9rem}
 .trgram summary{cursor:pointer;color:var(--accent)}
 .trmk{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 10px}.trmk summary{cursor:pointer}.trchips p{margin:0 0 6px;line-height:2}.trchip{font:inherit;border:1px solid var(--rule);background:var(--bg);color:inherit;border-radius:4px;padding:1px 6px;cursor:pointer}.trchip.on{background:var(--accent);color:var(--bg);border-color:transparent}
+.trrd-q{margin:10px 0 4px}.trrd td{vertical-align:top}.trrd tr.now td{background:var(--accent-soft)}.trrd td:last-child{white-space:nowrap;text-align:right}.trrd-s{margin:4px 0}
 .trchoose{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:12px 0 0}.trchoose summary{cursor:pointer}.trqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}.trq{display:flex;flex-direction:column;gap:4px;min-width:0}.trq select{max-width:100%;width:100%}
 .trsent{margin:0 0 14px}
 details.trsent{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 10px}
@@ -4603,6 +4604,7 @@ function trBuild(cards,lang){
   const hv={cs,g:e.gender||'lun',num}; const f=formsOf(e).find(x=>x.cls==='noun');
   if(!f&&/^interrog/.test(e.pos||'')&&/os$/.test(e.form)){ const q=hvPara(e.form,'noun'); const id=q&&HVT.CS[cs]+'|Singular'; if(q&&q.forms[id]) return W(q.forms[id],e,c.w,`${HVT.CS[cs].toLowerCase()} of ${e.form} (declined like an -os noun)`,{hv}); }
   if(!f){ if(/^noun/.test(e.pos||'')) notes.push(`The declension of ${e.form} “${String(e.gloss).split(/[;,(]/)[0].trim()}” is not recorded yet, so it stays in its dictionary form.`); return W(e.form,e,c.w,'dictionary form (declension not recorded)',{hv}); }
+  {const own=c.hvSet&&HVT.CS[cs]+'|'+(c.hvSet==='col'?'Collective (all)':'Paucal (a few)'); if(own&&f.p.forms[own]) return W(f.p.forms[own],e,c.w,`${HVT.CS[cs].toLowerCase()} ${c.hvSet==='col'?'collective':'paucal'} of ${e.form}`,{hv});}
   let id=HVT.CS[cs]+'|'+(num==='pl'?'Plural':'Singular'); if(!f.p.forms[id]){ if(num==='pl') notes.push(`${e.form} has no plural recorded, so the singular stands.`); id=HVT.CS[cs]+'|Singular'; }
   return W(f.p.forms[id]||e.form,e,c.w,`${HVT.CS[cs].toLowerCase()} ${/Plural/.test(id)?'plural':'singular'} of ${e.form}`,{hv});
  };
@@ -4707,7 +4709,7 @@ function trBuild(cards,lang){
   if(c.hvGer&&!notes.some(n=>/^For an act named/.test(n))) notes.push('For an act named with “-ing” or “to”, the infinitive stands as a noun. That use is this translator’s inference: no example of it is recorded.');
   if(c.hvGer&&c.neg) return {fin:[W(e.form,e,c.w,'infinitive'),W('daor',lexByForm('daor'),'not','negative')],rest:[],negDone:true};
   if(c.mood==='inf'||imp&&c.neg) return {fin:[W(e.form,e,c.w,c.neg&&imp?'infinitive: with daor it forbids':'infinitive')],rest:[]};
-  if(imp){const id='Commands, participles and infinitives|Command, to '+(c.hvPl?'several':'one'); return {fin:[W(F[id]||e.form,e,c.w,F[id]?lab(id):'dictionary form')],rest:[]};}
+  if(imp){const id='Commands, participles and infinitives|Command, to '+(c.hvPl||c.hvMany?'several':'one'); return {fin:[W(F[id]||e.form,e,c.w,F[id]?lab(id):'dictionary form')],rest:[]};}
   const T=c.cop&&tense==='past'?'Imperfect':({pres:'Present',past:'Perfect',fut:'Future',prog:'Present',pastprog:'Imperfect',perf:'Perfect'})[tense]||'Present';
   let id;
   if(c.pass){ const grp=c.neg?'Passive subjunctive':'Passive', col=HVT.pcol[k]; id=[grp,T,col].join('|'); if(!F[id]) id=['Passive',T,col].join('|'); if(!F[id]) id=['Passive','Present',col].join('|'); }
@@ -4820,7 +4822,7 @@ function trBuild(cards,lang){
   if(C.poly){ if(subj&&subj.c&&subj.c.kind==='pron'){verb.polyS=subj.c.pers; subj.c.pdrop=true; items.splice(items.indexOf(subj),1); subj=null;}
    const oi=items.find(x=>x.type==='obj'&&x.c&&x.c.kind==='pron'&&x.words.length===1); if(oi){verb.polyO=oi.c.pers; items.splice(items.indexOf(oi),1);} }
   if(C.hv){ let pk='3s';
-   if(subj&&subj.c){const sc=subj.c; if(sc.kind==='pron'){pk=HVT.pers(sc.pers||(PRON_OPTS[sc.pron]||[])[0]); if(/^3[cn]$/.test(pk)) pk='3s';} else pk=sc.num==='pl'||k.cards.some(x=>x.role==='subj'&&x.conjPre!=null)?'3p':'3s';}
+   if(subj&&subj.c){const sc=subj.c; if(sc.kind==='pron'){pk=HVT.pers(sc.pers||(PRON_OPTS[sc.pron]||[])[0]); if(/^3[cn]$/.test(pk)) pk='3s';} else pk=sc.low==='you all'?'2p':sc.num==='pl'||k.cards.some(x=>x.role==='subj'&&x.conjPre!=null)?'3p':'3s';}
    else if(!isRel&&verb.cop){const n=k.cards.find(x=>x.cls==='noun'&&x.prep==null&&x.genOf==null&&x.head==null&&!/^(who|what|where|when|how|why)$/.test(x.low)); if(n) pk=n.kind==='pron'?(()=>{const q=HVT.pers(n.pers||(PRON_OPTS[n.pron]||[])[0]); return /^3[cn]$/.test(q)?'3s':q;})():n.num==='pl'?'3p':'3s';}
    else if(isRel){const r=k.cards.find(x=>x.rel); const h=r&&cards[r.relHead]; if(h) pk=h.kind==='pron'?(()=>{const q=HVT.pers(h.pers||(PRON_OPTS[h.pron]||[])[0]); return /^3[cn]$/.test(q)?'3s':q;})():h.num==='pl'?'3p':'3s';}
    if(k.cards.some(x=>x.hvGer)&&!subj) pk='3s'; verb.hvPers=pk; verb.hvImp=!subj&&!k.cards.some(x=>x.hvGer)&&!sub&&!isQ&&!verb.cop&&(verb.tense||'pres')==='pres'&&verb.mood!=='inf'; verb.hvPl=k.cards.concat(cards.filter(x=>x.sent===k.sent)).some(x=>x.role==='voc'&&x.num==='pl')||/^(you all|y'all)$/.test('');
@@ -5192,12 +5194,63 @@ function translatorView(){
  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="trgo">Read the passage</button>${TR.cards?'<button type="button" class="btn ghost" id="trclear">Clear</button>':''}</div></section>
  ${TR.cards?`<section class="block"><h3>Translation</h3><div id="trout"></div></section><section class="block"><h3>The words</h3><p class="ety" style="margin:0 0 10px">Check the meaning and grammar the survey has suggested for each word. Every change updates the translation above.</p><div id="trmark"></div><div id="trcards"></div></section>`:''}`;
 }
+// ---------- when a sentence can be meant in more than one way ----------
+// Each question lists the readings; a reading changes some words' grammar (set) or stands for a fuller English sentence (en).
+function trReadings(cards,sent,lang){
+ const hv=!!(TRC[lang]||{}).hv, S=cards.filter(c=>c.sent===sent), W=S.filter(c=>c.kind!=='punct'); if(!W.length) return [];
+ const text=cs=>cs.map(c=>c.w).join(' ').replace(/ ([,;:.!?…])/g,'$1'), out=[];
+ const fin=W.filter(c=>c.cls==='verb'&&(c.cop||!c.fn)&&c.mood!=='inf'), isV=(c,f)=>(c.cands||[]).some(x=>!x.loose&&PCLS2(x.p)==='verb'&&f(x));
+ const v=W.find(c=>!['not','never'].includes(c.fn));
+ if(v&&v.cls==='verb'&&!v.fn&&!v.cop&&/.ing$/.test(v.low)&&!/^(bring|sing|ring|sting|swing|spring|cling|fling|sling|string|wring)$/.test(v.low)&&!isV(v,x=>x.f==='')&&!fin.some(c=>c!==v)&&!W.some(c=>c.role==='subj')&&(hv?v.hvGer:/^(imp|inf)$/.test(v.mood||''))){
+  const p=text(S).replace(/[.!?…]+$/,''), low=p.charAt(0).toLowerCase()+p.slice(1), neg=v!==W[0];
+  // in the other verb-last languages the grammar does not say where such a verb stands, so that reading is not offered
+  const rows=!hv&&(TRC[lang]||{}).order==='SOV'?[]:[{t:'The act itself, or a name for it',x:`“${p} is …”, “he called it ${low}”`,set:{[v.i]:hv?{mood:'inf',hvGer:true,hvPart:false}:{mood:'inf'}}}];
+  if(hv&&!neg) rows.push({t:'Describing someone',x:`“a man ${low}”`,set:{[v.i]:{mood:'inf',hvGer:true,hvPart:true}}});
+  if(!hv) rows.push({t:'An order',x:'telling someone to do it',set:{[v.i]:{mood:'imp'}}});
+  rows.push({t:'Happening now',x:`“He is ${low}”`,en:'He is '+low+'.'});
+  out.push({q:`What does “${p}” mean here?`,rows});
+ }
+ const you=W.filter(c=>c.kind==='pron'&&c.pron==='2'&&!/sel(f|ves)$/.test(c.low)), cmd=hv?W.filter(c=>c.cls==='verb'&&c.mood==='imp'&&!c.neg):[], pr=pronTable(lang);
+ if((you.length||cmd.length)&&!W.some(c=>c.role==='voc')){
+  const mk=p=>{const set={}; you.forEach(c=>set[c.i]={pers:p}); cmd.forEach(c=>set[c.i]={hvMany:p==='2p'}); return set;};
+  const N={'2s':['One person',''],'2p':['Several people',''],'2h':['One person of rank','spoken to with respect']};
+  out.push({q:'Who is being spoken to?',rows:PRON_OPTS['2'].filter(p=>hv?p!=='2h':pr[p]).map(p=>({t:N[p][0],x:N[p][1],set:mk(p)}))});
+ }
+ if(hv) W.filter(c=>c.cls==='noun'&&c.kind!=='pron'&&!c.keep&&!c.def&&(c.num==='pl'||c.hvSet)&&!/^(voc)$/.test(c.role||'')&&!W.some(d=>d!==c&&(d.head===c.i||d.i===c.i-1)&&(/^(num|quant|dem)/.test(String(d.pick||'').split('|').pop())||/^(all|some|few|many|every|these|those|no)$/.test(d.low)))).slice(0,2).forEach(c=>{
+  const e=(c.cands||[]).find(x=>x.e.id+'|'+x.p===c.pick)?.e; let F=null; try{F=e&&formsOf(e).find(x=>x.cls==='noun')?.p.forms;}catch(err){} if(!F||!F['Nominative|Collective (all)']) return;
+  out.push({q:`Which “${c.w}” are meant?`,rows:[{t:'Several of them',x:'the plain plural',set:{[c.i]:{num:'pl',hvSet:null}}},{t:'A few of them',x:'the paucal',set:{[c.i]:{num:'pl',hvSet:'pau'}}},{t:'All of them, as a whole',x:'the collective, with the verb in the singular',set:{[c.i]:{num:'sg',hvSet:'col'}}}]}); });
+ const say=(cs,at)=>{const r=trBuild(cs,lang); const x=at==null?r:{sentences:r.sentences.filter(y=>y.sent===at)}; return trPlain(x,lang);};
+ out.forEach(g=>{ const seen=new Map();
+  g.rows=g.rows.filter(r=>{ try{ r.now=!!r.set&&Object.entries(r.set).every(([i,p])=>Object.entries(p).every(([k,val])=>(k==='pers'?(cards[i].pers||'2s'):cards[i][k]||null)===(val||null)));
+    r.out=r.en?say(trAnalyse(r.en,lang)):say(cards.map(c=>r.set[c.i]?{...c,...r.set[c.i]}:{...c}),sent); }catch(err){return false;}
+   const k=r.out.replace(/[.!?…]+$/,''); if(!k) return false; const had=seen.get(k); if(had){had.t+=', or '+r.t.charAt(0).toLowerCase()+r.t.slice(1); had.x=[had.x,r.x].filter(Boolean).join('; '); had.now=had.now||r.now; return false;} seen.set(k,r); return true; }); });
+ return out.filter(g=>g.rows.length>1);
+}
+function trReadHtml(sent,lang){
+ const gs=trReadings(TR.cards,sent,lang); (TR.rd=TR.rd||{})[sent]=gs; const one=new Set(TR.cards.map(c=>c.sent)).size===1;
+ return gs.map((g,gi)=>`<p class="trrd-q"><b>${esc(g.q)}</b></p><div class="tbl"><table class="lex trrd"><thead><tr><th>Meaning</th><th>${esc(L[lang].name)}</th><th></th></tr></thead><tbody>${g.rows.map((r,ri)=>`<tr${r.now?' class="now"':''}><td>${esc(r.t)}${r.x?`<div class="ety">${esc(r.x)}</div>`:''}</td><td><span class="form">${esc(r.out)}</span></td><td>${r.now?'<span class="tag">in use</span>':r.en&&!one?'':`<button type="button" class="btn sm ghost" data-rd="${sent}|${gi}|${ri}" aria-label="Use this reading: ${esc(r.t)}">Use this</button>`}</td></tr>`).join('')}</tbody></table></div>`).join('');
+}
+// a short text shows its readings at once; in a longer one each sentence is worked out when it is opened
+function trReadBlock(lang){
+ const ss=[...new Set(TR.cards.map(c=>c.sent))]; TR.rd={}; TR.rdOpen=TR.rdOpen||{};
+ const wrap=(h,n)=>h?`<details class="trchoose trdep" open><summary><b>What you want depends on the meaning</b></summary><p class="ety" style="margin:6px 0 8px">${n}</p>${h}</details>`:'';
+ if(ss.length<=2) return wrap(ss.map(s=>trReadHtml(s,lang)).join(''),'The English can be read in more than one way. Choose the one you mean.');
+ const en=s=>TR.cards.filter(c=>c.sent===s).map(c=>c.w).join(' ').replace(/ ([,;:.!?…])/g,'$1');
+ return `<details class="trchoose trdep"${TR.rdAll?' open':''}><summary><b>What you want depends on the meaning</b></summary><p class="ety" style="margin:6px 0 8px">Open a sentence to see whether it can be read in more than one way.</p>${ss.map(s=>`<details class="trrd-s" data-s="${s}"${TR.rdOpen[s]?' open':''}><summary>${esc(en(s))}</summary><div>${TR.rdOpen[s]?trReadHtml(s,lang)||RD_NONE:''}</div></details>`).join('')}</details>`;
+}
+const RD_NONE='<p class="ety">Only one reading was found for this sentence.</p>';
+function trUseReading(key){
+ const [s,g,r]=key.split('|').map(Number), x=TR.rd?.[s]?.[g]?.rows[r]; if(!x) return false;
+ if(x.en){TR.text=x.en; trSave(); TR.noRule={}; TR.openS={0:true}; TR.cards=trAnalyse(TR.text,TR.lang); render(); return true;}
+ Object.entries(x.set).forEach(([i,p])=>Object.assign(TR.cards[i],p)); return false;
+}
 function trFill(){
  const lang=TR.lang; const box=document.getElementById('trout'); if(!box||!TR.cards) return;
  const res=trBuild(TR.cards,lang); TR.res=res;
  const sents=res.sentences.map(s=>`<p class="trline">${s.words.map((w,i)=>trWordHtml(w,lang,i===0)).join(' ')}</p>`).join('');
  box.innerHTML=`${sents||'<p class="empty">Nothing to translate yet.</p>'}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0"><button type="button" class="btn sm" id="trcopy">Copy the text</button><button type="button" class="btn sm ghost" id="trcopy2">Copy with word-by-word notes</button></div>
+  ${trReadBlock(lang)}
   ${(()=>{const ch=trChoices(TR.cards); return ch.length?`<details class="trchoose" open><summary><b>Words with more than one meaning</b> <span class="count">${ch.length}</span></summary><p class="ety" style="margin:6px 0 8px">The survey has picked one meaning for each. Change any that are wrong; the translation updates straight away.</p><div class="trqs">${ch.map(c=>`<div class="trq" data-c="${c.i}"><b>${esc(c.w)}</b>${trPickSel(c,lang)}</div>`).join('')}</div></details>`:'';})()}
   ${res.missing.length?`<p class="trmiss"><b>No word yet:</b> ${res.missing.map(esc).join(', ')}. These are shown in ⟨brackets⟩.</p>`:''}
   ${res.phrases.length?`<p class="ety"><b>Fixed phrases used:</b> ${res.phrases.map(p=>`“${esc(p.en)}”`).join(', ')}</p>`:''}
@@ -5205,6 +5258,8 @@ function trFill(){
   ${res.relevant.map(n=>`<div class="trnote"><b>${esc(n.title)}</b><p>${escW(n.text,lang)}</p></div>`).join('')}
   ${res.notes.map(n=>`<p class="ety">${esc(n)}</p>`).join('')}
   <details class="trgram"><summary>How ${esc(L[lang].name)} builds a sentence</summary><ul>${(TRC[lang].notes||[]).map(n=>`<li>${escW(n,lang)}</li>`).join('')}</ul></details>`;
+ const dep=box.querySelector('.trdep'); if(dep) dep.addEventListener('toggle',ev=>{if(ev.target===dep) TR.rdAll=dep.open;});
+ box.querySelectorAll('.trrd-s').forEach(d=>d.addEventListener('toggle',()=>{const s=+d.dataset.s; TR.rdOpen[s]=d.open; const b=d.querySelector('div'); if(d.open&&!b.innerHTML) b.innerHTML=trReadHtml(s,lang)||RD_NONE;}));
  const cp=async(t,ok)=>{try{await navigator.clipboard.writeText(t); toast(ok);}catch(e){const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); toast(ok);}catch(x){toast('Copying is not allowed here.',true);} ta.remove();}};
  document.getElementById('trcopy').onclick=()=>cp(trPlain(res,lang),'Copied');
  document.getElementById('trcopy2').onclick=()=>cp(trForClaude(res,lang),'Copied with notes');
@@ -5238,7 +5293,7 @@ function wireTranslator(){
  if(TR.tab==='ph'){wirePhrases(); return;} if(TR.tab==='cn'){wireNotes(); return;} if(TR.tab==='en'){wireBack(); return;}
  const ta=document.getElementById('trtext'); const grow=()=>{ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight+2,Math.round(window.innerHeight*.5))+'px';}; grow(); ta.addEventListener('input',()=>{TR.text=ta.value; trSave(); grow();});
  document.getElementById('trlang').addEventListener('change',ev=>{TR.lang=ev.target.value; trSave(); if(TR.cards) TR.cards=trAnalyse(TR.text,TR.lang); render();});
- document.getElementById('trgo').addEventListener('click',()=>{TR.text=ta.value; trSave(); TR.noRule={}; TR.openS={0:true}; TR.cards=TR.text.trim()?trAnalyse(TR.text,TR.lang):null; render(); const o=document.getElementById('trout'); if(o) window.scrollTo(0,o.getBoundingClientRect().top+window.scrollY-70);});
+ document.getElementById('trgo').addEventListener('click',()=>{TR.text=ta.value; trSave(); TR.noRule={}; TR.openS={0:true}; TR.rdOpen={}; TR.cards=TR.text.trim()?trAnalyse(TR.text,TR.lang):null; render(); const o=document.getElementById('trout'); if(o) window.scrollTo(0,o.getBoundingClientRect().top+window.scrollY-70);});
  document.getElementById('trclear')?.addEventListener('click',()=>{TR.cards=null; TR.text=''; trSave(); render();});
  trFill(); trCards(); trMark();
  const cb=document.getElementById('trcards'); if(!cb) return;
@@ -5248,8 +5303,9 @@ function wireTranslator(){
   else if(k==='role'){c.role=el.value;} else if(k==='tense'){c.tense=el.value;} else if(k==='pers'){c.pers=el.value;}
   upd();};
  cb.addEventListener('change',onCh); document.getElementById('trout')?.addEventListener('change',onCh);
+ document.getElementById('trout')?.addEventListener('click',ev=>{const b=ev.target.closest('button[data-rd]'); if(b&&!trUseReading(b.dataset.rd)) upd();});
  cb.addEventListener('click',ev=>{const el=ev.target.closest('button[data-k]'); const card=el?.closest('[data-c]'); if(!card) return; const c=TR.cards[+card.dataset.c]; const k=el.dataset.k;
-  if(k==='num') c.num=el.dataset.v; else if(k==='def') c.def=!c.def; else if(k==='keep'){c.keep=!c.keep; if(c.keep) c.drop=false;} else if(k==='drop'){c.drop=!c.drop; if(c.drop) c.keep=false;} else if(k==='neg') c.neg=!c.neg; else if(k==='pass') c.pass=!c.pass; else if(k==='mood') c.mood=c.mood===el.dataset.v?null:el.dataset.v;
+  if(k==='num'){c.num=el.dataset.v; c.hvSet=null;} else if(k==='def') c.def=!c.def; else if(k==='keep'){c.keep=!c.keep; if(c.keep) c.drop=false;} else if(k==='drop'){c.drop=!c.drop; if(c.drop) c.keep=false;} else if(k==='neg') c.neg=!c.neg; else if(k==='pass') c.pass=!c.pass; else if(k==='mood') c.mood=c.mood===el.dataset.v?null:el.dataset.v;
   upd();});
 }
 // ---- phrase list ----
