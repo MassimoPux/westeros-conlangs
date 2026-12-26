@@ -40,17 +40,36 @@ form label{display:block;margin:12px 0}form input{display:block;width:100%;min-h
 dialog{border:1px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink);width:min(30em,calc(100vw - 32px));padding:22px}
 dialog::backdrop{background:rgba(0,0,0,.5)}dialog h2{font-size:24px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.msg{min-height:1.5em;margin:8px 0 0}.bad{color:var(--bad)}
+#edbar{position:sticky;bottom:0;z-index:3;background:var(--panel);border-top:1px solid var(--rule);padding:10px max(16px,3vw) max(10px,env(safe-area-inset-bottom))}
+#edbar .row{margin:0;align-items:center;max-width:1080px;margin-inline:auto}#edbar .row+.row{margin-top:8px}#edmsg{margin-right:auto;font-size:16px}
+#edbar .chip{border-color:transparent;color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+body.edit .w{cursor:text}body.edit .w:hover{box-shadow:none}body.edit .w.pk{box-shadow:0 0 0 2px var(--ink)}body.edit .tr{text-decoration:underline dotted;text-underline-offset:4px}
+.tools{display:flex;gap:6px;margin:-.5em 0 1em}.tools button{min-height:34px;padding:0 10px;font-size:14px;background:none}
+#ped{width:min(46em,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+select.in,textarea,input.in{width:100%;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:inherit;padding:8px 10px;min-height:44px}
+textarea{font:17px/1.5 "EB Garamond",Georgia,serif;display:block;min-height:90px;resize:vertical}
+.seg{border:1px solid var(--rule);border-radius:8px;padding:10px;margin-top:10px}.seg .row{margin:0 0 8px;align-items:center}.seg select{flex:1 1 12em}.seg label{display:flex;gap:6px;align-items:center;margin:0}.seg input{width:20px;min-height:20px;margin:0}
+input[type=color]{padding:4px;height:48px}
 @media(max-width:600px){#bar h1{width:100%;font-size:17px}#bar select{flex:1}article{font-size:18px;padding-top:24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header id="bar" hidden><h1 id="title"></h1><select id="chap" aria-label="Chapter"></select><button id="keyb" aria-expanded="true" aria-controls="key">Languages</button><button id="eng" aria-pressed="false" hidden>Show English</button><button id="ipa" aria-pressed="false" hidden>Show IPA</button><button id="lockb" hidden>Phone copy</button><button id="forget" hidden>Lock this device</button></header>
+<header id="bar" hidden><h1 id="title"></h1><select id="chap" aria-label="Chapter"></select><button id="keyb" aria-expanded="true" aria-controls="key">Languages</button><button id="eng" aria-pressed="false" hidden>Show English</button><button id="ipa" aria-pressed="false" hidden>Show IPA</button><button id="editb" aria-pressed="false" hidden>Edit</button><button id="lockb" hidden>Phone copy</button><button id="forget" hidden>Lock this device</button></header>
 <div id="app" hidden><section id="key" aria-label="Languages in this chapter"><p>Choose a language to pick out its lines.</p><div id="langs"></div></section><article id="text"></article></div>
+<section id="edbar" aria-label="Editing" hidden><div class="row"><span id="edmsg" role="status"></span><button id="undo" disabled>Undo</button><button id="nlang">Add or change a language</button><button id="rename">Rename chapter</button><button id="nchap">New chapter</button></div><div class="row" id="edlangs"></div></section>
 <section id="gate"><h2 id="gh">Opening…</h2><p id="gp"></p>
 <form id="gf" hidden><label>Passphrase<input id="gpass" type="password" autocomplete="current-password" required></label><button class="main">Unlock</button><p class="msg bad" id="gm" role="alert"></p></form></section>
 <dialog id="lock" aria-labelledby="lt"><h2 id="lt">Lock a copy for your phone</h2>
 <p>The chapters are encrypted here, in your browser. Your passphrase is never saved or sent. Use at least five random words, because the locked file can be downloaded by anyone who finds it.</p><p id="ls"></p>
 <form id="lf"><label>Passphrase<input id="lp1" type="password" autocomplete="new-password" minlength="20" required></label><label>Same passphrase again<input id="lp2" type="password" autocomplete="new-password" required></label>
 <div class="row"><button class="main" id="lgo">Lock the chapters</button><button type="button" id="lx">Close</button></div><p class="msg" id="lm" role="status"></p></form></dialog>
+<dialog id="ped" aria-labelledby="pt"><h2 id="pt"></h2><p id="ph"></p><form id="pf"><div id="segs"></div>
+<div class="row"><button type="button" id="addseg">Add another segment</button></div>
+<label id="sayl">Colour quoted speech as<select id="say" class="in"></select></label>
+<div class="row"><button class="main">Save</button><button type="button" id="px">Cancel</button><button type="button" id="pdel">Delete paragraph</button></div><p class="msg bad" id="pm" role="alert"></p></form></dialog>
+<dialog id="ldlg" aria-labelledby="ldt"><h2 id="ldt">Languages</h2><form id="ldf"><label>Language<select id="ldw" class="in"></select></label><label>Name<input id="ldn" class="in" maxlength="60" required></label><label>Colour<input id="ldc" type="color" class="in"></label>
+<div class="row"><button class="main">Save</button><button type="button" id="ldx">Cancel</button></div></form></dialog>
+<dialog id="cdlg" aria-labelledby="cdt"><h2 id="cdt"></h2><form id="cdf"><label>Chapter title<input id="cdn" class="in" maxlength="120" required></label>
+<div class="row"><button class="main">Save</button><button type="button" id="cdx">Cancel</button><button type="button" id="cdd">Delete empty chapter</button></div></form></dialog>
 <div id="tip" role="tooltip" hidden></div>
 <script>
 {
@@ -74,7 +93,8 @@ async function open(v,key){
 const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('reader',1); o.onupgradeneeded=()=>o.result.createObjectStore('k'); o.onerror=()=>no(o.error);
  o.onsuccess=()=>{const t=o.result.transaction('k',mode), r=fn(t.objectStore('k')); t.oncomplete=()=>{o.result.close(); ok(r.result)}; t.onerror=()=>no(t.error);};});
 // ---- reading ----
-let B=null, C=null, PICK=null, ENG=false, IPA=mem.get('ipa')===true;
+let B=null, C=null, PICK=null, ENG=false, IPA=mem.get('ipa')===true, EDIT=false;
+const eng=()=>ENG||EDIT; // editing always shows the English
 // a word is [form, meaning, note, IPA]; the IPA keeps the punctuation of the form
 const bare=w=>/^([“"‘(]*)(.*?)([.,;:!?”"’)…]*)$/.exec(w), said=w=>{const m=bare(w[0]); return w[3]?m[1]+w[3]+m[3]:w[0];};
 const lang=id=>B.langs.find(l=>l.id===id)||{id,name:'Unknown language',light:'transparent',dark:'transparent'};
@@ -83,14 +103,15 @@ function draw(){
  const art=$('text'); art.textContent=''; art.append(put('h2',C.title)); hide();
  C.paras.forEach((p,pi)=>{const el=put('p'); p.forEach((r,ri)=>{
   if(ri) el.append(' ');
-  const s=put(r.i?'em':'span',null,'r'); s.dataset.l=r.l; s.style.background=tint(r.l);
-  const ws=r.c&&!ENG?r.c.map(w=>IPA?said(w):w[0]):r.t.split(' ');
-  ws.forEach((w,i)=>{if(i)s.append(' '); const x=put('span',w,r.c&&!ENG&&IPA&&r.c[i][3]?'w ipa':'w'); x.dataset.at=[pi,ri,i].join('.'); s.append(x);});
-  el.append(s);}); art.append(el);});
+  const s=put(r.i?'em':'span',null,'r'); s.dataset.l=r.l; s.style.background=tint(r.l); if(r.c)s.classList.add('tr');
+  const ws=r.c&&!eng()?r.c.map(w=>IPA?said(w):w[0]):r.t.split(' ');
+  ws.forEach((w,i)=>{if(i)s.append(' '); const x=put('span',w,r.c&&!eng()&&IPA&&r.c[i][3]?'w ipa':'w'); x.dataset.at=[pi,ri,i].join('.'); s.append(x);});
+  el.append(s);}); art.append(el); if(EDIT)art.append(tools(pi));});
+ if(EDIT){const t=put('div',null,'tools'), b=put('button',C.paras.length?'Add at the start':'Add text'); b.onclick=()=>openPara(-1,true); t.append(b); art.querySelector('h2').after(t);}
  const i=B.chapters.indexOf(C), turn=put('div',null,'turn');
  [[i-1,'Previous: '],[i+1,'Next: ']].forEach(([n,t])=>{const c=B.chapters[n]; if(!c){turn.append(put('span'));return;} const b=put('button',t+c.title); b.onclick=()=>go(c.id); turn.append(b);});
  art.append(turn);
- $('eng').hidden=!C.paras.some(p=>p.some(r=>r.c)); $('ipa').hidden=ENG||!C.paras.some(p=>p.some(r=>r.c?.some(w=>w[3])));
+ $('eng').hidden=EDIT||!C.paras.some(p=>p.some(r=>r.c)); $('ipa').hidden=eng()||!C.paras.some(p=>p.some(r=>r.c?.some(w=>w[3])));
  $('ipa').setAttribute('aria-pressed',IPA); $('ipa').textContent=IPA?'Show romanisation':'Show IPA';
  const box=$('langs'); box.textContent=''; const n={}; C.paras.flat().forEach(r=>n[r.l]=(n[r.l]||0)+r.t.length);
  Object.keys(n).sort((a,b)=>n[b]-n[a]).forEach(id=>{const b=put('button',lang(id).name); b.style.background=tint(id); b.dataset.l=id; b.setAttribute('aria-pressed','false'); b.onclick=()=>pick(PICK===id?null:id); box.append(b);});
@@ -99,11 +120,11 @@ function draw(){
 function pick(id){PICK=id; $('text').classList.toggle('pick',!!id);
  document.querySelectorAll('.r').forEach(r=>r.classList.toggle('sel',r.dataset.l===id));
  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===id));}
-function go(id,keep){C=B.chapters.find(c=>c.id===id)||B.chapters[0]; $('chap').value=C.id; draw(); mem.set('at',C.id);
+function go(id,keep){C=B.chapters.find(c=>c.id===id)||B.chapters[0]; $('chap').value=C.id; draw(); mem.set('at',C.id); if(EDIT){PK.clear(); bar();}
  scrollTo(0,keep?(mem.get('y-'+C.id)||0):0);}
 let on=null;
 function hide(){$('tip').hidden=true; on?.classList.remove('on'); on=null;}
-function show(w){ if(w===on) return; hide(); on=w; w.classList.add('on');
+function show(w){ if(EDIT||w===on) return; hide(); on=w; w.classList.add('on');
  const [p,r,i]=w.dataset.at.split('.').map(Number), run=C.paras[p][r], t=$('tip'); t.textContent='';
  const c=!ENG&&run.c?run.c[i]:null;
  if(c){const f=put('b',bare(c[0])[2]); t.append(f); if(c[3])t.append(put('span','['+c[3]+']','ipa')); t.append(put('span','“'+c[1]+'”')); if(c[2])t.append(put('small',c[2])); t.append(put('small',lang(run.l).name+(run.d?' (draft)':'')));}
@@ -120,15 +141,110 @@ $('ipa').onclick=()=>{IPA=!IPA; mem.set('ipa',IPA); const y=scrollY; draw(); scr
 const keyOpen=v=>{$('key').hidden=!v; $('keyb').setAttribute('aria-expanded',v); mem.set('key',v);};
 $('keyb').onclick=()=>keyOpen($('key').hidden);
 function start(book){B=book; $('title').textContent=B.title; document.title=B.title; $('gate').hidden=true; $('bar').hidden=$('app').hidden=false;
- const s=$('chap'); s.textContent=''; B.chapters.forEach(c=>{const o=put('option',c.title); o.value=c.id; s.append(o);});
+ fillChaps();
  keyOpen(mem.get('key')!==false); go(mem.get('at'),true);}
+const fillChaps=()=>{const s=$('chap'); s.textContent=''; B.chapters.forEach(c=>{const o=put('option',c.title); o.value=c.id; s.append(o);}); if(C)s.value=C.id;};
+// ---- editing (only where the private storage is) ----
+let PK=new Set(), UNDO=[], db0=null, chain=Promise.resolve(), stale=false;
+const msg=(t,bad)=>{$('edmsg').textContent=t; $('edmsg').className=bad?'bad':'';};
+const words=t=>t.trim().split(/\s+/).filter(Boolean);
+// neighbours in the same language become one segment, unless one carries a translation
+const tidy=runs=>runs.filter(r=>r.t).reduce((a,r)=>{const p=a[a.length-1]; if(p&&p.l===r.l&&!p.i===!r.i&&!p.c&&!r.c)p.t+=' '+r.t; else a.push({...r}); return a;},[]);
+function tools(pi){const t=put('div',null,'tools'), e=put('button','Edit'), a=put('button','Add below'); e.setAttribute('aria-label','Edit paragraph '+(pi+1)); a.setAttribute('aria-label','Add below paragraph '+(pi+1)); e.onclick=()=>openPara(pi,false); a.onclick=()=>openPara(pi,true); t.append(e,a); return t;}
+// every change goes through here: remember the old state, redraw, save
+function change(fn,note){
+ if(stale){msg('These chapters changed somewhere else. Reload the page before editing.',true); return;}
+ UNDO.push(JSON.stringify({langs:B.langs,chapters:B.chapters,at:C.id})); if(UNDO.length>30)UNDO.shift();
+ const before=Object.fromEntries(B.chapters.map(c=>[c.id,JSON.stringify(c)])); fn(); after(before,note);}
+function after(before,note){ if(!B.chapters.includes(C))C=B.chapters.find(c=>c.id===C.id)||B.chapters[0];
+ const y=scrollY; fillChaps(); PK.clear(); draw(); bar(); scrollTo(0,y); $('undo').disabled=!UNDO.length;
+ save(B.chapters.filter(c=>before[c.id]!==JSON.stringify(c)).map(c=>c.id),note);}
+const FAIL=new Set(); // chapters whose last save failed go along with the next one
+function save(ids,note){ msg('Saving…'); ids=[...new Set([...ids,...FAIL])].filter(i=>B.chapters.some(c=>c.id===i)); FAIL.clear();
+ const snap=ids.map(id=>JSON.parse(JSON.stringify(B.chapters.find(c=>c.id===id)))), langs=JSON.parse(JSON.stringify(B.langs)), list=B.chapters.map(c=>({id:c.id,title:c.title}));
+ chain=chain.then(async()=>{ if(stale) return;
+  const ref=db0.doc('book/index'), sn=await ref.get(), ix=sn.data(); if(sn.metadata?.fromCache) throw new Error('offline');
+  if(ix.at!==B.at){stale=true; msg('These chapters changed somewhere else, so this edit was not saved. Reload the page.',true); return;}
+  const parts=Object.fromEntries(ix.chapters.map(c=>[c.id,c.parts||1]));
+  for(const c of snap){ const out=[[]]; let n=0; for(const p of c.paras){const k=JSON.stringify(p).length; if(n+k>60000&&n){out.push([]); n=0;} out[out.length-1].push(p); n+=k;}
+   for(let i=0;i<out.length;i++) await db0.doc('book/'+c.id+'~'+i).set({paras:JSON.stringify(out[i])}); parts[c.id]=out.length; }
+  const at=new Date().toISOString(); await ref.set({title:B.title,langs,at,chapters:list.map(c=>({...c,parts:parts[c.id]||1}))}); B.at=at;
+  msg(note?'Saved. '+note:'Saved.');
+ }).catch(()=>{ids.forEach(i=>FAIL.add(i)); msg('That could not be saved. Your next change will try again, so keep this page open.',true);});
+}
+function bar(){ const used=[...new Set(C.paras.flat().map(r=>r.l))], box=$('edlangs'); box.textContent='';
+ if(!PK.size){box.append(put('span','Select words in the text to change their language.')); return;}
+ const b=(id)=>{const x=put('button',lang(id).name,'chip'); x.style.background=tint(id); x.onpointerdown=e=>e.preventDefault(); x.onclick=()=>recolour({l:id}); box.append(x);}; used.forEach(b);
+ const s=put('select',null,'in'); s.style.width='auto'; s.setAttribute('aria-label','Another language'); s.append(put('option','Another language…')); sorted().filter(l=>!used.includes(l.id)).forEach(l=>{const o=put('option',l.name); o.value=l.id; s.append(o);}); s.onchange=()=>s.selectedIndex&&recolour({l:s.value}); box.append(s);
+ const i=put('button','Italic'); i.onpointerdown=e=>e.preventDefault(); i.onclick=()=>{const f=[...PK].every(k=>{const [p,r]=k.split('.'); return C.paras[p][r].i;}); recolour({i:f?0:1});}; box.append(i);}
+const sorted=()=>[...B.langs].sort((a,b)=>a.name.localeCompare(b.name));
+function recolour(set){ const keys=new Set(PK); let lost=false;
+ const next=C.paras.map((p,pi)=>{ if(![...keys].some(k=>k.startsWith(pi+'.'))) return p;
+  return tidy(p.flatMap((r,ri)=>{ const ws=r.t.split(' '), on=ws.map((_,i)=>keys.has([pi,ri,i].join('.'))); if(!on.includes(true)) return [r];
+   const put1=t=>{const n={l:r.l,t}; if(r.i)n.i=1; return n;}, mark=n=>{if(set.l)n.l=set.l; if('i' in set){if(set.i)n.i=1; else delete n.i;} return n;};
+   if(!on.includes(false)){const n={...r}; if(set.l&&set.l!==r.l&&n.c){delete n.c; delete n.d; lost=true;} return [mark(n)];}
+   if(set.l===r.l&&!('i' in set)) return [r];
+   if(r.c) lost=true;
+   return ws.reduce((a,w,i)=>{const q=a[a.length-1]; if(q&&q.on===on[i])q.t+=' '+w; else a.push({on:on[i],t:w}); return a;},[]).map(g=>g.on?mark(put1(g.t)):put1(g.t)); }));});
+ if(JSON.stringify(next)===JSON.stringify(C.paras)){PK.clear(); getSelection().removeAllRanges(); draw(); bar(); return;}
+ getSelection().removeAllRanges(); change(()=>{C.paras=next;},lost?'That removed the conlang version of a segment; Undo brings it back.':'');}
+document.addEventListener('selectionchange',()=>{ if(!EDIT||document.querySelector('dialog[open]')) return; const g=getSelection(); if(!g.rangeCount||g.isCollapsed) return;
+ const r=g.getRangeAt(0); if(!$('text').contains(r.commonAncestorContainer)) return; const had=PK.size; PK=new Set();
+ document.querySelectorAll('#text .w').forEach(w=>{ let hit=r.intersectsNode(w);
+  if(hit){const q=document.createRange(); q.selectNodeContents(w); if(r.compareBoundaryPoints(Range.END_TO_START,q)>=0||r.compareBoundaryPoints(Range.START_TO_END,q)<=0)hit=false;}
+  w.classList.toggle('pk',hit); if(hit)PK.add(w.dataset.at);}); if(!!had!==!!PK.size)bar();});
+$('text').addEventListener('click',e=>{ if(!EDIT||!getSelection().isCollapsed||!e.target.closest('p')) return; PK.clear(); const w=e.target.closest('.w'); document.querySelectorAll('.pk').forEach(x=>x.classList.remove('pk')); if(w){PK.add(w.dataset.at); w.classList.add('pk');} bar();});
+// the paragraph window: a list of segments, each English text with a language
+let P0=null, dirty=false;
+function segRow(s){ const d=put('div',null,'seg'), row=put('div',null,'row'), sel=put('select',null,'in'), il=put('label'), ic=put('input'), rm=put('button','Remove'), ta=put('textarea');
+ sel.setAttribute('aria-label','Language'); sorted().forEach(l=>{const o=put('option',l.name); o.value=l.id; sel.append(o);}); sel.value=s.l; const paint=()=>{sel.style.background=tint(sel.value);}; paint(); sel.onchange=paint;
+ ic.type='checkbox'; ic.checked=!!s.i; il.append(ic,'Italic'); rm.type='button'; rm.onclick=()=>{d.remove(); keep();}; ta.setAttribute('aria-label','English text'); ta.value=s.t||''; ta.rows=Math.min(10,Math.max(2,Math.ceil((s.t||'').length/75)));
+ row.append(sel,il,rm); d.append(row,ta); if(s.c||s.src)d.append(put('small','This segment has a conlang version.')); d.src=s.src||(s.c?s:null); return d;}
+const segs=()=>[...$('segs').children].map(d=>({l:d.querySelector('select').value,i:d.querySelector('input').checked?1:0,t:d.querySelector('textarea').value,src:d.src}));
+const keep=()=>{dirty=true; mem.set('draft',{ch:C.id,pi:P0.pi,add:P0.add,say:$('say').value,at:B.at,segs:segs()});};
+function openPara(pi,add,draft){ P0={pi,add}; dirty=!!draft; $('pm').textContent='';
+ $('pt').textContent=add?'Add text':'Edit paragraph'; $('ph').textContent=add?'Type or paste English. A blank line starts a new paragraph.':'Each segment is a stretch of text in one language.';
+ const near=C.paras[Math.max(pi,0)]||[], n={}; C.paras.flat().forEach(r=>n[r.l]=(n[r.l]||0)+r.t.length); const main=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||mem.get('last')||B.langs[0].id;
+ const box=$('segs'); box.textContent=''; (draft?draft.segs:add?[{l:main,t:''}]:C.paras[pi]).forEach(s=>box.append(segRow(s)));
+ const say=$('say'); say.textContent=''; say.append(put('option','The same as its segment')); say.firstChild.value=''; sorted().forEach(l=>{const o=put('option',l.name); o.value=l.id; say.append(o);}); say.value=draft?.say||''; $('sayl').hidden=!add; $('pdel').hidden=add;
+ $('ped').showModal(); box.querySelector('textarea')?.focus();}
+$('addseg').onclick=()=>{const l=segs().pop()?.l||B.langs[0].id, d=segRow({l,t:''}); $('segs').append(d); d.querySelector('textarea').focus(); keep();};
+$('pf').addEventListener('input',keep);
+const shut=()=>{mem.set('draft',null); dirty=false; $('ped').close();};
+$('px').onclick=shut; $('ped').addEventListener('cancel',e=>{if(dirty){e.preventDefault(); $('pm').textContent='You have unsaved text. Press Save, or Cancel to discard it.';}});
+$('pdel').onclick=()=>{const {pi}=P0; shut(); change(()=>{C.paras.splice(pi,1);},'Undo brings the paragraph back.');};
+$('pf').onsubmit=e=>{e.preventDefault(); const say=P0.add?$('say').value:'', out=[[]]; let moved=false, inq=false;
+ for(const s of segs()) s.t.split(/\n[ \t]*\n+/).forEach((t,k)=>{ if(k){out.push([]); inq=false;} const w=words(t); if(!w.length) return; const cur=out[out.length-1], text=w.join(' '), base=l=>({l,t:'',...(s.i?{i:1}:{})});
+  if(s.src&&s.src.l===s.l){ const same=s.src.t===text; if(!same)moved=true; cur.push({...base(s.l),t:text,c:s.src.c,...(!same||s.src.d?{d:1}:{})}); return; }
+  if(s.src) moved=true;
+  if(!say){cur.push({...base(s.l),t:text}); return;}
+  // whole words from an opening quotation mark to its closing one take the speech language
+  for(const x of w){ const open=/^[(\[—–]*[“"]/.test(x)&&!inq; if(open)inq=true; cur.push({...base(inq?say:s.l),t:x}); if(inq&&(/”/.test(x)||(/"[.,;:!?—]*$/.test(x)&&!(open&&/^"[^"]*$/.test(x)))))inq=false; } });
+ const ps=out.map(tidy).filter(p=>p.length); if(!ps.length){$('pm').textContent=P0.add?'Type some text first.':'To remove this paragraph, use Delete paragraph.'; return;}
+ const {pi,add}=P0; mem.set('last',ps[0][0].l); shut(); change(()=>{C.paras.splice(add?pi+1:pi,add?0:1,...ps);},moved?'The conlang version of a changed segment is now marked draft, or removed if its language changed.':'');};
+// languages and chapters
+$('nlang').onclick=()=>{const s=$('ldw'); s.textContent=''; const o=put('option','New language'); o.value=''; s.append(o); sorted().forEach(l=>{const o=put('option',l.name); o.value=l.id; s.append(o);}); s.onchange=()=>{const l=B.langs.find(l=>l.id===s.value); $('ldn').value=l?l.name:''; $('ldc').value=l&&/^#[0-9a-f]{6}$/i.test(l.light)?l.light:'#c9b6e4';}; s.onchange(); $('ldlg').showModal(); $('ldn').focus();};
+$('ldx').onclick=()=>$('ldlg').close();
+$('ldf').onsubmit=e=>{e.preventDefault(); const name=$('ldn').value.trim(), light=$('ldc').value, id=$('ldw').value; if(!name) return; $('ldlg').close();
+ const dark=`color-mix(in oklab, ${light} 42%, black)`;
+ change(()=>{const l=B.langs.find(l=>l.id===id); if(l){l.name=name; if(l.light!==light){l.light=light; l.dark=dark;}} else B.langs.push({id:'l'+Date.now().toString(36),name,light,dark});});};
+let CD=null; const chapDlg=c=>{CD=c; $('cdt').textContent=c?'Rename chapter':'New chapter'; $('cdn').value=c?c.title:''; $('cdd').hidden=!c||c.paras.length>0||B.chapters.length<2; $('cdlg').showModal(); $('cdn').focus();};
+$('rename').onclick=()=>chapDlg(C); $('nchap').onclick=()=>chapDlg(null); $('cdx').onclick=()=>$('cdlg').close();
+$('cdd').onclick=()=>{$('cdlg').close(); change(()=>{B.chapters.splice(B.chapters.indexOf(C),1);});};
+$('cdf').onsubmit=e=>{e.preventDefault(); const t=$('cdn').value.trim(); if(!t) return; $('cdlg').close();
+ change(()=>{ if(CD)CD.title=t; else {const c={id:'ch-'+Date.now().toString(36),title:t,paras:[]}; B.chapters.splice(B.chapters.indexOf(C)+1,0,c); C=c; mem.set('at',c.id);}}); if(!CD)scrollTo(0,0);};
+$('undo').onclick=()=>{const u=JSON.parse(UNDO.pop()), before=Object.fromEntries(B.chapters.map(c=>[c.id,JSON.stringify(c)])); B.langs=u.langs; B.chapters=u.chapters; C=B.chapters.find(c=>c.id===u.at)||B.chapters[0]; after(before,'Undone.');};
+function setEdit(v){EDIT=v; document.body.classList.toggle('edit',v); $('edbar').hidden=!v; $('editb').setAttribute('aria-pressed',v); $('editb').textContent=v?'Done editing':'Edit'; PK.clear(); const y=scrollY; draw(); if(v){bar(); msg('Editing. Changes save by themselves.');} scrollTo(0,y);
+ const d=v&&mem.get('draft'); if(d&&d.ch===C.id&&d.at===B.at&&d.pi<C.paras.length) openPara(d.pi,d.add,d);}
+function startEditing(db){db0=db; B=JSON.parse(JSON.stringify(B)); C=B.chapters.find(c=>c.id===C.id); // stored data is read-only, so edit a copy
+  $('editb').onclick=()=>setEdit(!EDIT);}
 function say(h,p){$('gh').textContent=h; $('gp').textContent=p||'';}
 // ---- on claude.ai: read the private storage ----
 async function fromDb(db){
  const ix=(await db.doc('book/index').get()).data(); if(!ix) return say('No chapters yet','Chapters appear here once they are added.');
  const chapters=await Promise.all(ix.chapters.map(async c=>{const ds=await Promise.all(Array.from({length:c.parts||1},(_,i)=>db.doc('book/'+c.id+'~'+i).get())); return {id:c.id,title:c.title,paras:ds.flatMap(d=>JSON.parse(d.data().paras))};}));
  start({title:ix.title,langs:ix.langs,chapters,at:ix.at});
- $('lockb').hidden=false;
+ $('lockb').hidden=$('editb').hidden=false; startEditing(db);
  const old=async()=>{const m=(await db.doc('vault/current').get()).data(); if(!m) return null;
   const ps=await Promise.all(Array.from({length:m.parts},(_,i)=>db.doc('vault/'+m.id+'~'+i).get())); return {...m,data:ps.map(d=>d.data().s).join('')};};
  $('lockb').onclick=async()=>{$('lm').textContent=''; $('ls').textContent=''; $('lock').showModal();
