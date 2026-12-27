@@ -1404,6 +1404,58 @@ details.trsent[open]>summary{margin-bottom:8px}
       });
       return out;
     },
+    // ---------- Koine Woodish ----------
+    // vowel nuclei of one compound member after any ha=/fe= prefix: vowels and ə, but not the i or u that ends a diphthong (ai, ou)
+    kwoNucs(toks, p) {
+      const isN = t => isV(t) || (isC(t) && t.c === '\u0259');
+      let idx = p;
+      for (;;) { const eq = idx.findIndex(i => isB(toks[i]) && toks[i].b === '='); if (eq > 0 && ['ha', 'fe'].includes(idx.slice(0, eq).map(i => tokStr(toks[i])).join(''))) idx = idx.slice(eq + 1); else break; }
+      return idx.filter((i, k) => { if (!isN(toks[i])) return false; const pv = toks[i - 1]; return !(isV(toks[i]) && !toks[i].long && (toks[i].v === 'i' || toks[i].v === 'u') && pv && isV(pv) && !pv.long); });
+    },
+    // every short vowel after the first (stressed) vowel of a member becomes ə: haxon → haxən
+    kwoReduce(toks) {
+      const out = toks.map(clone);
+      parts(toks, ['-']).forEach(p => KINDS.kwoNucs(toks, p).slice(1).forEach(i => { const t = toks[i]; if (isV(t) && !t.long && !t.diph && !t.nasal && 'aeiou'.includes(t.v)) out[i] = { c: '\u0259' }; }));
+      return out;
+    },
+    // in a member of three or more syllables, a ə in the second syllable drops: haxənəm → haxnəm
+    kwoSyncope(toks) {
+      const drop = new Set();
+      parts(toks, ['-']).forEach(p => { const n = KINDS.kwoNucs(toks, p); if (n.length >= 3 && isC(toks[n[1]]) && toks[n[1]].c === '\u0259') drop.add(n[1]); });
+      return toks.filter((t, i) => !drop.has(i)).map(clone);
+    },
+    // kh, th + r, l at the start of a member become r̥, ɬ: xrus → r̥us, θronm → r̥onm
+    kwoHr(toks) {
+      const out = [];
+      for (let i = 0; i < toks.length; i++) {
+        const t = toks[i], n = toks[i + 1], p = toks[i - 1];
+        const start = i === 0 || (isB(p) && p.b === '-');
+        if (start && isC(t) && (t.c === 'x' || t.c === '\u03b8') && n && isC(n) && (n.c === 'r' || n.c === 'l')) { out.push({ c: n.c === 'r' ? 'r\u0325' : '\u026c' }); i++; continue; }
+        out.push(clone(t));
+      }
+      return out;
+    },
+    // a short vowel before a doubled consonant grows long and the consonant is single: ikk → īk, hall → hāl
+    kwoDegem(toks) {
+      const out = [];
+      for (let i = 0; i < toks.length; i++) {
+        const t = toks[i], a = toks[i + 1], j = toks[i + 2] && isB(toks[i + 2]) && toks[i + 2].b !== '-' ? i + 3 : i + 2, b = toks[j];
+        if (isV(t) && !t.long && !t.diph && !t.nasal && 'aeiou'.includes(t.v) && a && b && isC(a) && isC(b) && a.c === b.c && a.c !== '\u0259') { out.push({ v: t.v, long: true }, clone(a)); if (j === i + 3) out.push(clone(toks[i + 2])); i = j; continue; }
+        out.push(clone(t));
+      }
+      return out;
+    },
+    // gh, dh between a short vowel and ə vanish and the two contract to a long vowel: skaɣəm → skām
+    kwoGloss(toks) {
+      const out = [];
+      for (let i = 0; i < toks.length; i++) {
+        const t = toks[i], a = toks[i + 1], j = toks[i + 2] && isB(toks[i + 2]) && toks[i + 2].b !== '-' ? i + 3 : i + 2, b = toks[j], pv = toks[i - 1];
+        const glide = pv && isV(pv) && !pv.long && (t.v === 'i' || t.v === 'u');
+        if (isV(t) && !t.long && !t.diph && !glide && 'aeiou'.includes(t.v) && a && isC(a) && (a.c === '\u0263' || a.c === '\u00f0') && b && isC(b) && b.c === '\u0259') { out.push({ v: t.v, long: true }); if (j === i + 3) out.push(clone(toks[i + 2])); i = j; continue; }
+        out.push(clone(t));
+      }
+      return out;
+    },
     // ---------- Old Rillish ----------
     // ai, ou (and au, ei) written as two letters become one diphthong token, so that stress can count syllables
     joinDiph(toks) {
@@ -3707,6 +3759,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     owi: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u0233','\u01d6'],['y','\u00fc'],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
     ecn: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y'],['t\u0283','ch'],['d\u0292','j'],['\u0283','sh']],
     sho: [['-',''],['\u026c','lh'],['\u014b','ng'],['\u0283','sh'],['c','\u00e7'],['\u025f','\u0123'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
+    kwo: [['-',''],['r\u0325','rh'],['\u00e7','ch'],['\u026c','lh'],['m\u0325','mh'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
     wwo: [['-',''],['\u026c','lh'],['m\u0325','mh'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
     ow: [['-',''],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u00f0','dh']],
     sal: [['-',''],['kh','x'],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
@@ -7602,7 +7655,7 @@ window.addEventListener('hashchange',render);
     const bin=Uint8Array.from(atob(docs.map(d=>d.data().s).join('')),c=>c.charCodeAt(0));
     return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); };
    return Promise.all([part('data',m.data), part('overlay',m.overlay)]); };
-  const fromFiles=async()=>{ const [b,o,...more]=await Promise.all([get('data/conlangs.json?v='+ver,true), get('data/overlay.json?v='+ver).catch(()=>null), ...['data/dothraki.json','data/valic.json','data/mountain.json','data/stormish.json','data/tridentine.json','data/aquiline.json','data/blackwater.json','data/meereenese.json','data/yunkish.json','data/lowvalyrian.json','data/andalish.json','data/crannogish.json','data/shorian.json'].map(u=>get(u+'?v='+ver).catch(()=>null))]); const have=more.filter(Boolean); MORETEXT=have.map(m=>JSON.stringify(m)); return [addMore(b,have),o]; };
+  const fromFiles=async()=>{ const [b,o,...more]=await Promise.all([get('data/conlangs.json?v='+ver,true), get('data/overlay.json?v='+ver).catch(()=>null), ...['data/dothraki.json','data/valic.json','data/mountain.json','data/stormish.json','data/tridentine.json','data/aquiline.json','data/blackwater.json','data/meereenese.json','data/yunkish.json','data/lowvalyrian.json','data/andalish.json','data/crannogish.json','data/shorian.json','data/koinewoodish.json'].map(u=>get(u+'?v='+ver).catch(()=>null))]); const have=more.filter(Boolean); MORETEXT=have.map(m=>JSON.stringify(m)); return [addMore(b,have),o]; };
   let base,ov,why='';
   if(inl){ base=JSON.parse(inl.textContent); ov=inlo?JSON.parse(inlo.textContent):null; }
   else { try{ [base,ov]=await within(fromDb(),8000,'stored bundle'); }catch(e1){ why=String(e1&&e1.message||e1); try{ [base,ov]=await fromFiles(); }catch(e2){ throw new Error(why+' / '+(e2&&e2.message||e2)); } } }
