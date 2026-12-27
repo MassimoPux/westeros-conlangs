@@ -1526,6 +1526,93 @@ details.trsent[open]>summary{margin-bottom:8px}
       });
       return out;
     },
+    // ---------- Old Bitish ----------
+    bitSp(t) { return !!t && isC(t) && t.c === ' '; },
+    // the members of a phrase: split at - and at spaces
+    bitParts(toks) { const r = []; let cur = []; toks.forEach((t, i) => { if ((isB(t) && t.b === '-') || KINDS.bitSp(t)) { r.push(cur); cur = []; } else cur.push(i); }); r.push(cur); return r; },
+    bitEdge(t) { return !t || t.edge || KINDS.bitSp(t) || (isB(t) && t.b === '-'); },
+    bitCons(t) { return !!t && !t.edge && isC(t) && t.c !== '\u0259' && t.c !== ' '; },
+    // the stressed vowel of each member: the first full vowel after a prefix hə=, fʲe= (none if the member has only ə)
+    bitStressed(toks) {
+      const r = new Set();
+      KINDS.bitParts(toks).forEach(p => {
+        let idx = p; const eq = idx.findIndex(i => isB(toks[i]) && toks[i].b === '=');
+        if (eq > 0 && ['h\u0259', 'ha', 'f\u02b2e', 'fe'].includes(idx.slice(0, eq).map(i => tokStr(toks[i])).join(''))) idx = idx.slice(eq + 1);
+        const v = idx.find(i => isV(toks[i]) && toks[i].v !== '\u0259'); if (v != null) r.add(v);
+      });
+      return r;
+    },
+    bitVow(t) { return !!t && !t.edge && (isV(t) || (isC(t) && t.c === '\u0259')); },
+    // ř after a consonant becomes j, elsewhere ʒ: fřel → fjel, řiln → ʒiln, fakəřək → fakəʒək
+    bitRz(toks) {
+      return toks.map((t, i) => {
+        if (!isC(t) || t.c !== '\u0159') return clone(t);
+        return KINDS.bitCons(neighbour(toks, i, -1, ['-', '+'])) ? { c: 'j' } : { c: '\u0292' };
+      });
+    },
+    // stressed a becomes e before a hushing sound: haʃ → heʃ
+    bitAe(toks) {
+      const st = KINDS.bitStressed(toks), PAL = new Set(['\u0283', '\u0292', '\u0272', '\u028e', 'j']);
+      return toks.map((t, i) => {
+        const n = toks[i + 1], n2 = toks[i + 2];
+        const hush = n && isC(n) && (PAL.has(n.c) || ((n.c === 't' || n.c === 'd') && n2 && isC(n2) && (n2.c === '\u0283' || n2.c === '\u0292')));
+        return (st.has(i) && t.v === 'a' && hush) ? Object.assign(clone(t), { v: 'e' }) : clone(t);
+      });
+    },
+    // p t k f ʃ tʃ become b d g v ʒ dʒ between vowels (ə too), also across + and = (the future hə=koft → həgoft)
+    bitVoice(toks) {
+      const M = { p: 'b', t: 'd', k: 'g', f: 'v', '\u0283': '\u0292' }, out = toks.map(clone), O = ['-'];
+      for (let i = 0; i < toks.length; i++) {
+        const t = toks[i]; if (!isC(t) || !M[t.c]) continue;
+        if (!KINDS.bitVow(neighbour(toks, i, -1, O))) continue;
+        if (t.c === 't' && toks[i + 1] && isC(toks[i + 1]) && toks[i + 1].c === '\u0283') {
+          if (KINDS.bitVow(neighbour(toks, i + 1, 1, O))) { out[i] = { c: 'd' }; out[i + 1] = { c: '\u0292' }; }
+          i++; continue;
+        }
+        if (KINDS.bitVow(neighbour(toks, i, 1, O))) out[i] = { c: M[t.c] };
+      }
+      return out;
+    },
+    // d after a stressed vowel becomes z, at the end of a member or before ə: nod → noz
+    bitAssib(toks) {
+      const st = KINDS.bitStressed(toks);
+      return toks.map((t, i) => {
+        if (!isC(t) || t.c !== 'd' || !st.has(i - 1)) return clone(t);
+        const n = neighbour(toks, i, 1, ['-']);
+        return (KINDS.bitEdge(n) || KINDS.drdSchwa(n)) ? { c: 'z' } : clone(t);
+      });
+    },
+    // l becomes u before a consonant, after a, e, i or o: salf → sauf, holg → houg
+    bitLu(toks) {
+      return toks.map((t, i) => {
+        if (!isC(t) || t.c !== 'l') return clone(t);
+        const p = toks[i - 1];
+        return (p && isV(p) && 'aeio'.includes(p.v) && KINDS.bitCons(toks[i + 1])) ? { v: 'u', long: false } : clone(t);
+      });
+    },
+    // tʃ and dʒ become ʃ and ʒ, except after ʃ, ʒ, t or d: tʃeg → ʃeg
+    bitDeaff(toks) {
+      const drop = new Set();
+      toks.forEach((t, i) => {
+        const n = toks[i + 1], p = toks[i - 1];
+        if (isC(t) && n && isC(n) && ((t.c === 't' && n.c === '\u0283') || (t.c === 'd' && n.c === '\u0292')) && !(p && isC(p) && ['\u0283', '\u0292', 't', 'd'].includes(p.c))) drop.add(i);
+      });
+      return toks.filter((t, i) => !drop.has(i)).map(clone);
+    },
+    // a stressed short vowel + final n or m (or nn, mm) gets a stop before the nasal: ʃbon → ʃbodn, mʲim → mʲibm
+    bitPreocc(toks) {
+      const st = KINDS.bitStressed(toks), out = [];
+      for (let i = 0; i < toks.length; i++) {
+        const t = toks[i];
+        if (isC(t) && (t.c === 'n' || t.c === 'm') && st.has(i - 1)) {
+          const n = toks[i + 1], stop = { c: t.c === 'n' ? 'd' : 'b' };
+          if (n && isC(n) && n.c === t.c) { out.push(stop, clone(t)); i++; continue; }
+          if (KINDS.bitEdge(n)) { out.push(stop, clone(t)); continue; }
+        }
+        out.push(clone(t));
+      }
+      return out;
+    },
     // ---------- Old Rillish ----------
     // ai, ou (and au, ei) written as two letters become one diphthong token, so that stress can count syllables
     joinDiph(toks) {
@@ -3538,6 +3625,101 @@ details.trsent[open]>summary{margin-bottom:8px}
     return { slots, forms, frames: [], note, gendered: false, hv: true };
   }
   // end of Western Oldtongue
+  // ---------- Honeywinian Oldtongue: its changes from Western Oldtongue as it stood c. 7,500 BC (after Western's first three sound changes). \u02c8 = start of the stressed syllable ----------
+  const HnS = 'iea\u0254ouy', HnV = '[' + HnS + ']', HnN = HnV + '\u02d0?', HnK = '[^' + HnS + '\u02d0\u02c8]';
+  const hnR = (a, f = 'g') => new RegExp(a, f), hnSyl = w => (w.match(hnR(HnN)) || []).length;
+  // consonants may stand between vowels with the stress mark in between: P = vowel + optional mark before, N = vowel after
+  const hnMid = (w, map) => w.replace(hnR('(' + HnN + '\u02c8?)([' + Object.keys(map).join('') + '])(?=' + HnV + ')'), (m, a, c) => a + map[c]);
+  const hnMeet = w => { for (let i = 0; i < 3; i++) w = w.replace(hnR('(' + HnV + ')\u02d0?(\u02c8?)\\1\u02d0?'), '$2$1\u02d0'); return w; };
+  // the part of a word after its stressed vowel
+  const hnTail = (w, f) => { const m = hnR('^(.*\u02c8' + HnK + '*' + HnN + ')(.*)$', '').exec(w); return m ? m[1] + f(m[2]) : w; };
+  const HON = [];
+  const HON_Y = [], hon = (y, f) => { HON.push(f); HON_Y.push(y); };
+  hon(7350, w => hnMeet(w.replace(/h/g, '')));
+  hon(7170, w => w.replace(/^(\u02c8?)\u014b/, '$1'));
+  hon(6990, w => hnMid(w, { b: 'v', d: '\u00f0', g: '\u0263' }));
+  hon(6810, w => w.replace(/^s[iea\u0254ou](?=[tk][iea\u0254ou]w?\u02c8?[rlw])/, 's').replace(/^s[iea\u0254ou](?=k[iea\u0254ou]w)/, 's'));
+  hon(6630, w => w.replace(/kw/g, 'k'));
+  hon(6450, w => w.replace(/w(?=[iea\u0254ou\u02c8j])/g, 'v').replace(/([yu])w$/, '$1'));
+  hon(6270, w => w.replace(/^s(?=[tk])/, 'es'));
+  hon(6090, w => hnMeet(w.replace(hnR('(' + HnN + '\u02c8?)\u0263(?=' + HnV + ')'), '$1')));
+  hon(5900, w => w.replace(/l\u02c8l/g, '\u02c8\u028e').replace(/n\u02c8n/g, '\u02c8\u0272'));
+  hon(5720, w => w.replace(/u/g, 'y'));
+  hon(5540, w => w.replace(/o/g, 'u'));
+  hon(5360, w => w.replace(/\u0254/g, 'o'));
+  hon(5180, w => w.replace(/\u014b(?![kg])/g, '\u0272'));
+  hon(5000, w => hnMid(w, { p: 'b', t: 'd', k: 'g' }));
+  hon(4820, w => w.replace(/([ptksxfm\u03b8])\u02c8\1/g, '\u02c8$1'));
+  hon(4640, w => hnMid(w, { f: 'v', s: 'z', '\u03b8': '\u00f0' }));
+  hon(4460, w => w.replace(/aj/g, 'ej'));
+  hon(4280, w => hnTail(w, t => hnR('^(' + HnK + '*' + HnN + HnK + '*)' + HnV, '').test(t) ? t.replace(hnR('^([bdgv\u00f0zmnlrj\u0272])[ieyu](?=[ptkbdgv\u00f0zsmnlrj\u0272]' + HnV + ')', ''), (m, a, i, s) => { const n = s[m.length]; return n === a || (/[jr\u0272]/.test(a) && /[jr\u0272l]/.test(n)) || /[bdg]/.test(a) && /[bdgv\u00f0zmnptk]/.test(n) || /[vz\u00f0]/.test(a) && !/[rl]/.test(n) ? m : a; }).replace(/^lj/, '\u028e') : t));
+  hon(4100, w => w.replace(/n(\u02c8?)r/g, 'n$1dr').replace(/m(\u02c8?)([rl])/g, 'm$1b$2').replace(/l(\u02c8?)r(?!r)/g, 'l$1dr'));
+  hon(3920, w => hnSyl(w) > 1 ? w.replace(hnR('(' + HnN + '(?:' + HnK + '|' + HnK + HnK + '))[iey]$'), (m, a) => /\u02c8[^ieaouy]*[iey]$/.test(m) ? m : a) : w);
+  hon(3740, w => w.replace(/i?e\u02d0i?/g, 'i\u02d0'));
+  hon(3560, w => w.replace(/(^|[^rj\u02c8])(\u02c8?)a\u02d0/g, '$1$2e\u02d0'));
+  hon(3370, w => w.replace(/l(?=\u02c8?[ptkbdgvf\u00f0\u03b8szxmn])/g, 'r'));
+  hon(3190, w => w.replace(/x(?=\u02c8?[iej])/g, '\u00e7'));
+  hon(3010, w => /r\u02c8?r/.test(w) ? w.replace(/r(\u02c8?)r/g, 'R$1R').replace(/([iea\u0254ouy\u02d0]\u02c8?)r/g, '$1l').replace(/R/g, 'r') : w);
+  hon(2830, w => w.replace(/([bdg])$/, (m, a) => ({ b: 'p', d: 't', g: 'k' }[a])).replace(/v$/, 'f').replace(/z$/, 's').replace(/\u00f0$/, '\u03b8'));
+  hon(2650, w => w.replace(/xx/g, 'x').replace(hnR('(' + HnN + ')x(?=\u02c8?[ptkbdgfvszmnlr\u03b8\u00f0\u0272])'), '$1j').replace(/ij/g, 'i\u02d0'));
+  hon(2470, w => w.replace(/o\u02d0/g, 'ue'));
+  hon(2290, w => { const p = w.indexOf('\u02c8'); return p < 0 ? w.replace(/y/g, 'i') : w.slice(0, p).replace(/y(?!\u02d0)/g, 'i') + hnTail(w.slice(p), t => t.replace(/y(?!\u02d0)/g, 'i')); });
+  hon(2110, w => w.replace(/([ptkbdgfv\u03b8\u00f0szx\u00e7mn])([rlmn])$/, '$1$2e'));
+  // from a word of Western Oldtongue as described at 7,350 BC back to 7,500 BC: its wide vowels are long e, o, \u0254 again, and the stress is marked
+  const HON_ST = {"doxxilil":0,"hɔxxolo":0,"kawaːhek":2,"kawaj":2,"kawajdus":2,"kawajrika":2,"kewertoson":2,"keweisaθ":2,"kiwiːhɔ":2,"kiwimkam":2,"kuwuːjulaj":2,"kɔwaufrox":2,"kɔwɔxda":2,"rikkewel":0,"rikkowoŋ":0,"sukuwurhe":4,"ɔrrika":0,"helxolorrika":0,"kawaːjosa":2,"kawajgarajlɔs":2,"kawajdusosa":2,"kawajdusrika":2,"kawajdusgarajlɔs":2,"kɔwaufroxosa":2,"kɔwaufroxrika":2,"kɔwaufroxgarajlɔs":2,"siːjegerrika":0,"wiːlɔrrika":0}; // words of Western whose stress breaks its rule: where the stressed syllable begins
+  const honBack1 = w => { if (WOT_LITTLE.test(w)) return w; const m = hnR('^(.*?' + HnV + '([^' + HnS + '\u02d0]))\\2', '').exec(w), i = HON_ST[w] != null ? HON_ST[w] : m ? m[1].length : 0;
+    return (w.slice(0, i) + '\u02c8' + w.slice(i)).replace(/ei/g, 'e\u02d0').replace(/ou/g, 'o\u02d0').replace(/au/g, '\u0254\u02d0'); };
+  const honFrom = w => honBack1(w.toLowerCase().replace(/[-=]/g, ''));
+  const honRun = (w, from = 9999, to = 0) => HON.reduce((a, f, i) => HON_Y[i] <= from && HON_Y[i] > to ? f(a) : a, w);
+  const honForm = s => { const [a, b] = s.split('+'); return b ? honRun(honRun(honFrom(a), 9999, 4000) + honRun(honFrom(b), 9999, 4000).replace(/\u02c8/g, ''), 4000) : honRun(honFrom(a)); };
+  const hnEnd = w => /[iea\u0254ouy]\u02d0?$/.test(w);
+  // case and number endings join 6,950 BC; without "the" only many, of and in are left after 3,250
+  const honNoun = (s, c, pl) => { const parts = s.split('+'); let w = honRun(honFrom(parts[0]), 9999, 6950);
+    const add = e => { w += hnEnd(w) ? e.slice(1) : e; };
+    if (parts[1]) { w = honRun(w, 6950, 4000) + honRun(honFrom(parts[1]), 9999, 4000).replace(/\u02c8/g, ''); if (pl) add('ira'); if (c === 'of') add('iza'); if (c === 'in') w += 'ga'; return honRun(w, 4000); }
+    if (pl) add('ira'); if (c === 'of') add('isa'); if (c === 'in') w += 'ka'; return honRun(w, 6950); };
+  const honPast = s => honRun(honRun(honFrom(s), 9999, 6700) + 'ta', 6700);
+  // "the": from "that", worn down to da, with the case endings of its noun
+  const HON_THE = { '': 'da', ob: 'dam', of: 'das', in: 'dak', pl: 'dar', plob: 'dram', plof: 'dras', plin: 'drak' };
+  function honApply(word, rules, opts) {
+    const cap = !!word[0] && word[0] !== word[0].toLowerCase(), up = f => { f = f.replace(/\u02c8/g, ''); return cap && f ? f[0].toUpperCase() + f.slice(1) : f; }, steps = [];
+    let ws = word.trim().split(/ +/).map(honFrom); const sh = () => up(ws.join(' '));
+    rules.forEach((r, ri) => { if (opts.after != null && r.date != null && r.date <= opts.after) return;
+      const was = sh(); ws = ws.map(w => r.engine?.kind === 'hon' ? HON[r.engine.n - 1](w) : honOther(r, w)); if (sh() !== was) steps.push({ id: r.id, name: r.name, before: was, after: sh(), ri }); });
+    return { form: sh(), plain: sh(), steps, flags: {}, marked: ws.join(' ') };
+  }
+  function honOther(r, w) { if (!r.engine) return w; try { return show(KINDS[r.engine.kind](tokenize(w.replace(/\u02c8/g, '')), r.engine, {})); } catch (x) { return w; } }
+  KINDS.hon = toks => toks;
+  // stress: on the vowel after rr, otherwise on the long vowel, otherwise on the first; words that break this are listed with the language (as the place of the stressed vowel)
+  const HON_LITTLE = /^(d|da|dam|das|dak|dar|dram|dras|drak|kha|xa|fe|fin)$/;
+  const honStress = w => { let m = /rr(?=[ieaouy])/.exec(w); if (m) return m.index + 2; m = /[ieaouy]\u02d0/.exec(w); if (m) return m.index; m = /ue/.exec(w); if (m) return m.index; return w.search(/[ieaouy]/); };
+  function honIpa(w, stress) {
+    w = w.replace(/[-\u2019]/g, ''); const n = (w.replace(/ue/g, 'e').match(/[ieaouy]/g) || []).length;
+    if (n > 1 && !HON_LITTLE.test(w)) { const v = stress && stress[w] != null ? stress[w] : honStress(w), on = /(rr|[ptkbdgfv\u03b8\u00f0sxz\u00e7][rl]|[^ieaouy\u02d0])?$/.exec(w.slice(0, v)), i = /[ieaouy]/.test(w.slice(0, v)) ? on.index : 0; w = w.slice(0, i) + '\u02c8' + w.slice(i); }
+    return w.replace(/rr|r/g, m => m === 'rr' ? 'r' : '\u027e').replace(/ue/g, 'we').replace(/g/g, '\u0261');
+  }
+  const hnDerive = (w, b) => { const l = w.split(' '); let x = l.pop(); if (b === 'osa' && hnR('\u02c8[^\u02c8' + HnS + ']*' + HnV + HnK + '$', '').test(honBack1(x))) x = x.replace(hnR('(' + HnV + ')(' + HnK + ')$', ''), (m, a, c) => ({ e: 'ei', o: 'ou', '\u0254': 'au' }[a] || a + '\u02d0') + c);
+    l.push(b === 'osa' ? x.replace(hnR(HnV + '$', ''), '') + 'osa' : x + { rika: 'rika', caus: 'garajl\u0254s' }[b]); return l.join(' '); };
+  const honMany = (f, s) => { const l = s.split(' '), x = l.pop(); return [...l.map(honForm), f(x)].join(' '); };
+  const honThe = (k, f) => { const t = HON_THE[k]; return t === 'da' && /^\u02c8?[ieaouy]/.test(f) ? 'd\u2019' + f : t + ' ' + f; };
+  function honParadigm(lang, src, cls) {
+    if (!src) return null; src = src.replace(/[-=]/g, ''); const slots = [], forms = {}, F = { fold: true };
+    const put = (group, r, c, f, x) => { f = f.replace(/\u02c8/g, ''); const id = [group, r, c].filter(Boolean).join('|'); slots.push(Object.assign({ id, group, row: r, col: c, label: [r, c, group].filter(Boolean).join(', ').toLowerCase() }, x)); forms[id] = f; };
+    let note = ''; const N = (c, pl) => honMany(x => honNoun(x, c, pl), src);
+    if (cls === 'noun') {
+      [['Plain', ''], ['Of, to', 'of'], ['In, on, with', 'in']].forEach(([r, c]) => { put('', r, 'One', N(c)); put('', r, 'Many', N(c, 1)); });
+      [['Plain', ''], ['Object', 'ob'], ['Of, to', 'of'], ['In, on, with', 'in']].forEach(([r, c]) => { put('With \u201cthe\u201d', r, 'One', honThe(c, N(''))); put('With \u201cthe\u201d', r, 'Many', honThe('pl' + c, N('', 1))); });
+      note = '\u201cThe\u201d carries the endings. Without it the noun does so itself, and has no form for the object. \u201cA\u201d is f\u012bn, and does not change.';
+    } else if (cls === 'verb') {
+      const now = honMany(honForm, src), past = honMany(honPast, src), have = 'ge\u02d0\u00f0u', not = 'fe ';
+      [['Now', now], ['Past', past], ['Has done', have + ' \u2026 ' + past], ['Will', 'xa ' + now]].forEach(([r, f]) => { put('', r, 'Plain', f); put('', r, 'Not', not + f); });
+      put('', 'Is done (passive)', 'Plain', 'kurru\u02d0do ' + past);
+      if (!/(osa|rika|garajl\u0254s)$/.test(src)) { const X = 'Made from the verb'; [['The doing of it', 'osa'], ['The one who does it', 'rika'], ['Make someone do it', 'caus']].forEach(([r, k]) => put(X, r, 'Now', honMany(honForm, hnDerive(src, k)), F)); }
+      note = 'The same for every person. The verb stands second in the sentence, and the past form goes to the end after \u201chave\u201d.';
+    } else return null;
+    return { slots, forms, frames: [], note, gendered: false, hv: true };
+  }
+  // end of Honeywinian Oldtongue
   // cluster guard: a vowel loss is cancelled if it leaves a consonant cluster the language cannot say
   const SONR = c => /[jw]/.test(c) ? 4 : /[rl]/.test(c) ? 3 : /[mn\u014b]/.test(c) ? 2 : /[v\u00f0z\u0263]/.test(c) ? 1 : 0;
   const STOPS = new Set(['p','t','k','b','d','g']);
@@ -3599,6 +3781,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     if (rules.some(r => r.engine && r.engine.kind === 'pnt')) return pntApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'oan')) return oanApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'wot')) return wotApply(word, rules, opts);
+    if (rules.some(r => r.engine && r.engine.kind === 'hon')) return honApply(word, rules, opts);
     // an open compound (words written apart): each word goes through the changes on its own
     if (/ /.test(word.trim())) {
       const ws = word.trim().split(/ +/), rs = ws.map(w => apply(w, rules, opts));
@@ -3645,6 +3828,7 @@ details.trsent[open]>summary{margin-bottom:8px}
   const PUNCT = /^([^\p{L}]*)(.*?)([^\p{L}\u0304\u0325\u030a]*)$/u;
   function ipaWord(w, sys, suffix, stress) {
     w = w.normalize('NFC').toLowerCase();
+    if (/^(pe|pw|pyk|oe|ow|ods|fs|sal|ork|okk|har|tyd)$/.test(sys)) w = w.replace(/\u01d6/g, '\u0233').replace(/\u00fc/g, 'y').replace(/\u022b/g, '\u00f8\u0304').replace(/\u00f6/g, '\u00f8').replace(/\u01e3/g, '\u00e6\u0304');
     if (sys === 'gm') return gmIpa(w);
     if (sys === 'hv') return hvIpa(w, stress && stress[w] === 'f');
     if (sys === 'ast' || sys === 'yun') return astIpa(w, stress && stress[w] === 'f');
@@ -3654,6 +3838,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     if (sys === 'mtn') return mtnIpa(w);
     if (sys === 'ltr') return ltrIpa(w);
     if (sys === 'wot') return wotIpa(w, stress);
+    if (sys === 'hon') return honIpa(w, stress);
     if (sys === 'blk') return blkIpa(w);
     if (sys === 'lpo') return lpoIpa(w);
     if (sys === 'sto') return stoIpa(w);
@@ -3686,7 +3871,7 @@ details.trsent[open]>summary{margin-bottom:8px}
       return stressAfterPrefix ? 'ha\u02c8' + w.slice(2) : '\u02c8' + w;
     }
     w = w.replace(/-/g, '');
-    if (sys !== 'pn') w = w.replace(/kh/g, 'x');
+    if (sys !== 'pn' && sys !== 'oe') w = w.replace(/kh/g, 'x');
     w = w.replace(/\u0101/g, 'a\u02d0').replace(/\u0113/g, 'e\u02d0').replace(/\u012b/g, 'i\u02d0').replace(/\u014d/g, 'o\u02d0').replace(/\u016b/g, 'u\u02d0').replace(/\u0233/g, 'y\u02d0').replace(/\u0304/g, '\u02d0');
     w = w.replace(/au/g, 'au\u032f').replace(/ei/g, 'ei\u032f').replace(/\u00f8y/g, '\u00f8y\u032f');
     w = w.replace(/([bcdfghjklmnprstvwxz\u00f0\u03b8])\1/g, '$1\u02d0');
@@ -3767,6 +3952,8 @@ details.trsent[open]>summary{margin-bottom:8px}
     // North-East Coastal Norteric: as East Coastal; \u0137, \u0123 are the palatal stops [c], [\u025f]
     // Old Dreadish: as North-East Coastal Norteric (ç, ɲ, ʎ, ʒ and the nasal vowels are already IPA)
     if (sys === 'drd') sys = 'nec';
+    // Old Bitish: plain a e o (no long vowels); au, eu, ou (from l) are diphthongs; the future hə- is unstressed
+    if (sys === 'bit') { w = w.replace(/([aeo])u(?![aeiou\u0259])/g, '$1u\u032f'); if (/^h\u0259./.test(w)) return 'h\u0259\u02c8' + w.slice(2); return '\u02c8' + w; }
     if (sys === 'nec') { w = w.replace(/\u0137/g, 'c').replace(/\u0123/g, '\u025f'); sys = 'ecn'; }
     if (sys === 'ecn') { w = w.replace(/\u0159/g, 'r\u031d'); sys = 'cn'; }
     if (sys === 'cn') { w = w.replace(/a(?!\u02d0?r)/g, '\u00e6').replace(/e(?!\u02d0)/g, '\u025b').replace(/o/g, '\u0254'); if (/^h\u0259./.test(w)) return 'h\u0259\u02c8' + w.slice(2); }
@@ -4021,84 +4208,93 @@ details.trsent[open]>summary{margin-bottom:8px}
     } else return null;
     return { slots, forms, frames: [], note, gendered: false, hv: true };
   }
-  const ROMAN = {
-    // Western Oldtongue: like Late Proto-Oldtongue, with doubled kh and th written kkh and tth
-    wot: [['-',''],['xx','kkh'],['\u03b8\u03b8','tth'],['\u014bk','nk'],['\u014bg','ng'],['\u014b','ng'],['x','kh'],['\u03b8','th'],['\u0254','\u00f2'],['j','y'],['\u02d0','\u0304']],
-    // Blackwater: ’ for the pop, gh and kh for the rasp; ɔ, θ, ʷ only in the older stages
-    blk: [['-',''],['t\u026c','tl'],['t\u0283','ch'],['\u0283','sh'],['\u014bk','nk'],['\u014bg','ng'],['\u014b','ng'],['x','kh'],['\u03b8','th'],['\u0263','gh'],['\u02b7','w'],['\u02bc','\u2019'],['\u0254','\u00f2'],['j','y'],['d\u0292','j'],['\u02d0','\u0304']],
-    // Late Aquiline: dj for the j of judge; ty and gy only in the older stages
-    lpo: [['-',''],['c','ty'],['t\u0283','ch'],['\u0283','sh'],['\u014bk','nk'],['\u014bg','ng'],['\u014b','ng'],['\u025f','gy'],['x','kh'],['\u03b8','th'],['\u0263','gh'],['\u025b','\u00e8'],['\u0254','\u00f2'],['j','y'],['d\u0292','dj'],['\u0292','zh'],['\u02d0','\u0304']],
-    // Late Tridentine: ty gy ny ly for the consonants said with the middle of the tongue
-    ltr: [['-',''],['c','ty'],['t\u0283','ch'],['d\u0292','dzh'],['\u0283','sh'],['\u0292','zh'],['\u014bk','nk'],['\u014b\u025f','ngy'],['\u014bg','ng'],['\u014b','ng'],['\u0272','ny'],['\u028e','ly'],['\u025f','gy'],['x','kh'],['\u02b7','w'],['\u03b8','th'],['\u0263','gh'],['\u00e6\u02d0','\u01df'],['\u00e6','\u00e4'],['\u0254','\u00f2'],['j','y'],['\u02d0','\u0304']],
-    // Stormish: aw for the long open o, ò for the short one, gh for the soft g
-    sto: [['-',''],['\u0254\u02d0','aw'],['\u014bg','ng'],['\u014b','ng'],['\u0283','sh'],['x','kh'],['\u0263','gh'],['j','y'],['\u0259','e'],['\u0254','\u00f2'],['\u02d0','\u0304']],
-    // Early Mountain: ü ö for the fronted vowels, doubled letters for the long consonants
-    mtn: [['-',''],['tt\u0283','tch'],['\u0283\u0283','ssh'],['xx','kkh'],['\u03b8\u03b8','tth'],['\u026c\u026c','llh'],['\u014b\u014b','nng'],['\u014bk','nk'],['\u014bg','ngg'],['t\u0283','ch'],['\u0283','sh'],['x','kh'],['\u03b8','th'],['\u00f0','dh'],['\u026c','lh'],['\u014b','ng'],['y\u02d0','\u01d6'],['\u00f8\u02d0','\u022b'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u02d0','\u0304']],
-    // Early Valic writes like Riverland, with a line over the long vowel; Valic adds ch, sh, zh, ts, ny
-    vlb: [['\u02d0','\u0304'],['k\u02b7','kw'],['\u03b8','th'],['\u014b','ng'],['x','kh'],['j','y'],['-','']],
-    val: [['-',''],['\u02d0','\u0304'],['j','y'],['t\u0283','ch'],['d\u0292','j'],['\u0283','sh'],['\u0292','zh'],['\u014b','n'],['\u0272','ny'],['\u028e','ly'],['k\u02b7','kw'],['\u03b8','th'],['x','kh'],['\u026a','\u012d'],['\u028a','\u016d']],
-    // Dornic: ch, sh, ng, ny, ly, y; the rest are the sounds of its earlier stages
-    dor: [['-',''],['\u02d0','\u0304'],['j','y'],['t\u0283','ch'],['d\u0292','dj'],['\u0283','sh'],['\u0292','zh'],['\u014b','ng'],['\u0272','ny'],['\u028e','ly'],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['\u0254','\u00f2']],
-    po: [['j','y'],['\u03b8','th'],['\u0283','sh'],['\u014b','ng'],['\u025b','\u00e8'],['\u0254','\u00f2'],['x','kh'],['-','']],
-    pot: [['\u03b8','th'],['\u014b','ng'],['\u0254','\u00f2'],['x','kh'],['j','y'],['-','']],
-    epot: [['\u03b8','th'],['\u014b','ng'],['\u0254','\u00f2'],['x','kh'],['j','y'],['-','']],
-    riv: [['k\u02b7','kw'],['\u03b8','th'],['\u014b','ng'],['\u0254','\u00f2'],['x','kh'],['j','y'],['-','']],
-    tri: [['j','y'],['k\u02b7','kw'],['\u03b8','th'],['\u0263','gh'],['\u014b','ng'],['\u0254','\u00f2'],['x','kh'],['-','']],
-    pe: [['-',''],['kh','x'],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
-    sub: [['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
-    pn: [['-',''],['\u03b8','th'],['x','kh'],['j','y']],
-    wn: [['-',''],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
-    // West Woodish: as West Norteric, with the voiceless l and m (WW2) written lh, mh
-    // Old Rillish: ɬ is written ł, r̥ is written rh; long vowels keep their macron
-    ril: [['-',''],['\u026c','\u0142'],['r\u0325','rh'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
-    // Central Norteric: a slender consonant before \u0259 is written with i after it (hak\u0259n\u02b2\u0259s \u2192 hak\u0259ni\u0259s); before i and e it is not marked
-    cn: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y']],
-    inl: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
-    gia: [['-',''],['t\u0283','tch'],['d\u0292','dj'],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y'],['\u0283','sh'],['\u00e7','ch']],
-    // Crannogish: spelled like Gerna Mohr (lh, rh, hw, hy, sh, ch, j, ny, y, ' for the glottal stop)
-    crn: [['-',''],['\u026c','lh'],['r\u0325','rh'],['\u028d','hw'],['j\u030a','hy'],['j','y'],['t\u0283','ch'],['d\u0292','j'],['\u0283','sh'],['\u0272','ny'],['\u014b','ng'],['\u0294',"'"],['\u00f0','dh'],['\u03b8','th'],['x','kh']],
-    ewo: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u026c','lh'],['r\u0325','rh'],['m\u0325','mh'],['n\u0325','nh'],['\u00e7','ch'],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
-    eil: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y'],['\u0283','sh'],['\u00e7','ch']],
-    wil: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
-    // East Coastal Norteric: as Central Norteric, with \u0283 sh, t\u0283 ch and d\u0292 j (written j only after the old j has become y); \u0159 stays \u0159
-    // North-East Coastal Norteric: as East Coastal; the palatal stops \u0137, \u0123 stay as written
-    drd: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y'],['t\u0283','ch'],['d\u0292','j'],['\u0283','sh'],['\u0292','zh'],['\u0272','\u00f1'],['\u028e','ly']],
-    nec: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y'],['t\u0283','ch'],['d\u0292','j'],['\u0283','sh']],
-    // Old Winterish: the front rounded vowels y, \u0233 are written \u00fc, \u01d6 (before the old j becomes y); \u00f0 dh, \u0263 gh
-    owi: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u0233','\u01d6'],['y','\u00fc'],['\u03b8','th'],['\u00f0','dh'],['\u0263','gh'],['x','kh'],['j','y']],
-    ecn: [['-',''],['\u02b2\u0259','i\u0259'],['\u02b2',''],['\u03b8','th'],['x','kh'],['j','y'],['t\u0283','ch'],['d\u0292','j'],['\u0283','sh']],
-    sho: [['-',''],['\u026c','lh'],['\u014b','ng'],['\u0283','sh'],['c','\u00e7'],['\u025f','\u0123'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
-    kwo: [['-',''],['r\u0325','rh'],['\u00e7','ch'],['\u026c','lh'],['m\u0325','mh'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
-    wwo: [['-',''],['\u026c','lh'],['m\u0325','mh'],['\u00f0','dh'],['\u0263','gh'],['\u03b8\u03b8','tth'],['xx','kkh'],['\u03b8','th'],['x','kh'],['j','y']],
-    ow: [['-',''],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u00f0','dh']],
-    sal: [['-',''],['kh','x'],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
-    ork: [['-',''],['kh','x'],['xx','kkh'],['\u0283\u0283','ssh'],['\u00f0\u00f0','ddh'],['\u03b8\u03b8','tth'],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u0283','sh'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
-    ods: [['-',''],['kh','x'],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
-    har: [['-',''],['kh','x'],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u0283','sh'],['\u03b8','th'],['\u00f0','dh'],['x','kh']],
-    tyd: [['-',''],['kh','x'],['\u0251','\u00e2'],['\u026b','\u0142'],['\u03c7\u03c7','qqh'],['\u03c7','qh'],['\u025b','e'],['j','y'],['\u0283','sh'],['\u03b8','th'],['\u00f0','dh'],['xx','kkh'],['x','kh']],
-    oe: [['-',''],['kh','h'],['\u00f8\u0304','\u022b'],['\u0233','\u01d6'],['y','\u00fc'],['\u00f8','\u00f6'],['j','y'],['\u03b8','th'],['\u00f0','dh']],
-  };
-  function romanWord(w, sys, suffix) {
-    w = w.normalize('NFC');
-    if (sys === 'gm') return w.replace(/=/g, '');
-    if (sys === 'hv' || sys === 'lva' || sys === 'esa' || sys === 'pnt' || sys === 'ast' || sys === 'yun' || sys === 'mee' || sys === 'ogh' || sys === 'oan' || sys === 'dot' || sys === 'ppl' || sys === 'lhz') return w;
-    const cap = w[0] && w[0] !== w[0].toLowerCase();
-    w = w.toLowerCase();
-    // [\u0263]: g between vowels in Proto-Eldwykish and Proto-Wykish is romanised gh
-    if (sys === 'pe' || sys === 'sal') w = w.replace(/-/g, '').normalize('NFD').replace(/([aeiouy\u00f8\u0304\u0303])g(?=[aeiouy\u00f8])/gu, '$1gh').normalize('NFC');
-    if (sys === 'ork' || sys === 'okk') w = w.replace(/-/g, '').normalize('NFD').replace(/([aeiouy\u00f8\u00e6\u0304])g(?=[aeiouy\u00f8\u00e6])/gu, '$1gh').normalize('NFC');
-    if (sys === 'tyd') w = w.replace(/-/g, '').normalize('NFD').replace(/([aeiouy\u00f8\u00e6\u0251\u025b\u0304])g(?=[aeiouy\u00f8\u00e6\u0251\u025b])/gu, '$1gh').normalize('NFC');
-    // the reduced vowel [\u0259] is romanised \u0259, as in the IPA: in Proto-Orkish every short e but one in the stressed first syllable, in Old Orkish every short e
-    if (sys === 'ork' || sys === 'okk' || sys === 'har' || sys === 'tyd') {
-      w = w.normalize('NFD');
-      const fv = (sys === 'ork' || sys === 'har' || sys === 'tyd') && !suffix ? w.search(/[aeiouy\u00f8\u00e6\u0251\u025b]/) : -1;
-      w = w.replace(/e(?![\u0304i])/g, (m, i) => i === fv ? 'e' : '\u0259');
+  // ---------- the shared romanisation (user's decisions, 2026-12-28): one spelling for each sound, the same in every language ----------
+  // The spelling is worked out from the IPA of the word, so a sound can only ever have one spelling.
+  const RO_C = { 'c': 'k\u0327', '\u025f': 'g\u0327', '\u0294': '\u02bb', '\u014b': 'ng', '\u0272': 'n\u0303', '\u0274': 'n\u0323', '\u03b8': 'th', '\u00f0': 'dh', '\u0283': 'sh', '\u0292': 'zh', '\u00e7': 'c\u0327',
+    'x': 'kh', '\u0263': 'gh', '\u03c7': 'qh', '\u0127': 'h\u0323', '\u0295': '\u02bf', 't\u0283': 'ch', 'd\u0292': 'j', 't\u026c': 't\u0142', '\u028e': 'ly', '\u026c': '\u0142', '\u026b': '\u026b', '\u026e': 'zlh',
+    '\u027e': 'r', '\u0281': 'r\u0323', 'r\u031d': 'r\u030c', 'j': 'y', 'r\u0325': 'rh', '\u027e\u0325': 'hr', 'l\u0325': 'hl', 'm\u0325': 'mh', 'n\u0325': 'nh', '\u028d': 'hw', 'w\u0325': 'hw', 'j\u030a': 'hy', 'r\u0329': 'r\u0329', 'l\u0329': 'l\u0329', 'n\u0329': 'n\u0329', 'm\u0329': 'm\u0329' };
+  const RO_V = { 'y': 'u\u0308', '\u00f8': 'o\u0308', '\u025b': 'e\u0300', '\u0254': 'o\u0300', '\u0251': 'a\u0302', '\u026a': 'i\u0306', '\u028a': 'u\u0306' };
+  const RO_VOW = 'aeiouy\u00f8\u0153\u00e6\u0251\u0254\u025b\u0259\u0268\u026a\u028a';
+  // long consonants double the first letter (kkh, ggh, ddh, ssh); ch is tch
+  const RO_LONG = g => g === 'ch' ? 'tch' : g === 'ch\u02bc' ? 'tch\u02bc' : g[0] + g;
+  const RO_DI = ['nng','ng','tth','th','ddh','dh','ssh','sh','zzh','zh','kkh','kh','ggh','gh','tch','ch','qqh','qh','lly','ly','rrh','rh','nnh','nh','mmh','mh'];
+  const RO_HD = { gm: ['hl','hr','hw','hy'], crn: ['hw','hy'], oan: ['hl','hw'] };
+  const roCut = (s, di) => { const o = []; for (let i = 0; i < s.length;) { const d = di.find(x => s.startsWith(x, i)); o.push(d || s[i]); i += (d || s[i]).length; } return o; };
+  function romanIpa(ipa, sys, hv, acute, seen) {
+    // languages with both a rolled and a tapped r write the rolled one rr
+    const trill = /^(dor|dot|ppl|hon)$/.test(sys), s = ipa.normalize('NFD').replace(/c\u0327/g, '\u00e7').replace(/\u0261/g, 'g').replace(/[\u0301\u0302]/g, ''), T = [];
+    let st = false;
+    for (let i = 0; i < s.length;) {
+      let c = s[i++];
+      if (c === '\u02c8' || c === '\u02cc') { if (c === '\u02c8') st = true; continue; }
+      if (RO_VOW.includes(c)) {
+        let long = false, tilde = '', off = false;
+        while (i < s.length && /[\u02d0\u0303\u032f\u0304]/.test(s[i])) { if (s[i] === '\u0303') tilde = '\u0303'; else if (s[i] === '\u032f') off = true; else long = true; i++; }
+        const p = T[T.length - 1];
+        // the weak half of a glide is plain i or u
+        if (/[\u026a\u028a]/.test(c) && p && p.v && sys !== 'gm' && (off || (c === '\u026a' ? 'e' : 'o') === p.b)) { T.push({ v: c === '\u026a' ? 'i' : 'u', b: c, off: true, long }); continue; }
+        // [i\u0259 u\u0259] are written i\u0259, u\u0259; a slender consonant before \u0259 is marked with y
+        const g = hv && c === 'y' ? 'y' : RO_V[c] || c;
+        T.push({ v: g, b: c, long, tilde, st: st && !off, off }); if (!off) st = false; continue;
+      }
+      if (!/[\p{L}]/u.test(c)) { T.push({ x: c }); continue; }
+      let pre = '', po = '', long = false, sl = false;
+      if (c === '\u02b0' && /[ptkc]/.test(s[i] || '')) { pre = 'h'; c = s[i++]; }
+      if (sys !== 'po' && ((c === 't' && /[\u0283\u026c]/.test(s[i] || '')) || (c === 'd' && s[i] === '\u0292'))) c += s[i++];
+      while (i < s.length && /[\u0325\u030a\u031d\u0329]/.test(s[i])) c += s[i++];
+      while (i < s.length && /[\u02d0\u02b0\u02b7\u02b2\u02bc]/.test(s[i])) {
+        if (s[i] === '\u02b0' && /^(sho|obw)$/.test(sys)) break;
+        const m = s[i++]; if (m === '\u02d0') long = true; else if (m === '\u02b2') sl = true; else po += m === '\u02b0' ? "'h" : m === '\u02b7' ? 'w' : '\u02bc';
+      }
+      const key = pre + c + po, p = T[T.length - 1];
+      if (p && p.c && p.key === key) { p.long = true; p.sl = p.sl || sl; continue; }
+      if (p && p.c && p.long && p.key === c[0] && c.length === 2 && /[\u0283\u0292]/.test(c[1])) { p.key = key; p.g = RO_C[c] + po; p.sl = sl; continue; }
+      if (p && p.c && p.key === c[0] && /^(t\u0283|d\u0292)$/.test(c)) { p.key = key; p.g = RO_C[c] + po; p.long = true; p.sl = sl; continue; }
+      if (p && p.c && p.long && /^[td]$/.test(p.key) && c === (p.key === 't' ? '\u0283' : '\u0292')) { p.key += c; p.g = RO_C[p.key]; p.sl = sl; continue; }
+      let g = RO_C[c] || c;
+      if (c === 'c' && !/^(sho|nec|drd|ltr|wot)$/.test(sys)) g = 'c'; // an English word left in a sentence
+      if (hv && c === '\u028e') g = 'lj'; // High Valyrian keeps y for its vowel, so ly would be two sounds there
+      if (c === 'r' && trill) g = 'rr';
+      T.push({ c: pre + g + po, key, g: pre + g + po, long: long, sl });
     }
-    // Riverland Oldtongue: h after t, s, k, \u03b8 or x is written 'h, to keep it apart from th, sh and kh
-    if (sys === 'riv' || sys === 'vlb' || sys === 'pot' || sys === 'epot') w = w.replace(/-/g, '').replace(/([tsk\u03b8x])h/g, "$1'h");
-    for (const [a, b] of ROMAN[sys] || []) w = w.split(a).join(b);
-    w = w.normalize('NFC');
-    return cap ? w[0].toUpperCase() + w.slice(1) : w;
+    const di = RO_DI.concat(RO_HD[sys] || []).sort((a, b) => b.length - a.length);
+    if (seen) T.forEach(t => { if (t.x) return; const s = t.v ? t.b : t.key.replace("'h", '\u02b0').replace(/^h(?=[ptkc])/, '\u02b0').replace(/(.)w$/, '$1\u02b7'); if (s && !(t.off && /[iu\u026a\u028a]/.test(t.b))) seen.push([s, t.v || t.g, t.long]); });
+    let out = '', last = null;
+    T.forEach((t, k) => {
+      let g;
+      if (t.v) {
+        g = t.v + (t.long ? '\u0304' : '') + (t.tilde || '') + (acute && t.st ? '\u0301' : ''); last = null;
+      } else if (t.c) {
+        g = t.long && t.g !== 'rr' ? RO_LONG(t.g) : t.g;
+        // an apostrophe keeps apart two sounds that would read as one: t'h, s'h, k'h, n'g
+        if (last && roCut(last + g, di).join('|') !== roCut(last, di).concat(roCut(g, di)).join('|')) out += "'";
+        last = g;
+        const n = T[k + 1]; if (t.sl && n && n.b === '\u0259') { g += 'y'; last = null; }
+      } else { g = t.x; last = null; }
+      out += g;
+    });
+    return out.normalize('NFC');
+  }
+  function romanWord(w, lang, suffix) {
+    const sys = lang.writing.ipaRules; w = w.normalize('NFC');
+    const one = (x, sf) => {
+      if (!x) return x;
+      const cap = x[0] !== x[0].toLowerCase(), nf = x.normalize('NFD'), acute = /\u0301/.test(nf) || (sys === 'lhz' && /\u0302/.test(nf));
+      let r = romanIpa(ipaWord(x, sys, sf, lang.writing.stress), sys, lang.id === 'hv', acute);
+      if (acute && !/\u0301/.test(r.normalize('NFD'))) { const m = /[aeiou\u00e6\u0259\u0268\u0153]/.exec(r.normalize('NFD')); if (m) { const q = r.normalize('NFD').replace(/^([^aeiou\u00e6\u0259\u0268\u0153]*[aeiou\u00e6\u0259\u0268\u0153][\u0300-\u036f]*)/, '$1\u0301'); r = q.normalize('NFC'); } }
+      if (cap) r = r.replace(/\p{L}/u, m => /[\u02bb\u02bf]/.test(m) ? m : m.toUpperCase()).replace(/^([\u02bb\u02bf])(\p{L})/u, (m, a, b) => a + b.toUpperCase());
+      return r;
+    };
+    // Valyrian and Dothraki words run together with \u2019: the mark stays after the same sound
+    const el = /^(ast|yun|mee|dot|hon)$/.test(sys) && /^([^aeiou\u2019']+)(\u2019|')(?=.)/i.exec(w);
+    if (el && !/-/.test(w)) {
+      const n = el[1].match(/sh|zh|th|dh|kh|gh|ch|dj|./gi).length, r = one(w, suffix), cs = roCut(r.toLowerCase(), RO_DI); let len = 0;
+      for (let k = 0; k < n && k < cs.length; k++) len += cs[k].length;
+      return r.slice(0, len) + '\u2019' + r.slice(len);
+    }
+    // names and compounds written with a hyphen keep it where the stored form is already a spelling
+    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|dot|ppl|lhz|lva|esa|pnt)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
+    return one(w, suffix);
   }
   function mapWords(text, fn) {
     // English in brackets, e.g. "(dative + possessive)" in a grammar table, is shown as written
@@ -4111,7 +4307,8 @@ details.trsent[open]>summary{margin-bottom:8px}
   }
   const writing = {
     ipa: (text, lang) => '[' + mapWords(text, (w, sf) => ipaWord(w, lang.writing.ipaRules, sf, lang.writing.stress)).replace(/[.!?,]/g, '').trim() + ']',
-    roman: (text, lang) => mapWords(text, (w, sf) => romanWord(w, lang.writing.romanRules, sf)),
+    spelled: (text, lang) => { const o = []; mapWords(text, (w, sf) => { romanIpa(ipaWord(w.normalize('NFC'), lang.writing.ipaRules, sf, lang.writing.stress), lang.writing.ipaRules, lang.id === 'hv', false, o); return w; }); return o; },
+    roman: (text, lang) => mapWords(text, (w, sf) => romanWord(w, lang, sf)),
   };
 
   // ---------- grammar: build a paradigm ----------
@@ -4180,6 +4377,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     if (M.engine === 'mtn') return mtnParadigm(lang, base, cls);
     if (M.engine === 'ltr') return ltrParadigm(lang, base, cls);
     if (M.engine === 'wot') return wotParadigm(lang, base, cls);
+    if (M.engine === 'hon') return honParadigm(lang, base, cls);
     if (M.engine === 'blk') return blkParadigm(lang, base, cls);
     if (M.engine === 'lpo') return lpoParadigm(lang, base, cls);
     if (M.engine === 'sto') return stoParadigm(lang, base, cls);
@@ -4430,7 +4628,7 @@ const genName = g => GEN[g]+(g==='ani'||g==='ina'?'':g==='liv'||g==='lfl'?' clas
 // a language that split the common gender (Proto-Orkish G1): women and female animals and nouns in -a are feminine, the rest masculine
 const kidGender=(k,s,form)=>{ if(!s.gender) return undefined; let p=L[k.id]; while(p&&!p.genderSplit) p=L[p.parent]; if(!p||s.gender!=='c') return s.gender; const g=(s.gloss||'').split(/[;(]/)[0]; if(/\b(woman|wife|mother|daughter|sister|widow|mare|cow|queen|girl|maiden|bride)\b/i.test(g)) return 'f'; if(/\b(man|father|grandfather|son|grandson|brother|king|lord|bull|boar|stag|husband|leader|ancestor|chief)\b/i.test(g)||/\+rika$/.test(s.structure||'')) return 'm'; return /a$/.test((form||'').replace(/[-+=]/g,''))?'f':'m'; };
 const fold = s => String(s||'').normalize('NFD').replace(/[̀-ͯʿʔ]/g,'').toLowerCase();
-const LOOSE=[['þ','th'],['œ','oe'],['θ','th'],['ð','dh'],['ʃ','sh'],['ŋ','ng'],['ɣ','gh'],['x','kh'],['j','y'],['ɛ','e'],['ə','e'],['ɔ','o'],['ø','o'],['ː',''],['ˈ',''],['[',''],[']','']];
+const LOOSE=[['ʻ',''],['ʼ',''],['’',''],["'",''],['æ','a'],['ł','l'],['ɫ','l'],['ɬ','l'],['ɮ','zlh'],['ɲ','n'],['ʎ','ly'],['ʒ','zh'],['ʔ',''],['ɾ','r'],['ʁ','r'],['ɑ','a'],['χ','qh'],['ʕ',''],['ʿ',''],['þ','th'],['œ','oe'],['θ','th'],['ð','dh'],['ʃ','sh'],['ŋ','ng'],['ɣ','gh'],['x','kh'],['j','y'],['ɛ','e'],['ə','e'],['ɔ','o'],['ø','o'],['ː',''],['ˈ',''],['[',''],[']','']];
 const loose = s => LOOSE.reduce((a,[f,t])=>a.split(f).join(t),fold(s));
 const keyOf = id => encodeURIComponent(id).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()).replace(/%/g,'~');
 const idOf = k => {try{return decodeURIComponent(k.replace(/~/g,'%'))}catch(x){return ''}};
@@ -4451,9 +4649,10 @@ function fmt(k,t,other){
  return m==='ipa'?W.ipa(t,k):W.roman(t,k);
 }
 const formOf = e => fmt(L[e.lang], e.form);
+const srcForm = et => { const k=D.languages.find(l=>l.name===et.source), f=String(et.sourceForm||''); return k?(f[0]==='*'?'*':'')+fmt(k,f.replace(/^\*/,'')):f; };
 // ⟦form⟧ or ⟦lang:form⟧ inside explanatory text is a word of that language: shown in romanisation or IPA, following the main switch
 const WF=/⟦(?:([a-z]+):)?([^⟧]+)⟧/g;
-const wfSpan=(lid)=>(_,l,t)=>{const k=L[l||lid]; const h=/^-/.test(t); let f=k?fmt(k,t):t; if(h) f=f.replace('ˈ',''); return `<span class="form">${esc(f)}</span>`;};
+const wfSpan=(lid)=>(_,l,t)=>{const k=L[l||lid]; const h=/^-/.test(t); let f=!k?t:t[0]==='/'&&k.writing?SoundEngine.writing.ipa(t.slice(1),k).replace(/ˈ/g,''):fmt(k,t); if(h) f=f.replace('ˈ',''); return `<span class="form">${esc(f)}</span>`;};
 const escW=(s,lid)=>esc(s).replace(WF,wfSpan(lid));
 const mdW=(s,lid)=>md(String(s??'').replace(WF,wfSpan(lid)));
 
@@ -4610,6 +4809,7 @@ KEYS.mtn={sym:["ü","ö","ā","ē","ī","ō","ū"],short:[["u:","ü"],["o:","ö"
 KEYS.sto={sym:["ò","ī","ē","ō","ū"]};
 KEYS.lpo={sym:["ī","ō","ū"],short:[["i:","ī"],["o:","ō"],["u:","ū"]]};
 KEYS.blk={sym:["’","ā","ī","ū"],short:[["a:","ā"],["i:","ī"],["u:","ū"]]};
+KEYS.hon={sym:["ü","ñ","ç","ā","ē","ī","ū","ǖ","’"],short:[["a:","ā"],["e:","ē"],["i:","ī"],["u:","ū"]]};
 KEYS.wot={sym:["ò","ā","ē","ī","ō","ū"],short:[["a:","ā"],["e:","ē"],["i:","ī"],["o:","ō"],["u:","ū"]]};
 KEYS.ltr={sym:["ä","ā","ē","ī","ō","ū","ǟ"],short:[["a:","ä"]]};
 KEYS.val={sym:["ā","ē","ī","ō","ū"],short:[["a:","ā"],["e:","ē"],["i:","ī"],["o:","ō"],["u:","ū"]]};
@@ -4864,15 +5064,15 @@ function wordView(id,q){
  const e=E[id]; if(!e) return `<section class="block"><p class="empty" style="margin:0">This word no longer exists. It may have been deleted.</p></section>`;
  const lang=L[e.lang], root=rootOf(e), et=e.etymology||{};
  const src=et.fromId&&E[et.fromId];
- const how=src?`${{inherited:'Inherited from',loan:'Borrowed from',derived:'Derived from'}[et.type]||'From'} ${esc(L[src.lang].name)} <a class="form" href="${wordHref(src)}">${esc(formOf(src))}</a>`:et.source?`Borrowed from ${esc(et.source)} <span class="form">${esc(et.sourceForm)}</span>`:et.type==='substrate-pattern'?'New in this language':e.early?`From ${esc(lang.fromStage||'an older stage')} <span class="form">${esc(e.early.replace(/-/g,''))}</span>`:root===e&&!kidsOf(e.id).length?'No recorded ancestor or descendants yet':lang.id==='ppl'?'The oldest known form of this word':'The oldest recorded form of this word';
+ const how=src?`${{inherited:'Inherited from',loan:'Borrowed from',derived:'Derived from'}[et.type]||'From'} ${esc(L[src.lang].name)} <a class="form" href="${wordHref(src)}">${esc(formOf(src))}</a>`:et.source?`Borrowed from ${esc(et.source)} <span class="form">${esc(srcForm(et))}</span>`:et.type==='substrate-pattern'?'New in this language':e.early?`From ${esc(lang.fromStage||'an older stage')} <span class="form">${esc(fmt(lang,e.early.replace(/-/g,'')))}</span>`:root===e&&!kidsOf(e.id).length?'No recorded ancestor or descendants yet':lang.id==='ppl'?'The oldest known form of this word':'The oldest recorded form of this word';
  const meta=[esc(lang.name),esc(posName(e.pos)),e.gender?genName(e.gender):'' ].filter(Boolean).join(' · ');
  return `<div><p class="crumb"><a href="#${lang.id}">${esc(lang.name)}</a> › word</p><div class="title-row"><h2 class="form-h">${esc(formOf(e))}</h2>${canEdit()?`<button type="button" class="btn sm ghost" data-act="edit-word" data-id="${esc(keyOf(e.id))}">Edit word</button>`:''}</div>${reviewReason(e)?`<p class="rvnote">In the review list: ${esc(REASON[reviewReason(e)][0].toLowerCase())}. ${canEdit()?`<button type="button" class="linkbtn" data-ok="${esc(keyOf(e.id))}">Mark as right</button>`:''}</p>`:''}
  ${lang.writing?`<p class="ety" style="margin:2px 0 0">${esc(fmt(lang,e.form,true))}</p>`:''}
  ${e.hc&&e.hc.prayer.form!==e.hc.preaching.form?`<p class="ety" style="margin:6px 0 0">Prayer register <span class="form">${esc(fmt(lang,e.hc.prayer.form))}</span> · preaching register <span class="form">${esc(fmt(lang,e.hc.preaching.form))}</span></p>`:''}${L[e.lang]?.registers?`<div style="margin-top:8px">${regSwitch(false)}</div>`:''}
- <p class="lede">${esc(e.gloss)}${e.archaic?' <span class="tag drift">archaic, out of everyday use</span>':''}${e.formal?' <span class="tag">formal speech</span>':''}</p><div class="meta"><span>${meta}</span>${e.use?`<span>${esc(e.use)}</span>`:''}${e.base?`<span>Base <b class="form">${esc(e.base)}</b></span>`:''}</div></div>
+ <p class="lede">${esc(e.gloss)}${e.archaic?' <span class="tag drift">archaic, out of everyday use</span>':''}${e.formal?' <span class="tag">formal speech</span>':''}</p><div class="meta"><span>${meta}</span>${e.use?`<span>${esc(e.use)}</span>`:''}${e.base?`<span>Base <b class="form">${esc(fmt(lang,e.base))}</b></span>`:''}</div></div>
  ${q?passageNote(e,q):''}
  ${e.ex?.length?`<section class="block"><h3>In use</h3>${e.ex.map(([a,b])=>`<p style="margin:0 0 8px"><span class="form">${esc(fmt(lang,a))}</span>${b?`<br><span class="ety">${esc(b)}</span>`:''}</p>`).join('')}</section>`:''}${formsHtml(e,q)}
- <section class="block"><h3>History</h3><p style="margin:0">${how}${src&&e.early?`. Its older form was <span class="form">${esc(e.early.replace(/-/g,''))}</span>`:''}${chIds(e).length?(src&&e.early?', which went':'')+' through these sound changes:':'.'}</p>${chIds(e).length?`<div class="chips">${changeList(e)}</div>`:''}${stepsHtml(e)}${e.notes?`<p class="ety" style="margin:8px 0 0">${escW(e.notes,e.lang)}</p>`:''}${sameWord(e)}</section>
+ <section class="block"><h3>History</h3><p style="margin:0">${how}${src&&e.early?`. Its older form was <span class="form">${esc(fmt(lang,e.early.replace(/-/g,'')))}</span>`:''}${chIds(e).length?(src&&e.early?', which went':'')+' through these sound changes:':'.'}</p>${chIds(e).length?`<div class="chips">${changeList(e)}</div>`:''}${stepsHtml(e)}${e.notes?`<p class="ety" style="margin:8px 0 0">${escW(e.notes,e.lang)}</p>`:''}${sameWord(e)}</section>
  ${famTree(e,root)}`;
 }
 
@@ -4938,7 +5138,7 @@ function etyHtml(e){
   if(src){
    const how = {inherited:'from',loan:'loan from',derived:'derived from'}[et.type]||'from';
    parts.push(`${how} ${esc(L[src.lang].name)} <a href="${wordHref(src)}" class="form">${esc(formOf(src))}</a>${chIds(e).length?` <span class="chg">(${chIds(e).length>1?'changes':'change'} ${esc(chIds(e).map(i=>scNo(e.lang,i)).join(', '))})</span>`:''}${et.loanDate!=null?` · borrowed ${bc(et.loanDate)}`:''}`);
-  } else if(et.source) parts.push(`loan from ${esc(et.source)} <span class="form">${esc(et.sourceForm)}</span>`);
+  } else if(et.source) parts.push(`loan from ${esc(et.source)} <span class="form">${esc(srcForm(et))}</span>`);
   else if(et.type==='substrate-pattern') parts.push('new in this language');
  }
  const kids=kidsOf(e.id);
@@ -4980,19 +5180,34 @@ function tablesHtml(l){
 }
 function secsHtml(l){
  const ks=SECT.filter(([k])=>l.sections?.[k]);
- const one=([k,n])=>`<section class="block"><h3>${n}</h3><div class="md">${mdW(l.sections[k],l.id)}</div></section>`;
+ const one=([k,n])=>`<section class="block"><h3>${n}</h3><div class="md">${mdW(l.sections[k],l.id)}</div>${k==='phonology'?spellKey(l):''}</section>`;
  const i=ks.findIndex(([k])=>k==='morphology');
  if(i<0) return ks.map(one).join('')+tablesHtml(l);
  return ks.slice(0,i+1).map(one).join('')+tablesHtml(l)+ks.slice(i+1).map(one).join('');
+}
+// how the sounds of a language are spelled: read off its own words, so it always matches them
+const SPK={};
+function spellKey(l){
+ if(!l.writing||!D.lexicon.some(e=>e.lang===l.id)) return '';
+ if(!SPK[l.id]||SPK[l.id].D!==D){
+  const W=SoundEngine.writing, m=new Map(); let dbl=false, mac=false, ap=false, sl=false;
+  for(const e of D.lexicon){ if(e.lang!==l.id||e.pos==='name') continue; let t,r; try{t=W.spelled(e.form,l); r=W.roman(e.form,l);}catch(err){continue;} if(/[̄]/.test(r.normalize('NFD'))) mac=true; if(/'/.test(r)) ap=true; if(/ʲː?ə/.test(W.ipa(e.form,l))) sl=true;
+   for(let [s,g,long] of t){ if(long&&!/^[aeiouyøœæɑɔɛəɨɪʊ]/.test(s)) dbl=true; if(s!==g&&!m.has(s)) m.set(s,g); } }
+  if(m.has('ɬ')) m.delete('tɬ'); if(l.id==='hv') m.set('y','y');
+  SPK[l.id]={D,m,dbl,mac,ap,sl};
+ }
+ const {m,dbl,mac,ap,sl}=SPK[l.id]; if(!m.size&&!dbl&&!mac) return '';
+ const notes=[sl?'y after a consonant and before ə marks that consonant as soft (slender), as in my for [mʲ]':'',mac?'a line over a vowel makes it long':'',dbl?'a long consonant is doubled (sh becomes ssh, ch becomes tch)':'',ap?'an apostrophe keeps two sounds apart that would read as one, as in t\'h':''].filter(Boolean).join('; ');
+ return `<div class="spk"><p><b>Spelling.</b> ${m.size?[...m].sort((a,b)=>a[1].localeCompare(b[1])).map(([s,g])=>`<span style="white-space:nowrap"><b class="form">${esc(g)}</b> [${esc(s)}]</span>`).join(' · ')+'. ':''}Every other letter has its IPA value${notes?'; '+esc(notes):''}. ${l.id==='hv'?'Elsewhere in the survey y is the sound of “yes” and [ʎ] is ly; High Valyrian keeps y for its rounded vowel, so it writes [ʎ] as lj.':'The spelling is the same in every language of the survey.'}</p></div>`;
 }
 function exHtml(l){
  const ex=l.examples||[]; if(!ex.length||!l.writing) return '';
  const W=SoundEngine.writing;
  return `<section class="block"><h3>Example sentences</h3>
  <div class="tbl"><table class="lex ex"><thead><tr><th>English</th><th>IPA</th><th>Romanisation</th></tr></thead><tbody>
- ${ex.map(x=>`<tr><td>${esc(x.en)}${x.label?`<div class="ety">${esc(x.label)}</div>`:''}</td><td class="ipa">${esc(W.ipa(regText(l.id,x.text),l))}</td><td class="f">${esc(W.roman(regText(l.id,x.text),l))}</td></tr>`).join('')}
+ ${ex.map(x=>`<tr><td>${esc(x.en)}${x.label?`<div class="ety">${escW(x.label,l.id)}</div>`:''}</td><td class="ipa">${esc(W.ipa(regText(l.id,x.text),l))}</td><td class="f">${esc(W.roman(regText(l.id,x.text),l))}</td></tr>`).join('')}
  </tbody></table></div>
- ${l.writing.romanProposed?'<p class="ety" style="margin:8px 0 0">Romanisation (proposed): θ th, ʃ sh, x kh, ŋ ng, ɛ è, ɔ ò; other letters as in the IPA.</p>':''}</section>`;
+</section>`;
 }
 // the dialects of one language (sisterOf names the best-known of them), and the same word in each
 const sisters=l=>{const r=l.sisterOf||l.id; return D.languages.filter(k=>k.id!==l.id&&(k.id===r||k.sisterOf===r));};
@@ -5293,7 +5508,7 @@ function wordEditor(e,opts={}){
  <div class="ed-b">
  <label class="fld"><span>Language</span><select id="f-lang" ${isNew?'':'disabled'}>${langs.map(l=>`<option value="${l.id}"${l.id===langId?' selected':''}>${esc(l.name)}</option>`).join('')}</select></label>
  <label class="fld"><span>Word, as written in your documents</span><input id="f-form" value="${esc(w.form)}" autocapitalize="off" spellcheck="false" required></label>
- <div class="symbar" id="f-sym"></div><p class="ety" id="f-hint" style="margin:4px 0 0"></p>
+ <p class="ety" id="f-shown" style="margin:4px 0 0"></p><div class="symbar" id="f-sym"></div><p class="ety" id="f-hint" style="margin:4px 0 0"></p>
  <div class="fld-row">
   <label class="fld"><span>Origin</span><select id="f-type"><option value="">New word, no ancestor</option><option value="inherited"${et.type==='inherited'?' selected':''}>Inherited from the parent language</option><option value="loan"${et.type==='loan'?' selected':''}>Borrowed</option>${et.type&&!['inherited','loan'].includes(et.type)?`<option value="${esc(et.type)}" selected>${esc(et.type==='substrate-pattern'?'New in this language':et.type)}</option>`:''}</select></label>
   <label class="fld" id="f-src-w"><span>Comes from</span><input id="f-src" list="f-srcs" value="${src?esc(srcLabel(src)):''}" placeholder="Start typing a word or meaning"><datalist id="f-srcs">${srcOpts(lang)}</datalist></label>
@@ -5328,6 +5543,7 @@ function wordEditor(e,opts={}){
   const upd=()=>{
    const l=curLang(); $('f-src-w').hidden=!['inherited','loan'].includes($('f-type').value); $('f-srcs').innerHTML=srcOpts(l);
    const {x,s}=draft(); let msg='';
+   { let sh=''; try{ sh=x.form&&l.writing?fmt(l,x.form):''; }catch(err){} $('f-shown').innerHTML=sh&&sh!==x.form?`Shown on the site as <b class="form">${esc(sh)}</b>.`:''; }
    if(s){ const r=deriveFor({...x,etymology:x.etymology}); if(r){ lastDerived=r.plain;
      if(!x.form){msg=`The sound changes give <b class="form">${esc(fmt(l,r.plain))}</b>. Leave the word empty to use it.`;}
      else if(x.form.replace(/[-+=]/g,'')===r.plain) msg=`✓ Matches the sound changes from <span class="form">${esc(s.form)}</span>.`;
@@ -5443,7 +5659,7 @@ const pairsShow=obj=>Object.entries(obj||{}).map(([a,b])=>`${a}>${b}`).join(', '
 const pairsParse=txt=>{const o={}; txt.split(',').map(s=>s.trim()).filter(Boolean).forEach(p=>{const m=p.split('>'); if(m.length===2&&m[0].trim()) o[m[0].trim()]=m[1].trim();}); return o;};
 const WHERE={anywhere:['',''],start:['word edge',''],end:['','word edge'],endpart:['','compound edge'],between:['vowel','vowel'],afterV:['vowel',''],beforeV:['','vowel'],beforeC:['','consonant'],beforeF:['','front vowel']};
 const PRESETN={anywhere:'Anywhere',start:'At the start of a word',end:'At the end of a word',endpart:'At the end of a word or compound member',between:'Between vowels',afterV:'After a vowel',beforeV:'Before a vowel',beforeC:'Before a consonant',beforeF:'Before a front vowel',custom:'Somewhere else (type below)'};
-const SPECIAL={wot:'One of the 4 changes of Western Oldtongue',blk:'One of the 29 changes of Blackwater Oldtongue',lpo:'One of the 26 changes of Late Aquiline Oldtongue',ltr:'One of the 27 changes of Late Tridentine Oldtongue',sto:'One of the 31 changes of Stormish Oldtongue',mtn:'One of the 27 changes of Early Mountain Oldtongue',val:'One of the 33 changes of Valic Oldtongue',dor:'One of the 43 changes of Dornic Oldtongue',contract:'h between vowels is lost and the vowels merge into one long vowel',syncope:'The short vowel of the second syllable is lost when the first syllable is heavy (three or more syllables)',apocope:'A final short vowel is lost when the syllable before it is heavy',umlaut:'Back vowels are fronted before i or j',reduceMedial:'Short vowels in open middle syllables are reduced',shorten:'Long vowels become short before two or more consonants',tone:'Records the tonal accent; changes no letters',reduceUnstressed:'Short vowels after the stressed (first) syllable are reduced',syncopeSchwa:'A reduced vowel between the first and last syllable is lost unless three consonants would meet; a consonant then left before r swaps with it',stressedVowel:'The vowel of the stressed (first) syllable changes',geminateStressed:'A single consonant after a short stressed vowel doubles before another vowel',harden:'Voiced fricatives become stops when doubled or next to a consonant',nasalise:'A vowel before n becomes nasal',gLoss:'g between vowels is lost and the vowels join',monophthong:'Diphthongs become long vowels',rLoss:'r is lost before a consonant or at the end of a word, and the vowel before it becomes long',weightSwap:'A long vowel before one consonant at the end of a word or compound member becomes short, and the consonant doubles',colour:'A short vowel takes the colour of a short i or u in the next syllable',lowerWeak:'Short vowels after the first syllable of a word or compound member change',epenthesis:'A short vowel is echoed between l or r and a following consonant at the end of a word',finalSpirant:'A final consonant becomes a fricative after an unstressed vowel',breakLong:'Long vowels break into diphthongs',raiseNasal:'The first vowel of a word or compound member is raised before a nasal and another consonant',dropFinal:'A final short vowel after a consonant is lost in a word of two or more syllables',finalDevoice:'A voiced consonant at the end of a word or compound member becomes voiceless'};
+const SPECIAL={hon:'One of the 30 changes of Honeywinian Oldtongue',wot:'One of the 4 changes of Western Oldtongue',blk:'One of the 29 changes of Blackwater Oldtongue',lpo:'One of the 26 changes of Late Aquiline Oldtongue',ltr:'One of the 27 changes of Late Tridentine Oldtongue',sto:'One of the 31 changes of Stormish Oldtongue',mtn:'One of the 27 changes of Early Mountain Oldtongue',val:'One of the 33 changes of Valic Oldtongue',dor:'One of the 43 changes of Dornic Oldtongue',contract:'h between vowels is lost and the vowels merge into one long vowel',syncope:'The short vowel of the second syllable is lost when the first syllable is heavy (three or more syllables)',apocope:'A final short vowel is lost when the syllable before it is heavy',umlaut:'Back vowels are fronted before i or j',reduceMedial:'Short vowels in open middle syllables are reduced',shorten:'Long vowels become short before two or more consonants',tone:'Records the tonal accent; changes no letters',reduceUnstressed:'Short vowels after the stressed (first) syllable are reduced',syncopeSchwa:'A reduced vowel between the first and last syllable is lost unless three consonants would meet; a consonant then left before r swaps with it',stressedVowel:'The vowel of the stressed (first) syllable changes',geminateStressed:'A single consonant after a short stressed vowel doubles before another vowel',harden:'Voiced fricatives become stops when doubled or next to a consonant',nasalise:'A vowel before n becomes nasal',gLoss:'g between vowels is lost and the vowels join',monophthong:'Diphthongs become long vowels',rLoss:'r is lost before a consonant or at the end of a word, and the vowel before it becomes long',weightSwap:'A long vowel before one consonant at the end of a word or compound member becomes short, and the consonant doubles',colour:'A short vowel takes the colour of a short i or u in the next syllable',lowerWeak:'Short vowels after the first syllable of a word or compound member change',epenthesis:'A short vowel is echoed between l or r and a following consonant at the end of a word',finalSpirant:'A final consonant becomes a fricative after an unstressed vowel',breakLong:'Long vowels break into diphthongs',raiseNasal:'The first vowel of a word or compound member is raised before a nasal and another consonant',dropFinal:'A final short vowel after a consonant is lost in a word of two or more syllables',finalDevoice:'A voiced consonant at the end of a word or compound member becomes voiceless'};
 const KINDN={map:'Sounds change in a given position',seq:'Groups of sounds change',finalVowel:'The last vowel of a word changes',none:'A note only (changes no letters)',...Object.fromEntries(Object.keys(SPECIAL).map(k=>[k,'Built-in: '+SPECIAL[k]]))};
 function presetOf(cs){const l=condShow(cs.left),r=condShow(cs.right); const k=Object.keys(WHERE).find(k=>WHERE[k][0]===l&&WHERE[k][1]===r); return k||'custom';}
 function describeEngine(en){
@@ -7256,14 +7472,14 @@ try{const s=JSON.parse(localStorage.getItem('conlang-tb')||'null'); if(s&&typeof
 const tbSave=()=>{try{localStorage.setItem('conlang-tb',JSON.stringify({text:TB.text,lang:TB.lang}))}catch(e){}};
 const TBIX={};
 const tbNorm=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[-+=']/g,'').replace(/([jvpm])’/g,'$1').replace(/[.,;:!?"“”«»()…’]/g,'').trim();
-const tbLoose=s=>tbNorm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[θð]/g,'th').replace(/x/g,'kh').replace(/ʃ/g,'sh').replace(/[ŋ]/g,'ng').replace(/[ɔ]/g,'o').replace(/[ɛæ]/g,'e').replace(/ə/g,'e').replace(/j/g,'y').replace(/ø/g,'o').replace(/ɑ/g,'a').replace(/[χq]/g,'kh').replace(/ɫ/g,'l').replace(/ɣ/g,'gh');
+const tbLoose=s=>tbNorm(s).replace(/[ʻʼʿʔʕ]/g,'').replace(/[łɬ]/g,'l').replace(/ɲ/g,'n').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[θð]/g,'th').replace(/x/g,'kh').replace(/ʃ/g,'sh').replace(/[ŋ]/g,'ng').replace(/[ɔ]/g,'o').replace(/[ɛæ]/g,'e').replace(/ə/g,'e').replace(/j/g,'y').replace(/ø/g,'o').replace(/ɑ/g,'a').replace(/[χq]/g,'kh').replace(/ɫ/g,'l').replace(/ɣ/g,'gh');
 const tbGloss=(e,cls)=>{let g0=String(e?.gloss||''); if(e?.pos==='name'&&/(given name|surname)/i.test(g0)) return e.form; const hv=g0.split(';'), pp=String(e?.pos||'').split('/'); if(cls&&hv.length===pp.length&&pp.indexOf(cls)>0&&!/^\s*\(/.test(hv[pp.indexOf(cls)])) g0=hv[pp.indexOf(cls)]; g0=g0.replace(/\([^)]*\)/g,''); if(/^[^;,]*marker[^;,]*:/.test(g0)) g0=g0.replace(/^[^:]*:\s*/,''); let g=g0.split(/[;,:]/)[0].trim().replace(/^to\s+/,''); if(/^(no|not)$/i.test(g)&&/\bnot\b/.test(g0)) g='not'; return g||'?';};
 function tbIndex(lang){
  if(TBIX[lang]&&TBIX[lang].D===D) return TBIX[lang];
  const k=L[lang], Wr=SoundEngine.writing; const ex=new Map(), lo=new Map(); let maxLen=1;
  const loose=lang==='mee'?meeLoose:tbLoose;
  const spell=t=>{const out=new Set([t]); try{if(k&&k.writing){out.add(Wr.roman(t,k)); out.add(Wr.ipa(t,k));}}catch(err){} return [...out].filter(Boolean);};
- const put=(form,a)=>{ for(const sp of spell(form)){ const parts=String(sp).replace('…',' ').split(/\s+/).map(tbNorm).filter(Boolean); if(!parts.length) continue;
+ const back=new Map(); const put=(form,a)=>{ if(lang==='mee'){ for(const w of String(form).split(/\s+/)){ let r=''; try{r=tbNorm(Wr.roman(w,k));}catch(err){} const o=tbNorm(w); if(r&&r!==o&&!back.has(r)) back.set(r,o); } } for(const sp of spell(form)){ const parts=String(sp).replace('…',' ').split(/\s+/).map(tbNorm).filter(Boolean); if(!parts.length) continue;
    maxLen=Math.max(maxLen,parts.length); const key=parts.join(' '); for(const [m,kk] of [[ex,key],[lo,parts.map(loose).join(' ')]]){ if(!m.has(kk)) m.set(kk,[]); const arr=m.get(kk); if(!arr.some(b=>b.e===a.e&&b.slot===a.slot&&b.w===a.w)) arr.push(a);} } };
  const words=D.lexicon.filter(e=>e.lang===lang&&!/^(prefix|root)$/.test(e.pos));
  for(const e of words){
@@ -7293,10 +7509,12 @@ function tbIndex(lang){
   words.filter(e=>/^adj/.test(e.pos||'')&&/a$/.test(e.form)).forEach(e=>{const b=e.form.slice(0,-1); agr(b+'yhta',{e:{...e,gloss:'more '+tbGloss(e,'adj')},slot:'cmp',label:'comparative',cls:'adj',w:1}); if(!words.some(x=>x.form===b+'aja')) agr(b+'aja',{e:{...e,gloss:'most '+tbGloss(e,'adj')},slot:'sup',label:'superlative',cls:'adj',w:1});});
   Object.entries(ASTT.pron).forEach(([pk,r])=>{ const en=(PN[pk]||[])[2]; agr(r.pos,{e:{form:r.pos,gloss:en,pos:'pron',lang},slot:'pron_pos',label:'possessive pronoun',cls:'pron',w:2,en}); const ob=PN[pk][1]; put(r.dat+'zy',{e:{form:r.dat+'zy',gloss:'for '+ob,pos:'pron',lang},slot:'pron_for',label:'pronoun + zy “for”',cls:'pron',w:2,en:'for '+ob}); put(r.dat,{e:{form:r.dat,gloss:ob,pos:'pron',lang},slot:'pron_obj',label:'dative pronoun',cls:'pron',w:2,en:ob}); });
   for(const [b,g] of [['beza','this'],['kiza','this'],['buna','that'],['kuna','that']]){ const e0=words.find(x=>x.form===b)||{form:b,gloss:g,pos:'dem',lang}; const st=b.slice(0,-1), P={this:'these',that:'those'}[g]; for(const [x,en] of /^(beza|buna)$/.test(b)?[['a',g],['i',P]]:[['o',g],['a',g]]) put(st+x,{e:{...e0},slot:'dem',label:'agrees with its noun',cls:'dem',w:3,en}); put(st+'y',{e:{...e0},slot:'demn',label:'on its own',cls:'demn',w:3,en:g}); } }
- TBIX[lang]={D,ex,lo,maxLen}; return TBIX[lang];
+ for(const r of [...back.keys()]) if([...ex.get(r)||[]].some(x=>tbNorm(x.e.form)===r)) back.delete(r);
+ TBIX[lang]={D,ex,lo,maxLen,back}; return TBIX[lang];
 }
 // ---- Meereenese into English: little words have many meanings, so the place in the sentence decides ----
 const meeLoose=s=>tbNorm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const meeBack=t=>{ const b=TBIX.mee&&TBIX.mee.back, k=tbNorm(t); if(!b||!k) return t; const r=b.get(k); return r||(TBIX.mee.ex.has(k)?t:k.replace(/ə/g,'a').replace(/ñ/g,'ny').replace(/zh/g,'j').replace(/ng(?=[gkq])/g,'n').replace(/ṇ/g,'n')); };
 // the leaning forms are taken apart: th’anghothang “I did not offend”, shkur’sa “what is”
 const meeRaw=t=>t.replace(/['‘`]/g,'’').replace(/\b([Tt])h’(?=[aeiouáéíóú])/g,(m,c)=>c+'ha ').replace(/\b([Ss])hkur’sa\b/g,(m,c)=>c+'hkul sa').replace(/\bkish’(?=q)/gi,'kiz ').replace(/\b(wa)’(?=\p{L}{3})/gu,'$1 ').replace(/\b([Ss])hkel’/g,(m,c)=>c+'hkul ');
 const MEE_FN={ye:1,we:1,pa:1,ma:1,a:1,wa:1,ya:1,she:1,yel:1,shka:1,kiz:1,kij:1,fez:1,fej:1,fun:1,kun:1,kuny:1,funy:1,ej:1,eje:1,eya:1,ewe:1,eshpa:1,espa:1,shpa:1,es:1,esh:1,shing:1,sha:1,thol:1,thosh:1,tha:1,shil:1,nya:1,shie:1,yelwa:1,yiv:1,poj:1,ing:1,yeng:1,yim:1,ying:1,pong:1,nyikh:1,shkul:1,shkurja:1,shkokhe:1,shpal:1,shparosh:1,wang:1,ro:1,eshka:1,nyeshka:1,nyeshk:1,krimwa:1,al:1,lant:1,mel:1,e:1,me:1,i:1,wany:1,waov:1,onyeshkh:1,ol:1,nyghel:1,yil:1,yal:1,yelong:1,yemel:1,pontal:1,porjil:1,kijil:1,wan:1};
@@ -7309,7 +7527,7 @@ function meeIndex(put,words,PN){ for(const [f,en] of [['i','let us'],['shparosh'
  [['mhysa','misha','Plain|Singular'],['puzdhal','fuzdhal','Plain|Plural'],['ashke','ashka','Plain|Singular']].forEach(([f,l,slot])=>{ const e=words.find(x=>x.form===l&&/^noun/.test(x.pos||'')&&!x.generated); if(e) put(f,{e,slot,label:'as spoken in the scripts',cls:'noun',w:1}); });
  const bf=words.find(x=>x.form==='nyeshka'); if(bf) put('nyeshk',{e:bf,slot:'base',label:'before',cls:'conj',w:1}); }
 function meeRead(items){
- const L0=items.map(it=>meeLoose(it.t)), alts=it=>it&&it.alts||[], has=(it,f)=>alts(it).some(f), N=x=>x.cls==='noun'||/^noun/.test(x.e.pos||''), A=x=>/^adj/.test(x.e.pos||''), FV=x=>x.cls==='verb'&&/^(Indicative|Subjunctive|Conditional|Other tenses)/.test(x.slot||''), rec=x=>!x.e.generated;
+ const L0=items.map(it=>meeLoose(meeBack(it.t))), alts=it=>it&&it.alts||[], has=(it,f)=>alts(it).some(f), N=x=>x.cls==='noun'||/^noun/.test(x.e.pos||''), A=x=>/^adj/.test(x.e.pos||''), FV=x=>x.cls==='verb'&&/^(Indicative|Subjunctive|Conditional|Other tenses)/.test(x.slot||''), rec=x=>!x.e.generated;
  const fin=i=>has(items[i],FV)&&!MEE_FN[L0[i]]&&!(has(items[i],x=>x.cls==='noun'&&rec(x))&&!has(items[i],x=>FV(x)&&rec(x)))&&!/^(ye|we|pa|ma|nya|shie|yelwa|yiv|poj|wa|es|esh|ej|ewe|eshpa)$/.test(items[i-1]&&!items[i-1].punct?L0[i-1]:'')||/^(sa|shkang|shke|shkath)$/.test(L0[i]), end=i=>i>=items.length-1||!!items[i].punct, noun=i=>has(items[i],N)&&!MEE_FN[L0[i]]||items[i]&&(items[i].name||!items[i].a), DET=/^(ye|we|pa|ma|nya|shie|yelwa|yiv|poj|kiz|kij|fez|fej|fun|kun|wany|anghes|lant|al|mel)$/;
  const finLater=(i,stop)=>{ for(let j=i;j<items.length;j++){ if(j<(stop||1e9)&&(fin(j)||L0[j]==='shka'||L0[j]==='onyeshkh')) return j; if(items[j].punct) return -1; } return -1; };
  let seenV=false, lastK='', nodes=[]; const add=(k,en,o={})=>{ nodes.push({k,en,...o}); lastK=k; };
@@ -7460,7 +7678,7 @@ function tbRead(text,lang){
   const items=[]; let i=0;
   while(i<toks.length){ let hit=null;
    for(let n=Math.min(ix.maxLen,toks.length-i);n>=1&&!hit;n--){ const seq=toks.slice(i,i+n); if(n>1&&seq.slice(0,-1).some(x=>x.punct)) continue;
-     const key=seq.map(x=>tbNorm(x.t)).join(' '); let a=ix.ex.get(key); let loose=false; if(C.mee){ const k2=seq.map(x=>meeLoose(x.t)).join(' '), l=ix.lo.get(k2)||[]; a=[...(a||[]),...l.filter(x=>!(a||[]).some(y=>y.e===x.e&&y.slot===x.slot))]; const el=x=>/^“/.test(x.slot||''), ap=/\p{L}’\p{L}/u.test(seq[0].t), f=a.filter(x=>el(x)===ap); if(f.length) a=f; if(!a.length) a=null; } if(!a){a=ix.lo.get(seq.map(x=>tbLoose(x.t)).join(' ')); loose=!!a;}
+     const key=seq.map(x=>tbNorm(x.t)).join(' '); let a=ix.ex.get(C.mee?seq.map(x=>tbNorm(meeBack(x.t))).join(' '):key); let loose=false; if(C.mee){ const k2=seq.map(x=>meeLoose(meeBack(x.t))).join(' '), l=ix.lo.get(k2)||[]; a=[...(a||[]),...l.filter(x=>!(a||[]).some(y=>y.e===x.e&&y.slot===x.slot))]; const el=x=>/^“/.test(x.slot||''), ap=/\p{L}’\p{L}/u.test(seq[0].t), f=a.filter(x=>el(x)===ap); if(f.length) a=f; if(!a.length) a=null; } if(!a){a=ix.lo.get(seq.map(x=>tbLoose(x.t)).join(' ')); loose=!!a;}
      if(a) hit={n,a,loose}; }
    if(!hit){ // a word with prefixes or a leaning pronoun: try splitting it
      const w=tbNorm(toks[i].t); let split=null;
@@ -7968,7 +8186,7 @@ window.addEventListener('hashchange',render);
     const bin=Uint8Array.from(atob(docs.map(d=>d.data().s).join('')),c=>c.charCodeAt(0));
     return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); };
    return Promise.all([part('data',m.data), part('overlay',m.overlay)]); };
-  const fromFiles=async()=>{ const [b,o,...more]=await Promise.all([get('data/conlangs.json?v='+ver,true), get('data/overlay.json?v='+ver).catch(()=>null), ...['data/dothraki.json','data/valic.json','data/mountain.json','data/stormish.json','data/tridentine.json','data/aquiline.json','data/blackwater.json','data/western.json','data/meereenese.json','data/yunkish.json','data/lowvalyrian.json','data/andalish.json','data/pentoshi.json','data/crannogish.json','data/shorian.json','data/koinewoodish.json','data/dreadish.json'].map(u=>get(u+'?v='+ver).catch(()=>null))]); const have=more.filter(Boolean); MORETEXT=have.map(m=>JSON.stringify(m)); return [addMore(b,have),o]; };
+  const fromFiles=async()=>{ const [b,o,...more]=await Promise.all([get('data/conlangs.json?v='+ver,true), get('data/overlay.json?v='+ver).catch(()=>null), ...['data/dothraki.json','data/valic.json','data/mountain.json','data/stormish.json','data/tridentine.json','data/aquiline.json','data/blackwater.json','data/western.json','data/honeywinian.json','data/meereenese.json','data/yunkish.json','data/lowvalyrian.json','data/andalish.json','data/pentoshi.json','data/crannogish.json','data/shorian.json','data/koinewoodish.json','data/dreadish.json','data/bitish.json'].map(u=>get(u+'?v='+ver).catch(()=>null))]); const have=more.filter(Boolean); MORETEXT=have.map(m=>JSON.stringify(m)); return [addMore(b,have),o]; };
   let base,ov,why='';
   if(inl){ base=JSON.parse(inl.textContent); ov=inlo?JSON.parse(inlo.textContent):null; }
   else { try{ [base,ov]=await within(fromDb(),8000,'stored bundle'); }catch(e1){ why=String(e1&&e1.message||e1); try{ [base,ov]=await fromFiles(); }catch(e2){ throw new Error(why+' / '+(e2&&e2.message||e2)); } } }
