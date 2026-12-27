@@ -165,7 +165,7 @@ function recolour(set){ const keys=new Set(PK); let lost=false;
  const next=C.paras.map((p,pi)=>{ if(![...keys].some(k=>k.startsWith(pi+'.'))) return p;
   return tidy(p.flatMap((r,ri)=>{ const ws=r.t.split(' '), on=ws.map((_,i)=>keys.has([pi,ri,i].join('.'))); if(!on.includes(true)) return [r];
    const put1=t=>{const n={l:r.l,t}; if(r.i)n.i=1; return n;}, mark=n=>{if(set.l)n.l=set.l; if('i' in set){if(set.i)n.i=1; else delete n.i;} return n;};
-   if(!on.includes(false)){const n={...r}; if(set.l&&set.l!==r.l&&n.c){delete n.c; delete n.d; lost=true;} return [mark(n)];}
+   if(!on.includes(false)){const n={...r}; if(set.l&&set.l!==r.l&&n.c){delete n.c; delete n.d; delete n.y; lost=true;} return [mark(n)];}
    if(set.l===r.l&&!('i' in set)) return [r];
    if(r.c) lost=true;
    return ws.reduce((a,w,i)=>{const q=a[a.length-1]; if(q&&q.on===on[i])q.t+=' '+w; else a.push({on:on[i],t:w}); return a;},[]).map(g=>g.on?mark(put1(g.t)):put1(g.t)); }));});
@@ -183,10 +183,10 @@ function segRow(s){ const d=put('div',null,'seg'), row=put('div',null,'row'), se
  sel.setAttribute('aria-label','Language'); sorted().forEach(l=>{const o=put('option',l.name); o.value=l.id; sel.append(o);}); sel.value=s.l; const paint=()=>{sel.style.background=tint(sel.value);}; paint(); sel.onchange=()=>{paint(); if(!con.hidden)conlang(d,con);};
  ic.type='checkbox'; ic.checked=!!s.i; il.append(ic,'Italic'); rm.type='button'; rm.onclick=()=>{d.remove(); keep();}; ta.setAttribute('aria-label','English text'); ta.value=s.t||''; ta.rows=Math.min(10,Math.max(2,Math.ceil((s.t||'').length/75)));
  // src: the segment as it was; c: its conlang words now; ct: whether they were touched here
- d.src=s.src!==undefined?s.src:s.c?{l:s.l,t:s.t,c:s.c,d:s.d}:null; d.c=(s.src!==undefined?s.c:s.c)?.map(w=>[...w])||[]; d.ct=!!s.ct; d.dr=s.dr!==undefined?s.dr:!!s.d; d.lg=()=>sel.value; d.label=()=>{cb.textContent=con.hidden?(d.c.length?'Conlang line: '+d.c.map(w=>w[0]).join(' ').slice(0,60):'Add conlang line'):'Close conlang line';};
+ d.src=s.src!==undefined?s.src:s.c?{l:s.l,t:s.t,c:s.c,d:s.d}:null; d.y=!!s.y; d.c=(s.src!==undefined?s.c:s.c)?.map(w=>[...w])||[]; d.ct=!!s.ct; d.dr=s.dr!==undefined?s.dr:!!s.d; d.lg=()=>sel.value; d.label=()=>{cb.textContent=con.hidden?(d.c.length?'Conlang line: '+d.c.map(w=>w[0]).join(' ').slice(0,60):'Add conlang line'):'Close conlang line';};
  cb.type='button'; con.hidden=true; cb.onclick=()=>{con.hidden=!con.hidden; if(!con.hidden)conlang(d,con); d.label();}; d.label(); const cr=put('div',null,'row'); cr.style.margin='8px 0 0'; cr.append(cb);
  row.append(sel,il,rm); d.append(row,ta,cr,con); return d;}
-const segs=()=>[...$('segs').children].map(d=>({l:d.lg(),i:d.querySelector('.row input').checked?1:0,t:d.querySelector('textarea').value,src:d.src,c:d.c,ct:d.ct,dr:d.dr}));
+const segs=()=>[...$('segs').children].map(d=>({l:d.lg(),i:d.querySelector('.row input').checked?1:0,t:d.querySelector('textarea').value,src:d.src,c:d.c,ct:d.ct,dr:d.dr,y:d.y}));
 const keep=()=>{dirty=true; draft.set({ch:C.id,pi:P0.pi,add:P0.add,say:$('say').value,h:P0.pi<0?null:hash(C.paras[P0.pi]),segs:segs()});};
 function openPara(pi,add,old){ P0={pi,add}; dirty=!!old; $('pm').textContent='';
  $('pt').textContent=add?'Add text':'Edit paragraph'; $('ph').textContent=add?'Type or paste English. A blank line starts a new paragraph.':'Each segment is a stretch of text in one language.';
@@ -202,7 +202,7 @@ $('pdel').onclick=()=>{const {pi}=P0; shut(); change(()=>{C.paras.splice(pi,1);}
 $('pf').onsubmit=e=>{e.preventDefault(); const say=P0.add?$('say').value:'', out=[[]]; let moved=false, inq=false;
  for(const s of segs()) s.t.split(/\n[ \t]*\n+/).forEach((t,k)=>{ if(k){out.push([]); inq=false;} const w=words(t); if(!w.length) return; const cur=out[out.length-1], text=w.join(' '), base=l=>({l,t:'',...(s.i?{i:1}:{})});
   const c=!s.ct?s.src?.c||[]:s.c.filter(w=>w[0].trim()).map(w=>[w[0].trim(),(w[1]||'').trim(),(w[2]||'').trim(),...(w[3]?.trim()?[w[3].trim()]:[])]);
-  if(c.length&&k===0&&(s.ct||s.src?.l===s.l)){ const reworded=!s.ct&&s.src.t!==text; if(reworded)moved=true; cur.push({...base(s.l),t:text,c,...(reworded||s.dr?{d:1}:{})}); return; }
+  if(c.length&&k===0&&(s.ct||s.src?.l===s.l)){ const reworded=!s.ct&&s.src.t!==text; if(reworded)moved=true; cur.push({...base(s.l),t:text,c,...(reworded||s.dr?{d:1}:{}),...(s.y&&s.l===(s.src?.l??s.l)?{y:1}:{})}); return; }
   if(c.length&&k===0) moved=true;
   if(!say){cur.push({...base(s.l),t:text}); return;}
   // whole words from an opening quotation mark to its closing one take the speech language
@@ -227,6 +227,7 @@ function formsOf(k){ if(DICT.forms[k]) return DICT.forms[k]; const m=new Map(), 
  for(const e of DICT.by[k]){add(write1(k,e.form),e,null); const p=inflect(e); if(p)for(const s of p.slots)if(p.forms[s.id]!==e.form)add(p.forms[s.id],e,s);} return DICT.forms[k]=m;}
 function entries(t,l,word){ const k=dictOf(l); if(!k) return; const seen=new Map(); for(const [e,s] of formsOf(k).get(word.toLowerCase())||[]) seen.has(e)?s&&seen.get(e).push(slotName(s)):seen.set(e,s?[slotName(s)]:[]);
  [...seen].slice(0,2).forEach(([e,ss])=>{const d=put('div',null,'ent'); d.append(put('b',write1(k,e.form)+' '),document.createTextNode('('+e.pos+') '+(e.gloss.length>150?e.gloss.slice(0,147)+'…':e.gloss))); if(ss.length)d.append(put('small',ss.slice(0,2).join('; or '))); t.append(d);});}
+const hvDict=k=>!!k&&DICT.L[k].morphology?.engine==='hv';
 function ipaOf(k,f,imp){ const w=bare(f)[2]; if(!w||!k) return ''; try{ if(DICT.L[k].morphology?.engine==='hv') return w.split(' ').map(x=>SoundEngine.hvIpa(x.toLowerCase(),imp||DICT.L[k].writing?.stress?.[x.toLowerCase()]==='f')).join(' '); return SoundEngine.writing.ipa(w,DICT.L[k]);}catch(e){return ''}}
 function find1(k,q){ const p=plain(q.trim()).replace(/^to /,''); if(!p) return []; const out=[], esc=p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), start=new RegExp('(^|[^\\p{L}])'+esc,'u'), whole=new RegExp('(^|[^\\p{L}])'+esc+'($|[^\\p{L}])','u'), hit=new Map(), exact=new Set();
  for(const [f,a] of formsOf(k)) if(plain(f)===p) for(const [e,s] of a) {if(!hit.has(e))hit.set(e,s); if(f===q.trim().toLowerCase()){hit.set(e,s); exact.add(e);}}
@@ -234,19 +235,22 @@ function find1(k,q){ const p=plain(q.trim()).replace(/^to /,''); if(!p) return [
  return out.sort((a,b)=>a[0]-b[0]||a[1].gloss.length-b[1].gloss.length).slice(0,40);}
 function dictPick(l){ const s=$('ldd'); s.textContent=''; const o=put('option','Match by name'); o.value=''; s.append(o); if(l?.dict&&!DICT){const x=put('option','Chosen earlier'); x.value=l.dict; s.append(x);} if(DICT)Object.values(DICT.L).filter(x=>DICT.by[x.id]).sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>{const o=put('option',x.name+' ('+DICT.by[x.id].length+' words)'); o.value=x.id; s.append(o);}); s.value=l?.dict||''; if(!DICT)loadDict().then(()=>{if($('ldlg').open)dictPick(B.langs.find(x=>x.id===$('ldw').value));}).catch(()=>{});}
 // the conlang line of one segment: its words, and a search box to add more
-function conlang(d,box){ box.textContent=''; const k=dictOf(d.lg()), touch=()=>{d.ct=true; keep();}, list=put('div'), redo=()=>{list.textContent=''; d.c.forEach((w,i)=>{ const r=put('div',null,'wd'), inp=(n,cls,ph)=>{const x=put('input',null,'in '+cls); x.value=w[n]||''; x.placeholder=ph; x.setAttribute('aria-label',ph+', word '+(i+1)); x.autocapitalize='off'; x.spellcheck=false; x.oninput=()=>{w[n]=x.value; touch();}; r.append(x); return x;};
-   const f=inp(0,'f','Conlang word'); inp(1,'m','Meaning'); inp(2,'n','Note (optional)'); const p=inp(3,'p','IPA'); f.onchange=()=>{const k=dictOf(d.lg()); if(k){p.value=ipaOf(k,f.value,/command/.test(w[2]||'')); w[3]=p.value; touch();}};
+// d.y: a speaker who writes y but says it as i (run.y in the chapter file)
+function conlang(d,box){ box.textContent=''; const k=dictOf(d.lg()), sound=(f,imp)=>{const x=ipaOf(k,f,imp); return d.y&&hvDict(k)?x.replace(/y/g,'i'):x;}, touch=()=>{d.ct=true; keep();}, list=put('div'), redo=()=>{list.textContent=''; d.c.forEach((w,i)=>{ const r=put('div',null,'wd'), inp=(n,cls,ph)=>{const x=put('input',null,'in '+cls); x.value=w[n]||''; x.placeholder=ph; x.setAttribute('aria-label',ph+', word '+(i+1)); x.autocapitalize='off'; x.spellcheck=false; x.oninput=()=>{w[n]=x.value; touch();}; r.append(x); return x;};
+   const f=inp(0,'f','Conlang word'); inp(1,'m','Meaning'); inp(2,'n','Note (optional)'); const p=inp(3,'p','IPA'); f.onchange=()=>{const k=dictOf(d.lg()); if(k){p.value=sound(f.value,/command/.test(w[2]||'')); w[3]=p.value; touch();}};
    const b=(t,l,fn)=>{const x=put('button',t); x.type='button'; x.setAttribute('aria-label',l+' '+(w[0]||'word '+(i+1))); x.onclick=()=>{fn(); touch(); redo();}; r.append(x); return x;}; b('↑','Move earlier:',()=>{d.c.splice(i-1,0,d.c.splice(i,1)[0]);}).disabled=!i; b('✕','Remove',()=>d.c.splice(i,1)); list.append(r);});};
  redo(); box.append(list); const bl=put('button','Add a blank word'); bl.type='button'; bl.onclick=()=>{d.c.push(['','','','']); touch(); redo(); list.lastChild.querySelector('input').focus();};
  const cl=put('label',null,'ck'), ck=put('input'); ck.type='checkbox'; ck.checked=d.dr; ck.onchange=()=>{d.dr=ck.checked; touch();}; cl.append(ck,'Mark this line as a draft');
  const r0=put('div',null,'row'); r0.style.margin='0'; r0.append(bl,cl); box.append(r0);
+ if(hvDict(k)){ const yl=put('label',null,'ck'), yc=put('input'); yc.type='checkbox'; yc.checked=d.y; yl.append(yc,'This speaker says y as [i]'); r0.append(yl);
+  yc.onchange=()=>{d.y=yc.checked; d.c.forEach(w=>{if(/[yȳ]/i.test(w[0]))w[3]=d.y&&w[3]?w[3].replace(/y/g,'i'):sound(w[0],/command/.test(w[2]||''));}); touch(); redo();}; }
  if(!DICT){ const m=put('p','Loading the dictionary…'); box.append(m); loadDict().then(()=>{if(!box.hidden)conlang(d,box);}).catch(()=>{m.textContent='The dictionary could not be loaded. You can still type words in yourself.';}); return; }
  if(!k){ box.append(put('small','The conlangs site has no word list for '+lang(d.lg()).name+' yet. To use another list, choose it under “Add or change a language”.')); return; }
  const lb=put('label','Search '+DICT.L[k].name+', in English or by word'), q=put('input',null,'in'), hits=put('div',null,'hits'); q.type='search'; q.autocapitalize='off'; q.spellcheck=false; lb.append(q); box.append(lb,hits); q.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
  let t0=0; q.oninput=e=>{ e.stopPropagation(); clearTimeout(t0); t0=setTimeout(()=>{ hits.textContent=''; const found=find1(k,q.value); if(q.value.trim()&&!found.length)hits.append(put('small','No match.'));
   found.forEach(([,e,s])=>{ const h=put('div',null,'hit'), r=put('div',null,'row'), add=put('button','Add'), base=write1(k,e.form), p=inflect(e); let se=null; h.append(put('b',base+' '),document.createTextNode('('+e.pos+') '+e.gloss)); add.type='button'; add.setAttribute('aria-label','Add '+base);
    if(p){ se=put('select',null,'in'); se.setAttribute('aria-label','Form of '+base); const o=put('option',base+' (dictionary form)'); o.value=''; se.append(o); p.slots.forEach(x=>{const o=put('option',p.forms[x.id]+', '+slotName(x)); o.value=x.id; se.append(o);}); if(s)se.value=s.id; r.append(se);}
-   add.onclick=()=>{ const sl=se?.value?p.slots.find(x=>x.id===se.value):null, f=sl?p.forms[sl.id]:base; d.c.push([f,e.gloss.replace(/\([^)]*\)/g,'').split(/[;,]/)[0].trim(),sl?slotName(sl)+' of '+base:'',ipaOf(k,f,!!sl?.imp)]); touch(); redo(); add.textContent='Added'; setTimeout(()=>{add.textContent='Add';},1200);};
+   add.onclick=()=>{ const sl=se?.value?p.slots.find(x=>x.id===se.value):null, f=sl?p.forms[sl.id]:base; d.c.push([f,e.gloss.replace(/\([^)]*\)/g,'').split(/[;,]/)[0].trim(),sl?slotName(sl)+' of '+base:'',sound(f,!!sl?.imp)]); touch(); redo(); add.textContent='Added'; setTimeout(()=>{add.textContent='Add';},1200);};
    r.append(add); h.append(r); hits.append(h);}); },180);};}
 // languages and chapters
 $('nlang').onclick=()=>{const s=$('ldw'); s.textContent=''; const o=put('option','New language'); o.value=''; s.append(o); sorted().forEach(l=>{const o=put('option',l.name); o.value=l.id; s.append(o);}); s.onchange=()=>{const l=B.langs.find(l=>l.id===s.value); $('ldn').value=l?l.name:''; $('ldc').value=l&&/^#[0-9a-f]{6}$/i.test(l.light)?l.light:'#c9b6e4'; dictPick(l);}; s.onchange(); $('ldlg').showModal(); $('ldn').focus();};
@@ -268,7 +272,7 @@ function say(h,p){$('gh').textContent=h; $('gp').textContent=p||'';}
 // paragraphs are never changed in place, so copies can share them
 const snap=b=>({title:b.title,langs:b.langs.map(l=>({...l})),chapters:b.chapters.map(c=>({id:c.id,title:c.title,paras:[...c.paras]}))});
 const HM=new WeakMap(), hash=p=>{let h=HM.get(p); if(!h)HM.set(p,h=hash1(p)); return h;};
-const hash1=p=>{let a=0xdeadbeef,b=0x41c6ce57; for(const c of JSON.stringify(p.map(r=>[r.l,r.t,r.i?1:0,r.c||0,r.d?1:0]))){const k=c.codePointAt(0); a=Math.imul(a^k,2654435761); b=Math.imul(b^k,1597334677);}
+const hash1=p=>{let a=0xdeadbeef,b=0x41c6ce57; for(const c of JSON.stringify(p.map(r=>[r.l,r.t,r.i?1:0,r.c||0,(r.d?1:0)+(r.y?2:0)]))){const k=c.codePointAt(0); a=Math.imul(a^k,2654435761); b=Math.imul(b^k,1597334677);}
  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909); b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909); return (4294967296*(2097151&b)+(a>>>0)).toString(36);};
 // changes from a to b as [start, end, start in b, end in b]; same-sized stretches are split one to one
 function diff(a,b){ let s=0,e=a.length,f=b.length; while(s<e&&s<f&&a[s]===b[s])s++; while(e>s&&f>s&&a[e-1]===b[f-1]){e--;f--;}
