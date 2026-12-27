@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Tome Reader</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.github.com; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.github.com; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -53,6 +53,9 @@ textarea{font:17px/1.5 "EB Garamond",Georgia,serif;display:block;min-height:90px
 .seg{border:1px solid var(--rule);border-radius:8px;padding:10px;margin-top:10px}.seg .row{margin:0 0 8px;align-items:center}.seg select{flex:1 1 12em}.seg label{display:flex;gap:6px;align-items:center;margin:0}.seg input{width:20px;min-height:20px;margin:0}
 input[type=color]{padding:4px;height:48px}
 #chap{min-width:8.5em}
+.con{margin-top:10px;border-top:1px solid var(--rule);padding-top:10px}.con h3{font:600 16px/1.3 inherit;margin:0 0 6px}.wd{display:grid;grid-template-columns:1fr 1fr auto auto;gap:6px;margin-bottom:12px}.wd .in{min-height:40px}.wd button{padding:0 10px}.wd .f{grid-column:1}.wd .m{grid-column:2/-1}.wd .n{grid-column:1/-1}.wd .p{grid-column:1/3}
+.con label.ck{display:flex;gap:8px;align-items:center;min-height:44px;margin:0}.con label.ck input{width:20px;min-height:20px;margin:0}.hits{max-height:300px;overflow:auto;margin-top:6px}.hit{border-bottom:1px solid var(--rule);padding:8px 0}.hit .row{margin:6px 0 0;flex-wrap:nowrap}.hit select{flex:1 1 0}.seg .con input.in{width:100%;margin:0;padding:6px 8px;min-height:40px}.seg .con>label{display:block}.con small{display:block;color:var(--mute)}
+#tip .ent{border-top:1px solid var(--rule);margin-top:4px;padding-top:4px;max-width:34em}
 .vs{border:1px solid var(--rule);border-radius:8px;padding:10px;margin:12px 0 0}.vs legend{font-weight:600;padding:0 4px}.vs label{display:flex;gap:10px;align-items:flex-start;margin:6px 0;min-height:44px}.vs input{width:20px;min-height:20px;margin:4px 0 0;flex:none}.vs .r{font-family:"EB Garamond",Georgia,serif}.vs p{margin:4px 0}
 #mdlg,#sdlg{width:min(46em,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}details{margin-top:16px}summary{cursor:pointer;min-height:44px}li{margin:4px 0}#sync.bad{color:var(--bad)}
 @media(max-width:600px){#edbar{padding-top:6px}#edbar .row{flex-wrap:nowrap;overflow-x:auto}#edbar .row>*{flex:none}#edmsg{margin:0 0 6px}}
@@ -69,7 +72,7 @@ input[type=color]{padding:4px;height:48px}
 <div class="row"><button type="button" id="addseg">Add another segment</button></div>
 <label id="sayl">Colour quoted speech as<select id="say" class="in"></select></label>
 <div class="row"><button class="main">Save</button><button type="button" id="px">Cancel</button><button type="button" id="pdel">Delete paragraph</button></div><p class="msg bad" id="pm" role="alert"></p></form></dialog>
-<dialog id="ldlg" aria-labelledby="ldt"><h2 id="ldt">Languages</h2><form id="ldf"><label>Language<select id="ldw" class="in"></select></label><label>Name<input id="ldn" class="in" maxlength="60" required></label><label>Colour<input id="ldc" type="color" class="in"></label>
+<dialog id="ldlg" aria-labelledby="ldt"><h2 id="ldt">Languages</h2><form id="ldf"><label>Language<select id="ldw" class="in"></select></label><label>Name<input id="ldn" class="in" maxlength="60" required></label><label>Colour<input id="ldc" type="color" class="in"></label><label>Dictionary on the conlangs site<select id="ldd" class="in"></select></label>
 <div class="row"><button class="main">Save</button><button type="button" id="ldx">Cancel</button></div></form></dialog>
 <dialog id="cdlg" aria-labelledby="cdt"><h2 id="cdt"></h2><form id="cdf"><label>Chapter title<input id="cdn" class="in" maxlength="120" required></label>
 <div class="row"><button class="main">Save</button><button type="button" id="cdx">Cancel</button><button type="button" id="cdd">Delete empty chapter</button></div></form></dialog>
@@ -120,8 +123,9 @@ function hide(){$('tip').hidden=true; on?.classList.remove('on'); on=null;}
 function show(w){ if(EDIT||w===on) return; hide(); on=w; w.classList.add('on');
  const [p,r,i]=w.dataset.at.split('.').map(Number), run=C.paras[p][r], t=$('tip'); t.textContent='';
  const c=!ENG&&run.c?run.c[i]:null;
- if(c){const f=put('b',bare(c[0])[2]); t.append(f); if(c[3])t.append(put('span','['+c[3]+']','ipa')); t.append(put('span','“'+c[1]+'”')); if(c[2])t.append(put('small',c[2])); t.append(put('small',lang(run.l).name+(run.d?' (draft)':'')));}
+ if(c){const f=put('b',bare(c[0])[2]); t.append(f); if(c[3])t.append(put('span','['+c[3]+']','ipa')); if(c[1])t.append(put('span','“'+c[1]+'”')); if(c[2])t.append(put('small',c[2])); t.append(put('small',lang(run.l).name+(run.d?' (draft)':'')));}
  else t.append(put('b',lang(run.l).name),put('small',run.c?'English version':'Not translated yet'));
+ if(c){const word=bare(c[0])[2]; if(DICT)entries(t,run.l,word); else if(DICT===null)loadDict().then(()=>{if(on===w&&dictOf(run.l)){on=null; show(w);}}).catch(()=>{});}
  t.hidden=false; const b=w.getClientRects()[0]; let y=b.top-t.offsetHeight-8; if(y<8)y=b.bottom+8;
  t.style.left=Math.max(8,Math.min(b.left+b.width/2-t.offsetWidth/2,innerWidth-t.offsetWidth-8))+'px'; t.style.top=y+'px';}
 $('text').addEventListener('pointerover',e=>{if(e.pointerType==='mouse'){const w=e.target.closest('.w'); w?show(w):hide();}});
@@ -175,11 +179,14 @@ document.addEventListener('selectionchange',()=>{ if(!EDIT||document.querySelect
 $('text').addEventListener('click',e=>{ if(!EDIT||!getSelection().isCollapsed||!e.target.closest('p')) return; PK.clear(); const w=e.target.closest('.w'); document.querySelectorAll('.pk').forEach(x=>x.classList.remove('pk')); if(w){picked=Date.now(); PK.add(w.dataset.at); w.classList.add('pk');} bar();});
 // the paragraph window: a list of segments, each English text with a language
 let P0=null, dirty=false;
-function segRow(s){ const d=put('div',null,'seg'), row=put('div',null,'row'), sel=put('select',null,'in'), il=put('label'), ic=put('input'), rm=put('button','Remove'), ta=put('textarea');
- sel.setAttribute('aria-label','Language'); sorted().forEach(l=>{const o=put('option',l.name); o.value=l.id; sel.append(o);}); sel.value=s.l; const paint=()=>{sel.style.background=tint(sel.value);}; paint(); sel.onchange=paint;
+function segRow(s){ const d=put('div',null,'seg'), row=put('div',null,'row'), sel=put('select',null,'in'), il=put('label'), ic=put('input'), rm=put('button','Remove'), ta=put('textarea'), cb=put('button'), con=put('div',null,'con');
+ sel.setAttribute('aria-label','Language'); sorted().forEach(l=>{const o=put('option',l.name); o.value=l.id; sel.append(o);}); sel.value=s.l; const paint=()=>{sel.style.background=tint(sel.value);}; paint(); sel.onchange=()=>{paint(); if(!con.hidden)conlang(d,con);};
  ic.type='checkbox'; ic.checked=!!s.i; il.append(ic,'Italic'); rm.type='button'; rm.onclick=()=>{d.remove(); keep();}; ta.setAttribute('aria-label','English text'); ta.value=s.t||''; ta.rows=Math.min(10,Math.max(2,Math.ceil((s.t||'').length/75)));
- row.append(sel,il,rm); d.append(row,ta); if(s.c||s.src)d.append(put('small','This segment has a conlang version.')); d.src=s.src||(s.c?s:null); return d;}
-const segs=()=>[...$('segs').children].map(d=>({l:d.querySelector('select').value,i:d.querySelector('input').checked?1:0,t:d.querySelector('textarea').value,src:d.src}));
+ // src: the segment as it was; c: its conlang words now; ct: whether they were touched here
+ d.src=s.src!==undefined?s.src:s.c?{l:s.l,t:s.t,c:s.c,d:s.d}:null; d.c=(s.src!==undefined?s.c:s.c)?.map(w=>[...w])||[]; d.ct=!!s.ct; d.dr=s.dr!==undefined?s.dr:!!s.d; d.lg=()=>sel.value; d.label=()=>{cb.textContent=con.hidden?(d.c.length?'Conlang line: '+d.c.map(w=>w[0]).join(' ').slice(0,60):'Add conlang line'):'Close conlang line';};
+ cb.type='button'; con.hidden=true; cb.onclick=()=>{con.hidden=!con.hidden; if(!con.hidden)conlang(d,con); d.label();}; d.label(); const cr=put('div',null,'row'); cr.style.margin='8px 0 0'; cr.append(cb);
+ row.append(sel,il,rm); d.append(row,ta,cr,con); return d;}
+const segs=()=>[...$('segs').children].map(d=>({l:d.lg(),i:d.querySelector('.row input').checked?1:0,t:d.querySelector('textarea').value,src:d.src,c:d.c,ct:d.ct,dr:d.dr}));
 const keep=()=>{dirty=true; draft.set({ch:C.id,pi:P0.pi,add:P0.add,say:$('say').value,h:P0.pi<0?null:hash(C.paras[P0.pi]),segs:segs()});};
 function openPara(pi,add,old){ P0={pi,add}; dirty=!!old; $('pm').textContent='';
  $('pt').textContent=add?'Add text':'Edit paragraph'; $('ph').textContent=add?'Type or paste English. A blank line starts a new paragraph.':'Each segment is a stretch of text in one language.';
@@ -194,19 +201,59 @@ $('px').onclick=shut; $('ped').addEventListener('cancel',e=>{if(dirty){e.prevent
 $('pdel').onclick=()=>{const {pi}=P0; shut(); change(()=>{C.paras.splice(pi,1);},'Undo brings the paragraph back.');};
 $('pf').onsubmit=e=>{e.preventDefault(); const say=P0.add?$('say').value:'', out=[[]]; let moved=false, inq=false;
  for(const s of segs()) s.t.split(/\n[ \t]*\n+/).forEach((t,k)=>{ if(k){out.push([]); inq=false;} const w=words(t); if(!w.length) return; const cur=out[out.length-1], text=w.join(' '), base=l=>({l,t:'',...(s.i?{i:1}:{})});
-  if(s.src&&s.src.l===s.l){ const same=s.src.t===text; if(!same)moved=true; cur.push({...base(s.l),t:text,c:s.src.c,...(!same||s.src.d?{d:1}:{})}); return; }
-  if(s.src) moved=true;
+  const c=!s.ct?s.src?.c||[]:s.c.filter(w=>w[0].trim()).map(w=>[w[0].trim(),(w[1]||'').trim(),(w[2]||'').trim(),...(w[3]?.trim()?[w[3].trim()]:[])]);
+  if(c.length&&k===0&&(s.ct||s.src?.l===s.l)){ const reworded=!s.ct&&s.src.t!==text; if(reworded)moved=true; cur.push({...base(s.l),t:text,c,...(reworded||s.dr?{d:1}:{})}); return; }
+  if(c.length&&k===0) moved=true;
   if(!say){cur.push({...base(s.l),t:text}); return;}
   // whole words from an opening quotation mark to its closing one take the speech language
   for(const x of w){ const open=/^[(\[—–]*[“"]/.test(x)&&!inq; if(open)inq=true; cur.push({...base(inq?say:s.l),t:x}); if(inq&&(/”/.test(x)||(/"[.,;:!?—]*$/.test(x)&&!(open&&/^"[^"]*$/.test(x)))))inq=false; } });
  const ps=out.map(tidy).filter(p=>p.length); if(!ps.length){$('pm').textContent=P0.add?'Type some text first.':'To remove this paragraph, use Delete paragraph.'; return;}
- const {pi,add}=P0; mem.set('last',ps[0][0].l); shut(); change(()=>{C.paras.splice(add?pi+1:pi,add?0:1,...ps);},moved?'The conlang version of a changed segment is now marked draft, or removed if its language changed.':'');};
+ const {pi,add}=P0; mem.set('last',ps[0][0].l); shut(); change(()=>{C.paras.splice(add?pi+1:pi,add?0:1,...ps);},moved?'The conlang line of a changed segment is now marked draft, or removed if its language changed.':'');};
+// ---- the dictionary: word lists and forms straight from the conlangs site ----
+let DICT=null, loading=null;
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(), SITE='../data/';
+function loadDict(){ return loading||=(async()=>{ const get=async(f,need)=>{const r=await fetch(SITE+f,{cache:'no-cache'}); if(!r.ok){if(need) throw new Error(f); return null;} return r.json();};
+  const engine=new Promise((ok,no)=>{const e=put('script'); e.src='engine.js'; e.onload=ok; e.onerror=no; document.head.append(e);}); const [d,o]=await Promise.all([get('conlangs.json',true),get('overlay.json').catch(()=>null),engine]);
+  const words=new Map(d.lexicon.map(e=>[e.id,e])); for(const [id,x] of Object.entries(o?.words||{})) x.deleted?words.delete(id):x.entry&&words.set(id,x.entry);
+  const L=Object.fromEntries(d.languages.map(l=>[l.id,l])), by={}; for(const l of d.languages){let p=l; const been=new Set(); while(p&&!p.writing&&!been.has(p)){been.add(p); p=L[p.parent];} if(p?.writing)l.writing=p.writing;}
+  for(const e of words.values()) (by[e.lang]||=[]).push({lang:e.lang,form:e.form,pos:e.pos||'',gloss:String(e.gloss||''),gender:e.gender}); DICT={L,by,forms:{}};
+ })().catch(e=>{loading=null; throw e;});}
+const write1=(id,f)=>{try{return SoundEngine.writing.roman(f,DICT.L[id])}catch(e){return f}};
+const dictOf=id=>{ if(!DICT) return null; const l=lang(id), k=l.dict||Object.values(DICT.L).find(x=>x.name.toLowerCase()===l.name.toLowerCase())?.id; return DICT.by[k]?.length?k:null;};
+const inflect=e=>{ if(DICT.L[e.lang]?.morphology?.engine!=='hv'||!/^(noun|verb|adj|name)$/.test(e.pos)) return null; try{return SoundEngine.paradigm(DICT.L,e.lang,e.form,e.pos,e.gender)}catch(x){return null}};
+const slotName=s=>(s.row&&s.group==='Commands, participles and infinitives'?s.row:[s.row,s.col,s.group].filter(Boolean).join(', ')).replace(/\b[A-Z]\w+/g,c=>c.toLowerCase());
+// every written form of a language's words, so an inflected word finds its entry
+function formsOf(k){ if(DICT.forms[k]) return DICT.forms[k]; const m=new Map(), add=(f,e,s)=>{f=f.toLowerCase(); const a=m.get(f); a?a.push([e,s]):m.set(f,[[e,s]]);};
+ for(const e of DICT.by[k]){add(write1(k,e.form),e,null); const p=inflect(e); if(p)for(const s of p.slots)if(p.forms[s.id]!==e.form)add(p.forms[s.id],e,s);} return DICT.forms[k]=m;}
+function entries(t,l,word){ const k=dictOf(l); if(!k) return; const seen=new Map(); for(const [e,s] of formsOf(k).get(word.toLowerCase())||[]) seen.has(e)?s&&seen.get(e).push(slotName(s)):seen.set(e,s?[slotName(s)]:[]);
+ [...seen].slice(0,2).forEach(([e,ss])=>{const d=put('div',null,'ent'); d.append(put('b',write1(k,e.form)+' '),document.createTextNode('('+e.pos+') '+(e.gloss.length>150?e.gloss.slice(0,147)+'…':e.gloss))); if(ss.length)d.append(put('small',ss.slice(0,2).join('; or '))); t.append(d);});}
+function ipaOf(k,f,imp){ const w=bare(f)[2]; if(!w||!k) return ''; try{ if(DICT.L[k].morphology?.engine==='hv') return w.split(' ').map(x=>SoundEngine.hvIpa(x.toLowerCase(),imp||DICT.L[k].writing?.stress?.[x.toLowerCase()]==='f')).join(' '); return SoundEngine.writing.ipa(w,DICT.L[k]);}catch(e){return ''}}
+function find1(k,q){ const p=plain(q.trim()).replace(/^to /,''); if(!p) return []; const out=[], esc=p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), start=new RegExp('(^|[^\\p{L}])'+esc,'u'), whole=new RegExp('(^|[^\\p{L}])'+esc+'($|[^\\p{L}])','u'), hit=new Map(), exact=new Set();
+ for(const [f,a] of formsOf(k)) if(plain(f)===p) for(const [e,s] of a) {if(!hit.has(e))hit.set(e,s); if(f===q.trim().toLowerCase()){hit.set(e,s); exact.add(e);}}
+ for(const e of DICT.by[k]){ const f=plain(write1(k,e.form)), g=plain(e.gloss), parts=g.replace(/\([^)]*\)/g,'').split(/[;,]/).map(x=>x.trim().replace(/^(to|a|an|the) /,'')); let r=exact.has(e)?-1:f===p?0:parts[0]===p?1:parts.includes(p)?2:hit.has(e)?3:f.startsWith(p)?5:whole.test(g)?6:start.test(g)?7:9; if(r<9)out.push([r,e,hit.get(e)]);}
+ return out.sort((a,b)=>a[0]-b[0]||a[1].gloss.length-b[1].gloss.length).slice(0,40);}
+function dictPick(l){ const s=$('ldd'); s.textContent=''; const o=put('option','Match by name'); o.value=''; s.append(o); if(l?.dict&&!DICT){const x=put('option','Chosen earlier'); x.value=l.dict; s.append(x);} if(DICT)Object.values(DICT.L).filter(x=>DICT.by[x.id]).sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>{const o=put('option',x.name+' ('+DICT.by[x.id].length+' words)'); o.value=x.id; s.append(o);}); s.value=l?.dict||''; if(!DICT)loadDict().then(()=>{if($('ldlg').open)dictPick(B.langs.find(x=>x.id===$('ldw').value));}).catch(()=>{});}
+// the conlang line of one segment: its words, and a search box to add more
+function conlang(d,box){ box.textContent=''; const k=dictOf(d.lg()), touch=()=>{d.ct=true; keep();}, list=put('div'), redo=()=>{list.textContent=''; d.c.forEach((w,i)=>{ const r=put('div',null,'wd'), inp=(n,cls,ph)=>{const x=put('input',null,'in '+cls); x.value=w[n]||''; x.placeholder=ph; x.setAttribute('aria-label',ph+', word '+(i+1)); x.autocapitalize='off'; x.spellcheck=false; x.oninput=()=>{w[n]=x.value; touch();}; r.append(x); return x;};
+   const f=inp(0,'f','Conlang word'); inp(1,'m','Meaning'); inp(2,'n','Note (optional)'); const p=inp(3,'p','IPA'); f.onchange=()=>{const k=dictOf(d.lg()); if(k){p.value=ipaOf(k,f.value,/command/.test(w[2]||'')); w[3]=p.value; touch();}};
+   const b=(t,l,fn)=>{const x=put('button',t); x.type='button'; x.setAttribute('aria-label',l+' '+(w[0]||'word '+(i+1))); x.onclick=()=>{fn(); touch(); redo();}; r.append(x); return x;}; b('↑','Move earlier:',()=>{d.c.splice(i-1,0,d.c.splice(i,1)[0]);}).disabled=!i; b('✕','Remove',()=>d.c.splice(i,1)); list.append(r);});};
+ redo(); box.append(list); const bl=put('button','Add a blank word'); bl.type='button'; bl.onclick=()=>{d.c.push(['','','','']); touch(); redo(); list.lastChild.querySelector('input').focus();};
+ const cl=put('label',null,'ck'), ck=put('input'); ck.type='checkbox'; ck.checked=d.dr; ck.onchange=()=>{d.dr=ck.checked; touch();}; cl.append(ck,'Mark this line as a draft');
+ const r0=put('div',null,'row'); r0.style.margin='0'; r0.append(bl,cl); box.append(r0);
+ if(!DICT){ const m=put('p','Loading the dictionary…'); box.append(m); loadDict().then(()=>{if(!box.hidden)conlang(d,box);}).catch(()=>{m.textContent='The dictionary could not be loaded. You can still type words in yourself.';}); return; }
+ if(!k){ box.append(put('small','The conlangs site has no word list for '+lang(d.lg()).name+' yet. To use another list, choose it under “Add or change a language”.')); return; }
+ const lb=put('label','Search '+DICT.L[k].name+', in English or by word'), q=put('input',null,'in'), hits=put('div',null,'hits'); q.type='search'; q.autocapitalize='off'; q.spellcheck=false; lb.append(q); box.append(lb,hits); q.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
+ let t0=0; q.oninput=e=>{ e.stopPropagation(); clearTimeout(t0); t0=setTimeout(()=>{ hits.textContent=''; const found=find1(k,q.value); if(q.value.trim()&&!found.length)hits.append(put('small','No match.'));
+  found.forEach(([,e,s])=>{ const h=put('div',null,'hit'), r=put('div',null,'row'), add=put('button','Add'), base=write1(k,e.form), p=inflect(e); let se=null; h.append(put('b',base+' '),document.createTextNode('('+e.pos+') '+e.gloss)); add.type='button'; add.setAttribute('aria-label','Add '+base);
+   if(p){ se=put('select',null,'in'); se.setAttribute('aria-label','Form of '+base); const o=put('option',base+' (dictionary form)'); o.value=''; se.append(o); p.slots.forEach(x=>{const o=put('option',p.forms[x.id]+', '+slotName(x)); o.value=x.id; se.append(o);}); if(s)se.value=s.id; r.append(se);}
+   add.onclick=()=>{ const sl=se?.value?p.slots.find(x=>x.id===se.value):null, f=sl?p.forms[sl.id]:base; d.c.push([f,e.gloss.replace(/\([^)]*\)/g,'').split(/[;,]/)[0].trim(),sl?slotName(sl)+' of '+base:'',ipaOf(k,f,!!sl?.imp)]); touch(); redo(); add.textContent='Added'; setTimeout(()=>{add.textContent='Add';},1200);};
+   r.append(add); h.append(r); hits.append(h);}); },180);};}
 // languages and chapters
-$('nlang').onclick=()=>{const s=$('ldw'); s.textContent=''; const o=put('option','New language'); o.value=''; s.append(o); sorted().forEach(l=>{const o=put('option',l.name); o.value=l.id; s.append(o);}); s.onchange=()=>{const l=B.langs.find(l=>l.id===s.value); $('ldn').value=l?l.name:''; $('ldc').value=l&&/^#[0-9a-f]{6}$/i.test(l.light)?l.light:'#c9b6e4';}; s.onchange(); $('ldlg').showModal(); $('ldn').focus();};
+$('nlang').onclick=()=>{const s=$('ldw'); s.textContent=''; const o=put('option','New language'); o.value=''; s.append(o); sorted().forEach(l=>{const o=put('option',l.name); o.value=l.id; s.append(o);}); s.onchange=()=>{const l=B.langs.find(l=>l.id===s.value); $('ldn').value=l?l.name:''; $('ldc').value=l&&/^#[0-9a-f]{6}$/i.test(l.light)?l.light:'#c9b6e4'; dictPick(l);}; s.onchange(); $('ldlg').showModal(); $('ldn').focus();};
 $('ldx').onclick=()=>$('ldlg').close();
-$('ldf').onsubmit=e=>{e.preventDefault(); const name=$('ldn').value.trim(), light=$('ldc').value, id=$('ldw').value; if(!name) return; $('ldlg').close();
+$('ldf').onsubmit=e=>{e.preventDefault(); const name=$('ldn').value.trim(), dict=$('ldd').value, light=$('ldc').value, id=$('ldw').value; if(!name) return; $('ldlg').close();
  const dark=`color-mix(in oklab, ${light} 42%, black)`;
- change(()=>{const l=B.langs.find(l=>l.id===id); if(l){l.name=name; if(l.light!==light){l.light=light; l.dark=dark;}} else B.langs.push({id:'l'+Date.now().toString(36),name,light,dark});});};
+ change(()=>{const l=B.langs.find(l=>l.id===id); if(l){l.name=name; if(l.light!==light){l.light=light; l.dark=dark;} if(dict)l.dict=dict; else delete l.dict;} else B.langs.push({id:'l'+Date.now().toString(36),name,light,dark,...(dict?{dict}:{})});});};
 let CD=null; const chapDlg=c=>{CD=c; $('cdt').textContent=c?'Rename chapter':'New chapter'; $('cdn').value=c?c.title:''; $('cdd').hidden=!c||c.paras.length>0||B.chapters.length<2; $('cdlg').showModal(); $('cdn').focus();};
 $('rename').onclick=()=>chapDlg(C); $('nchap').onclick=()=>chapDlg(null); $('cdx').onclick=()=>$('cdlg').close();
 $('cdd').onclick=()=>{$('cdlg').close(); change(()=>{B.chapters.splice(B.chapters.indexOf(C),1);});};
