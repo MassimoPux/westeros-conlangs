@@ -3367,6 +3367,93 @@
     return { slots, forms, frames: [], note, gendered: false, hv: true };
   }
   // end of Mandric Oldtongue
+  // ---------- Westerlandic Oldtongue: its changes from Western Oldtongue, 7,350 BC. ˈ = start of the stressed syllable ----------
+  const WsS = 'ieaɔouyøɛ', WsV = '[' + WsS + ']', WsK = '[^' + WsS + 'ːˈ]';
+  const wsR = (a, f = 'g') => new RegExp(a, f), WsNuc = '(?:ai|aj(?!' + WsV + ')|ei|au|ou|uo|' + WsV + 'ː?)';
+  const wsSyl = w => (w.match(wsR(WsNuc)) || []).length;
+  // [before the stressed vowel, the stressed vowel or glide, after it]
+  const wsCut = w => { const m = wsR('^(.*ˈ' + WsK + '*)(' + WsNuc + ')(.*)$', '').exec(w); return m ? m.slice(1) : [w, '', '']; };
+  const wsWeak = t => t.replace(/ei|ou|au|[eoɔ]ː?/g, m => ({ e: 'i', o: 'u', ɔ: 'u' })[m] || m);
+  const WES = [], WES_Y = [], wes = (y, f) => { WES.push(f); WES_Y.push(y); };
+  wes(7170, w => { const [a, b, c] = wsCut(w); return wsWeak(a) + b + wsWeak(c); });
+  wes(6990, w => w.replace(wsR('^s' + WsV + '([tpk])(?=' + WsV + WsK + '*ˈ)', ''), 's$1'));
+  wes(6800, w => { const [a, b, c] = wsCut(w), g = t => t.replace(wsR('aj(?!' + WsV + ')'), 'eː'); return g(a) + b + g(c); });
+  wes(6620, w => w.replace(/t(ˈ?)t/g, 's$1t'));
+  wes(6430, w => w.replace(/^(ˈ?)ŋ/, '$1n'));
+  wes(6250, w => w.replace(wsR('([' + WsS + 'ːj]ˈ?)([pt])(?=[' + WsS + 'jw]|$)'), (m, a, c) => a + { p: 'f', t: 's' }[c]));
+  wes(6060, w => w.replace(wsR('^(ˈ?)x(?=' + WsV + ')', ''), '$1h'));
+  wes(5870, w => w.replace(wsR('^(ˈ?)([ptk])(?=' + WsV + ')', ''), '$1$2ʰ'));
+  wes(5680, w => w.replace(/^(ˈ?)g/, '$1k').replace(/d/g, 't'));
+  wes(5500, w => w.replace(/θ/g, 'd'));
+  wes(5310, w => w.replace(/pʰ/, 'f').replace(/tʰ/, 'θ').replace(/kʰ/, 'x'));
+  wes(5120, w => w.replace(wsR('(ei|au|ou|aj|' + WsV + ')ː?[nmŋ](?=ˈ?[sf])'), (m, a) => a.length > 1 ? a : a + 'ː'));
+  wes(4930, w => w.replace(/ei/g, 'ai').replace(wsR('aj(?!' + WsV + ')'), 'ai'));
+  wes(4740, w => w.replace(/ou/g, 'uo'));
+  wes(4560, w => w.replace(wsR('([' + WsS + 'ːj])h(?=' + WsV + ')'), '$1').replace(/uː?u/g, 'uː').replace(/aaː?/g, 'aː').replace(/auː/g, 'au').replace(/iːi/g, 'iː').replace(wsR('(' + WsV + ')ː\\1'), '$1ː').replace(wsR('(au|ai|uo)[iu](?=' + WsK + '|$)'), '$1'));
+  wes(4370, w => w.replace(/w/g, 'v'));
+  wes(4180, w => { const [a, b, c] = wsCut(w); return a + b + c.replace(wsR('(' + WsV + ')x(?=$|[^vs' + WsS + '])'), '$1ː'); });
+  wes(3990, w => { const [a, b, c] = wsCut(w); return a + b + c.replace(wsR('^(ŋ|[rlmnsfxvgk])[iu](?=([rlmnsfxtkgvd])' + WsV + ')', ''), (m, x, y) => y === x || (/[gk]/.test(x) && !/[rlvn]/.test(y)) || (/[sfxv]/.test(x) && !/[rlmnt]/.test(y)) || (x === 'ŋ' && !/[kgx]/.test(y)) ? m : x); });
+  wes(3800, w => wsSyl(w) > 1 ? w.replace(wsR('(' + WsNuc + WsK + ')[iua]$', ''), (m, a) => /j$/.test(a) ? m : a) : w);
+  wes(3620, w => w.replace(/ɔ/g, 'o'));
+  wes(3430, w => w.replace(/uː/g, 'ou'));
+  wes(3240, w => w.replace(/iː/g, 'ei'));
+  wes(3050, w => w.replace(wsR('([ai]ː?|ei|ou|ai|uo|' + WsV + 'ː?)j(' + WsV + ')ː?'), (m, a, b) => /^(ei|ou|ai|uo)$/.test(a) ? a + (b === 'a' ? 'a' : '') : a[0] + 'ː'));
+  wes(2870, w => /r.*[iua]r$/.test(w) && !/(ai|au|[^ʰ]ei|ou)r$/.test(w) ? w.replace(/r$/, 'l') : w);
+  wes(2680, w => w.replace(wsR('ŋ(ˈ?)g(?=' + WsV + ')'), '$1ŋ'));
+  wes(2490, w => w.replace(/g$/, 'k').replace(/v$/, 'f').replace(/d$/, 't'));
+  wes(2300, w => w.replace(/x(ˈ?)s/g, 'k$1s'));
+  wes(2100, w => wsSyl(w) > 1 ? w.replace(wsR('([^' + WsS + 'ː])u$', ''), '$1o').replace(wsR('([^' + WsS + 'ː])i$', ''), '$1e') : w);
+  const WES_ST = Object.assign({}, HON_ST, { iːkerrika: 0 });
+  const wesMark = w => { if (WOT_LITTLE.test(w)) return w; const m = wsR('^(.*?[ieaɔou]([^ieaɔouː]))\\2', '').exec(w), i = WES_ST[w] != null ? WES_ST[w] : m ? m[1].length : 0; return w.slice(0, i) + 'ˈ' + w.slice(i); };
+  const wesFrom = w => wesMark(w.toLowerCase().replace(/[-=]/g, ''));
+  const wesRun = (w, from = 9999, to = 0) => WES.reduce((a, f, i) => WES_Y[i] <= from && WES_Y[i] > to ? f(a) : a, w);
+  const wesForm = s => { const [a, b] = s.split('+'); return b ? wesRun(wesRun(wesFrom(a), 9999, 4000) + wesRun(wesFrom(b), 9999, 4000).replace(/ˈ/g, ''), 4000) : wesRun(wesFrom(a)); };
+  const wsAdd = (w, e) => /^[iea]/.test(e) ? (/[^ː][iu]$/.test(w) && !/(ei|au|ou)$/.test(w) ? w.slice(0, -1) + e : /([ieaɔou]ː?)$/.test(w) && !/(ei|au|ou)$/.test(w) ? w + e.slice(1) : w + e) : w + e;
+  // object, of, with and many join 6,700 BC (after the third change), the past 6,150 (after the sixth); to, at and inside grow onto the finished noun later
+  const WES_END = { obj: 'ama', of: 'isa', by: 'ka' };
+  const wesNoun = (s, c, pl) => { const [a, b] = s.split('+');
+    if (c === 'at') return wesNoun(s, '', pl) + 'tur'; if (c === 'ins') return wesNoun(s, '', pl) + 'toŋ';
+    if (c === 'to') { const o = wesNoun(s, 'obj', pl).replace(/m$/, ''); return /ː$/.test(o) ? o + 'rail' : o.replace(/a$/, '') + 'ail'; }
+    const end = w => { if (pl) w = /ː$/.test(w) ? w.slice(0, -1) + 'ira' : wsAdd(w, 'ira'); return c ? wsAdd(w, WES_END[c]) : w; };
+    if (b) return wesRun(wesRun(wesFrom(a), 9999, 4000) + wesRun(end(wesRun(wesFrom(b), 9999, 6700)), 6700, 4000).replace(/ˈ/g, ''), 4000);
+    return wesRun(end(wesRun(wesFrom(a), 9999, 6700)), 6700); };
+  const wesPast = s => wesRun(wesRun(wesFrom(s), 9999, 6150) + 'ta', 6150);
+  function wesApply(word, rules, opts) {
+    const cap = !!word[0] && word[0] !== word[0].toLowerCase(), up = f => { f = f.replace(/ˈ/g, ''); return cap && f ? f[0].toUpperCase() + f.slice(1) : f; }, steps = [];
+    let ws = word.trim().split(/ +/).map(wesFrom); const sh = () => up(ws.join(' '));
+    rules.forEach((r, ri) => { if (opts.after != null && r.date != null && r.date <= opts.after) return;
+      const was = sh(); ws = ws.map(w => r.engine?.kind === 'wes' ? WES[r.engine.n - 1](w) : honOther(r, w)); if (sh() !== was) steps.push({ id: r.id, name: r.name, before: was, after: sh(), ri }); });
+    return { form: sh(), plain: sh(), steps, flags: {}, marked: ws.join(' ') };
+  }
+  KINDS.wes = toks => toks;
+  // stress: on the first long vowel or glide, otherwise on the first vowel; words that break this are listed with the language (as the place of the stressed vowel)
+  const wesStress = w => { const i = w.search(/[ieaɔou]ː|[aeo]i|[ao]u|uo/); return i < 0 ? w.search(/[ieaɔou]/) : i; };
+  function wesIpa(w, stress) {
+    if (/[^-]-[^-]/.test(w)) return w.split('-').map(x => wesIpa(x, stress)).join('');
+    w = w.replace(/[-’]/g, ''); const n = (w.replace(/[aeo]i|[ao]u|uo/g, 'a').match(/[ieaɔou]/g) || []).length;
+    if (n > 1) { const v = stress && stress[w] != null ? stress[w] : wesStress(w), b = w.slice(0, v), on = /([ptkbdgfvθsx][rl]|[^ieaɔouː])?$/.exec(b), i = /[ieaɔou]/.test(b) ? on.index : 0; w = w.slice(0, i) + 'ˈ' + w.slice(i); }
+    return w.replace(/([aeo]i|[ao]u)(?!ː)/g, '$1\u032f').replace(/uo(?!ː)/g, 'u\u032fo').replace(/g/g, '\u0261');
+  }
+  const wesMany = (f, s) => { const l = s.split(' '), x = l.pop(); return [...l.map(wesForm), f(x)].join(' '); };
+  const wesSwear = f => f + (/([ieaɔou]ː?)$/.test(f) ? 'va' : 'uva');
+  const WES_CASE = [['Doer', ''], ['Object', 'obj'], ['Of', 'of'], ['To', 'to'], ['With, by', 'by'], ['In, on, at', 'at'], ['Inside', 'ins']];
+  function wesParadigm(lang, src, cls) {
+    if (!src) return null; src = src.replace(/[-=]/g, ''); const slots = [], forms = {}, F = { fold: true };
+    const put = (group, r, c, f, x) => { f = f.replace(/ˈ/g, ''); const id = [group, r, c].filter(Boolean).join('|'); slots.push(Object.assign({ id, group, row: r, col: c, label: [r, c, group].filter(Boolean).join(', ').toLowerCase() }, x)); forms[id] = f; };
+    let note = ''; const N = (c, pl) => wesMany(x => wesNoun(x, c, pl), src);
+    if (cls === 'noun' || cls === 'adj') {
+      WES_CASE.forEach(([r, c]) => { put('', r, 'One', N(c)); put('', r, 'Many', N(c, 1)); });
+      if (cls === 'adj') { [['More', 'hauŋ-'], ['Most', 'turrun-']].forEach(([g, k]) => WES_CASE.forEach(([r, c]) => { put(g, r, 'One', k + N(c), F); put(g, r, 'Many', k + N(c, 1), F); })); note = 'It wears the same ending as its noun. “Heavy” before it makes “more”, and “gold” makes “most”.'; }
+      else note = 'The form for many is also said of one great person, to honour them.';
+    } else if (cls === 'verb') {
+      const now = wesMany(wesForm, src), past = wesMany(wesPast, src);
+      [['Now', now], ['Past', past], ['Has done (“paid”)', now + ' staŋ'], ['Will (“owes”)', now + ' starm'], ['May, let it', now + 'rai'], ['Having done', now + 'seit'], ['Swears to', wesSwear(now)], ['Is done to (“earns”)', now + ' reil']].forEach(([r, a]) => { put('', r, 'Plain', a); put('', r, 'Not', 'fi ' + a); });
+      if (!/(osa|rika|garajlɔs)$/.test(src)) { const X = 'Made from the verb'; [['The doing of it', 'osa'], ['The one who does it', 'rika'], ['Make someone do it', 'caus']].forEach(([r, k]) => put(X, r, 'Now', wesMany(wesForm, hnDerive(src, k)), F)); }
+      note = 'The same for every person.';
+    } else return null;
+    return { slots, forms, frames: [], note, gendered: false, hv: true };
+  }
+  // end of Westerlandic Oldtongue
   // cluster guard: a vowel loss is cancelled if it leaves a consonant cluster the language cannot say
   const SONR = c => /[jw]/.test(c) ? 4 : /[rl]/.test(c) ? 3 : /[mn\u014b]/.test(c) ? 2 : /[v\u00f0z\u0263]/.test(c) ? 1 : 0;
   const STOPS = new Set(['p','t','k','b','d','g']);
@@ -3431,6 +3518,7 @@
     if (rules.some(r => r.engine && r.engine.kind === 'wot')) return wotApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'hon')) return honApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'man')) return manApply(word, rules, opts);
+    if (rules.some(r => r.engine && r.engine.kind === 'wes')) return wesApply(word, rules, opts);
     // an open compound (words written apart): each word goes through the changes on its own
     if (/ /.test(word.trim())) {
       const ws = word.trim().split(/ +/), rs = ws.map(w => apply(w, rules, opts));
@@ -3489,6 +3577,7 @@
     if (sys === 'wot') return wotIpa(w, stress);
     if (sys === 'hon') return honIpa(w, stress);
     if (sys === 'man') return manIpa(w, stress);
+    if (sys === 'wes') return wesIpa(w, stress);
     if (sys === 'blk') return blkIpa(w);
     if (sys === 'lpo') return lpoIpa(w);
     if (sys === 'sto') return stoIpa(w);
@@ -3943,7 +4032,7 @@
       return r.slice(0, len) + '\u2019' + r.slice(len);
     }
     // names and compounds written with a hyphen keep it where the stored form is already a spelling
-    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|dot|ppl|lhz|lva|esa|pnt|man)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
+    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|dot|ppl|lhz|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
     return one(w, suffix);
   }
   function mapWords(text, fn) {
@@ -4030,6 +4119,7 @@
     if (M.engine === 'wot') return wotParadigm(lang, base, cls);
     if (M.engine === 'hon') return honParadigm(lang, base, cls);
     if (M.engine === 'man') return manParadigm(lang, base, cls, gender);
+    if (M.engine === 'wes') return wesParadigm(lang, base, cls);
     if (M.engine === 'blk') return blkParadigm(lang, base, cls);
     if (M.engine === 'lpo') return lpoParadigm(lang, base, cls);
     if (M.engine === 'sto') return stoParadigm(lang, base, cls);
