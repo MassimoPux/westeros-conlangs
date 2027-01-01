@@ -3340,8 +3340,8 @@ details.trsent[open]>summary{margin-bottom:8px}
     return { slots, forms, frames: [], note, gendered: false, hv: true };
   }
   // end of Low Valyrian
-  // ---------- Essosi South Andalish and Pentoshi ----------
-  // Southern Andalish, 2,500 to 1,500 BC. A word is a list of {v: vowel, l: long, g: i glides into it, st: stressed} and {c: consonant}
+  // ---------- Middle Flatland Andalish and Pentoshi ----------
+  // Old Flatland Andalish, 2,500 to 1,500 BC. A word is a list of {v: vowel, l: long, g: i glides into it, st: stressed} and {c: consonant}
   const ESA_LONG = { ā: 'a', ē: 'e', ī: 'i', ō: 'o', ū: 'u', ǣ: 'æ' }, ESA_BAR = { a: 'ā', e: 'ē', i: 'ī', o: 'ō', u: 'ū', æ: 'ǣ' };
   const oneOf = (list, x) => list.split(' ').includes(x), esaVs = a => a.map((x, i) => x.v ? i : -1).filter(i => i >= 0);
   function esaParse(w) {
@@ -3469,7 +3469,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     return t.map((x, k) => (k === b ? 'ˈ' : '') + (x.v || x.c)).join('');
   }
   const newTable = () => { const slots = [], forms = {}; return { slots, forms, put(group, r, c, f) { if (!f) return; const id = [group, r, c].filter(Boolean).join('|'); slots.push({ id, group, row: r, col: c, label: [r, c, group].filter(Boolean).join(', ').toLowerCase() }); forms[id] = f; }, done: note => slots.length ? { slots, forms, frames: [], note, gendered: false, hv: true } : null }; };
-  // nouns are levelled on their plain form; verbs are Southern Andalish's own, put through the changes
+  // nouns are levelled on their plain form; verbs are Old Flatland Andalish's own, put through the changes
   const esaStem = (form, end) => { let s = form.replace(/[aeo]$/, ''); if (s === form) return ''; if (end[0] === 'e') s = s.replace(/kk$/, 'tch').replace(/sk$/, 'sh').replace(/k$/, 'ch').replace(/gh$|g$/, 'j').replace(/i$/, ''); return s + end; };
   function esaParadigm(langs, lang, base, cls, gender) {
     const M = lang.morphology, N = M.notes || {}, src = (M.src || {})[base.toLowerCase() + '|' + cls + (cls === 'noun' ? '|' + (gender || '') : '')], T = newTable(); if (!src || !langs.san) return null;
