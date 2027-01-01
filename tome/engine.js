@@ -3277,6 +3277,96 @@
     return { slots, forms, frames: [], note, gendered: false, hv: true };
   }
   // end of Honeywinian Oldtongue
+  // ---------- Mandric Oldtongue: its changes from Western Oldtongue, 7,350 BC. ˈ = start of the stressed syllable ----------
+  const MnS = 'ieaɔouyøɛə', MnV = '[' + MnS + ']', MnN = MnV + 'ː?', MnK = '[^' + MnS + 'ːˈ]';
+  const mnR = (a, f = 'g') => new RegExp(a, f), mnSyl = w => (w.replace(/oi|ei|au|ou/g, 'a').match(mnR(MnN)) || []).length;
+  const mnMid = (w, map, after) => w.replace(mnR('(' + MnN + 'ˈ?)([' + Object.keys(map).join('') + '])(?=' + (after || MnV) + ')'), (m, a, c) => a + map[c]);
+  const mnMeet = w => { for (let i = 0; i < 3; i++) w = w.replace(mnR('(' + MnV + ')ː?(ˈ?)\\1ː?'), '$2$1ː'); return w.replace(/əː/g, 'ə'); };
+  // the part of a word after its stressed vowel (or stressed glide)
+  const mnTail = (w, f) => { const m = mnR('^(.*ˈ' + MnK + '*(?:oi|ei|au|ou|' + MnN + '))(.*)$', '').exec(w); return m ? m[1] + f(m[2]) : w; };
+  const MAN = [], MAN_Y = [], man = (y, f) => { MAN.push(f); MAN_Y.push(y); };
+  man(7170, w => w.replace(/ei/g, 'oi'));
+  man(6990, w => mnMeet(w.replace(/(.)h/g, (m, a) => a === 'ˈ' ? m : a).replace(/(.)ˈh/g, '$1ˈ')));
+  man(6800, w => w.replace(/^(ˈ?)ŋ/, '$1n'));
+  man(6620, w => w.replace(/(k?)(ˈ?)k(?=[iea])/g, (m, a, s) => (a ? 't' : '') + s + 'tʃ').replace(/(g?)(ˈ?)g(?=[iea])/g, (m, a, s) => (a ? 'd' : '') + s + 'dʒ'));
+  man(6440, w => mnMeet(mnMid(w, { b: 'v', d: 'ð', g: 'ɣ' }).replace(/dʒ/g, 'J').replace(/ðʒ/g, 'dʒ').replace(/J/g, 'dʒ').replace(mnR('(' + MnN + 'ˈ?)ɣ(?=' + MnV + ')'), '$1')));
+  man(6250, w => w.replace(/([ptkdgfθx])[ieaɔou]rˈr/g, 'ˈ$1r'));
+  man(6060, w => w.replace(/w(?=[ieaɔouˈjr])/g, 'v').replace(/([ou])w$/, '$1'));
+  man(5870, w => mnMid(w, { p: 'b', t: 'd', k: 'g' }, '[rl]?' + MnV).replace(/dʃ/g, 'tʃ'));
+  man(5690, w => w.replace(/([ptkdgfθsxmnŋrl])(ˈ?)\1/g, '$2$1'));
+  man(5500, w => w.replace(/auː?/g, 'oː'));
+  man(5310, w => w.replace(/aː/g, 'ɔː'));
+  man(5120, w => w.replace(/u(?!$)/g, (m, i, s) => /[o]/.test(s[i - 1] || '') ? m : 'y').replace(/([^o])u$/, '$1y'));
+  man(4930, w => mnTail(w, t => t.replace(/(^|[^ieaɔouyː])[ieaɔoy]$/, '$1ə')));
+  man(4750, w => w.replace(/ou/g, 'øː'));
+  man(4560, w => mnMid(w, { f: 'v', s: 'z', 'θ': 'ð' }));
+  man(4370, w => mnTail(w, t => t.replace(/[ieɔoy](?!ː|$)/g, 'ə').replace(/a(?![ːj]|$)/g, 'ə').replace(/əə+/g, 'ə')));
+  man(4180, w => mnTail(w, t => t.replace(mnR('^(' + MnK + '{1,2})ə(?=' + MnK + '(?:ʒ|ʃ)?(?:' + MnV + '))', ''), (m, a, i, s) => { const n = s[m.length]; return n === a || !(/^[rlmnv]$/.test(a) || (/^[bdgkpszxfðθ]$/.test(a) && /[rlmn]/.test(n))) ? m : a; })));
+  man(3990, w => w.replace(/n(ˈ?)r/g, 'n$1dr').replace(/m(ˈ?)([rl])/g, 'm$1b$2').replace(/l(ˈ?)r/g, 'l$1dr').replace(/s(ˈ?)r/g, 's$1tr').replace(/z(ˈ?)r/g, 'z$1dr'));
+  man(3810, w => { w = w.replace(/aj/g, 'ɛ'); return w.replace(mnR('ˈ(' + MnK + '*)ɛ', ''), 'ˈ$1ɛː'); });
+  man(3620, w => mnSyl(w) > 1 ? w.replace(mnR('((?:oi|ei|' + MnN + ')(?:t?ʃ|d?ʒ|' + MnK + '))ə$'), '$1') : w);
+  man(3430, w => w.replace(/iː/g, 'ei'));
+  man(3240, w => w.replace(/a(?=(?:n|m|ŋ)ˈ?[ptkbdgfvsztʃθðx])/g, 'au'));
+  man(3060, w => mnMeet(w.replace(mnR('(' + MnV + 'ː?ˈ?)ð(?=' + MnV + ')'), '$1')));
+  man(2870, w => w.replace(/ɔː?l(?=ˈ?[ptkbdgfvszxθðmn])/g, 'oː').replace(/al(?=ˈ?[ptkbdgfvszxθðmn])/g, 'au').replace(/ol(?=ˈ?[ptkbdgfvszxθðmn])/g, 'oː').replace(/yl(?=ˈ?[ptkbdgfvszxθðmn])/g, 'yː').replace(/([eɛ])l(?=ˈ?[ptkbdgfvszxθðmn])/g, 'øː'));
+  man(2680, w => w.replace(/b$/, 'p').replace(/d$/, 't').replace(/g$/, 'k').replace(/v$/, 'f').replace(/z$/, 's').replace(/ð$/, 'θ').replace(/dʒ$/, 'tʃ'));
+  man(2490, w => w.replace(/([ieaɔoyøɛ])ː?s(?=ˈ?[ptkfxθm])/g, '$1ː'));
+  man(2300, w => w.replace(/kv/g, 'k').replace(/x(ˈ?)v/g, '$1x'));
+  man(2110, w => w.replace(/(oi|ei|ɛː?|yː|øː|oː|ɔː)(?=ə)/g, (m, a) => a + (/[ieɛ]/.test(a[a.length - 1]) || a[0] === 'ɛ' ? 'j' : 'v')));
+  man(1930, w => w.replace(/əŋ(?=$|[tdsfθ])/g, 'ən'));
+  const MAN_ST = Object.assign({}, HON_ST, { iːkerrika: 0 });
+  const manMark = w => { if (WOT_LITTLE.test(w)) return w; const m = mnR('^(.*?[ieaɔou]([^ieaɔouː]))\\2', '').exec(w), i = MAN_ST[w] != null ? MAN_ST[w] : m ? m[1].length : 0; return w.slice(0, i) + 'ˈ' + w.slice(i); };
+  const manFrom = w => manMark(w.toLowerCase().replace(/[-=]/g, ''));
+  const manRun = (w, from = 9999, to = 0) => MAN.reduce((a, f, i) => MAN_Y[i] <= from && MAN_Y[i] > to ? f(a) : a, w);
+  const manForm = s => { const [a, b] = s.split('+'); return b ? manRun(manRun(manFrom(a), 9999, 4000) + manRun(manFrom(b), 9999, 4000).replace(/ˈ/g, ''), 4000) : manRun(manFrom(a)); };
+  const mnV0 = w => /[ieaɔouyøɛə]ː?$/.test(w);
+  const manAdd = (w, e) => w + (mnV0(w) && /^[iea]/.test(e) ? e.slice(1) : e);
+  // many (-ira) and the place ending (-ka) join 7,000 BC; the past (-ta) 6,780
+  const manNoun = (s, c, pl) => { const [a, b] = s.split('+'); let w = manRun(manFrom(a), 9999, 7000);
+    if (b) { w = manRun(w, 7000, 4000) + manRun(manFrom(b), 9999, 4000).replace(/ˈ/g, ''); if (pl) w = manAdd(w, 'ər'); if (c === 'in') w += 'tʃə'; return manRun(w, 4000); }
+    if (pl) w = manAdd(w, 'ira'); if (c === 'in') w += 'ka'; return manRun(w, 7000); };
+  const manPast = s => manRun(manRun(manFrom(s), 9999, 6780) + 'ta', 6780);
+  // rank: "the" is der before a High noun and before many, de before one Low noun
+  const manThe = (f, high, pl) => high || pl ? 'der ' + f : /^ˈ?[ieaɔouyøɛə]/.test(f) ? 'd’' + f : 'de ' + f;
+  function manApply(word, rules, opts) {
+    const cap = !!word[0] && word[0] !== word[0].toLowerCase(), up = f => { f = f.replace(/ˈ/g, ''); return cap && f ? f[0].toUpperCase() + f.slice(1) : f; }, steps = [];
+    let ws = word.trim().split(/ +/).map(manFrom); const sh = () => up(ws.join(' '));
+    rules.forEach((r, ri) => { if (opts.after != null && r.date != null && r.date <= opts.after) return;
+      const was = sh(); ws = ws.map(w => r.engine?.kind === 'man' ? MAN[r.engine.n - 1](w) : honOther(r, w)); if (sh() !== was) steps.push({ id: r.id, name: r.name, before: was, after: sh(), ri }); });
+    return { form: sh(), plain: sh(), steps, flags: {}, marked: ws.join(' ') };
+  }
+  KINDS.man = toks => toks;
+  // stress: on the long vowel or glide, otherwise on the first vowel; words that break this are listed with the language (as the place of the stressed vowel)
+  const MAN_LITTLE = /^(d|de|der|jəs|dʒəs|xem|fe|poil)$/;
+  const manStress = w => { const i = w.search(/[ieaɔouyøɛə]ː|oi|ei|au/); return i < 0 ? w.search(/[ieaɔouyøɛə]/) : i; };
+  function manIpa(w, stress) {
+    if (/[^-]-[^-]/.test(w)) return w.split('-').map(x => manIpa(x, stress)).join('');
+    w = w.replace(/[-’]/g, ''); const n = (w.replace(/oi|ei|au/g, 'a').match(/[ieaɔouyøɛə]/g) || []).length;
+    if (n > 1 && !MAN_LITTLE.test(w)) { const v = stress && stress[w] != null ? stress[w] : manStress(w), b = w.slice(0, v), on = /(tʃ|dʒ|[ptkbdgfvθðsxz][rl]|[^ieaɔouyøɛəː])?$/.exec(b), i = /[ieaɔouyøɛə]/.test(b) ? on.index : 0; w = w.slice(0, i) + 'ˈ' + w.slice(i); }
+    return w.replace(/(oi|ei|au)/g, '$1\u032f').replace(/g/g, '\u0261');
+  }
+  const manMany = (f, s) => { const l = s.split(' '), x = l.pop(); return [...l.map(manForm), f(x)].join(' '); };
+  function manParadigm(lang, src, cls, gender) {
+    if (!src) return null; src = src.replace(/[-=]/g, ''); const slots = [], forms = {}, F = { fold: true }, high = gender === 'hi';
+    const put = (group, r, c, f, x) => { f = f.replace(/ˈ/g, ''); const id = [group, r, c].filter(Boolean).join('|'); slots.push(Object.assign({ id, group, row: r, col: c, label: [r, c, group].filter(Boolean).join(', ').toLowerCase() }, x)); forms[id] = f; };
+    let note = ''; const N = (c, pl) => manMany(x => manNoun(x, c, pl), src);
+    if (cls === 'noun') {
+      [['Plain', ''], ['In, on, with', 'in']].forEach(([r, c]) => { put('', r, 'One', N(c)); put('', r, 'Many', N(c, 1)); });
+      [['Plain', ''], ['In, on, with', 'in']].forEach(([r, c]) => { put('With “the”', r, 'One', manThe(N(c), high)); put('With “the”', r, 'Many', manThe(N(c, 1), high, 1)); });
+      note = high ? 'A High noun: “the” is der, and a describing word before it takes the ending of many.' : 'A Low noun: “the” is de for one and der for many.';
+    } else if (cls === 'adj') {
+      const lo = manMany(manForm, src), hi = N('', 1);
+      [['Plain', ''], ['More', 'dʒirei-'], ['Most', 'hɔːgən-']].forEach(([r, k]) => { put('', r, 'Before a Low noun', k + lo); put('', r, 'Before a High noun, or many', k + hi); });
+      note = '“High” before it makes “more”, and “king” makes “most”.';
+    } else if (cls === 'verb') {
+      const now = manMany(manForm, src), past = manMany(manPast, src), have = 'dʒɔːθ ', will = 'yxə ', not = 'fe ';
+      [['Now', now, not + now], ['Past', past, not + past], ['Has done', have + past, not + have + past], ['Will', will + now, will + not + now], ['Please do', now + ' poil', not + now + ' poil']].forEach(([r, a, b]) => { put('', r, 'Plain', a); put('', r, 'Not', b); });
+      if (!/(osa|rika|garajlɔs)$/.test(src)) { const X = 'Made from the verb'; [['The doing of it', 'osa'], ['The one who does it', 'rika'], ['Make someone do it', 'caus']].forEach(([r, k]) => put(X, r, 'Now', manMany(manForm, hnDerive(src, k)), F)); }
+      note = 'The same for every person.';
+    } else return null;
+    return { slots, forms, frames: [], note, gendered: false, hv: true };
+  }
+  // end of Mandric Oldtongue
   // cluster guard: a vowel loss is cancelled if it leaves a consonant cluster the language cannot say
   const SONR = c => /[jw]/.test(c) ? 4 : /[rl]/.test(c) ? 3 : /[mn\u014b]/.test(c) ? 2 : /[v\u00f0z\u0263]/.test(c) ? 1 : 0;
   const STOPS = new Set(['p','t','k','b','d','g']);
@@ -3340,6 +3430,7 @@
     if (rules.some(r => r.engine && r.engine.kind === 'oan')) return oanApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'wot')) return wotApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'hon')) return honApply(word, rules, opts);
+    if (rules.some(r => r.engine && r.engine.kind === 'man')) return manApply(word, rules, opts);
     // an open compound (words written apart): each word goes through the changes on its own
     if (/ /.test(word.trim())) {
       const ws = word.trim().split(/ +/), rs = ws.map(w => apply(w, rules, opts));
@@ -3397,6 +3488,7 @@
     if (sys === 'ltr') return ltrIpa(w);
     if (sys === 'wot') return wotIpa(w, stress);
     if (sys === 'hon') return honIpa(w, stress);
+    if (sys === 'man') return manIpa(w, stress);
     if (sys === 'blk') return blkIpa(w);
     if (sys === 'lpo') return lpoIpa(w);
     if (sys === 'sto') return stoIpa(w);
@@ -3844,14 +3936,14 @@
       return r;
     };
     // Valyrian and Dothraki words run together with \u2019: the mark stays after the same sound
-    const el = /^(ast|yun|mee|dot|hon)$/.test(sys) && /^([^aeiou\u2019']+)(\u2019|')(?=.)/i.exec(w);
+    const el = /^(ast|yun|mee|dot|hon|man)$/.test(sys) && /^([^aeiou\u2019']+)(\u2019|')(?=.)/i.exec(w);
     if (el && !/-/.test(w)) {
       const n = el[1].match(/sh|zh|th|dh|kh|gh|ch|dj|./gi).length, r = one(w, suffix), cs = roCut(r.toLowerCase(), RO_DI); let len = 0;
       for (let k = 0; k < n && k < cs.length; k++) len += cs[k].length;
       return r.slice(0, len) + '\u2019' + r.slice(len);
     }
     // names and compounds written with a hyphen keep it where the stored form is already a spelling
-    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|dot|ppl|lhz|lva|esa|pnt)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
+    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|dot|ppl|lhz|lva|esa|pnt|man)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
     return one(w, suffix);
   }
   function mapWords(text, fn) {
@@ -3937,6 +4029,7 @@
     if (M.engine === 'ltr') return ltrParadigm(lang, base, cls);
     if (M.engine === 'wot') return wotParadigm(lang, base, cls);
     if (M.engine === 'hon') return honParadigm(lang, base, cls);
+    if (M.engine === 'man') return manParadigm(lang, base, cls, gender);
     if (M.engine === 'blk') return blkParadigm(lang, base, cls);
     if (M.engine === 'lpo') return lpoParadigm(lang, base, cls);
     if (M.engine === 'sto') return stoParadigm(lang, base, cls);
