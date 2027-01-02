@@ -2145,7 +2145,7 @@ details.trsent[open]>summary{margin-bottom:8px}
   }
   const OAN_C = [['tch', 't\u02d0\u0283'], ['ch', 't\u0283'], ['sh', '\u0283'], ['\u00fe', '\u03b8']], OAN_START = { hl: 'l\u0325', hr: 'r\u0325', hn: 'n\u0325', hw: '\u028d' };
   function oanIpa(w, sys) {
-    const vale = /^(eva|egu|rgu)$/.test(sys);
+    const vale = /^(eva|egu|rgu|eta|opo)$/.test(sys);
     const t = [], hy = /-/.test(w), M = { '\u0101': 'a\u02d0', '\u01e3': '\u00e6\u02d0', '\u0113': 'e\u02d0', '\u012b': 'i\u02d0', '\u014d': 'o\u02d0', '\u016b': 'u\u02d0', '\u0233': 'y\u02d0' }, G = { ia: 'i\u032fa', 'i\u014d': 'i\u032fo\u02d0', ea: 'e\u032fa', eo: 'e\u032fo', io: 'i\u032fo', 'e\u014d': 'e\u032fo\u02d0' }, isV = c => !!c && /[aeiouy\u00e6\u0153\u0101\u01e3\u0113\u012b\u014d\u016b\u0233]/.test(c);
     for (let i = 0; i < w.length;) {
       const c = w[i], two = w.substr(i, 2);
@@ -3604,6 +3604,53 @@ details.trsent[open]>summary{margin-bottom:8px}
     return T.done(N.verb);
   }
   // end of the Vale
+  // ---------- The Riverlands, 2,430 to 2,200 BC: Early Trident Andalish (eta), from Hill, and Old Poolish (opo), from Coastal ----------
+  Object.assign(VGL, {
+    unbreath: w => w.replace(/^h(?=[rn])/, ''),
+    lower: w => w.replace(vglRe(`(^|${VGL_C})([iu])(?=r)`), (m, a, c) => a + (c === 'i' ? 'e' : 'o')),
+    unround: w => w.replace(/y/g, 'i').replace(/\u0233/g, '\u012b'),
+    hardgh: w => w.replace(/\u0263/g, 'g'),
+    ll: w => w.replace(/ld/g, 'll'),
+    weaka: w => { const n = vglVs(w), i = n[n.length - 1]; return n.length > 1 && w[i] === 'a' && i < w.length - 1 && vglStress(w) !== i ? w.slice(0, i) + 'e' + w.slice(i + 1) : w; },
+  });
+  Object.assign(VGL_OPS, { eta: ['unbreath', 'shorten', 'lower', 'last', 'unround'], opo: ['hardgh', 'shorten', 'll', 'voice', 'last', 'weaka'] });
+  // “the” and “a”, one and then several; the cases are nominative, accusative, genitive (Trident only) and dative
+  const RIV_THE = {
+    eta: { m: [['vor', 'von', 'vis', 'vu'], ['vi', 'v\u014ds', 'v\u014dron', 'v\u0153ves']], f: [['va', 'van', 'ves', 'v\u0113'], ['var', 'v\u014ds', 'v\u0101ron', 'v\u00e6ves']], n: [['ve', 've', 'vis', 'vu'], ['va', 'va', 'v\u014dron', 'v\u0153ves']] },
+    opo: { m: [['shor', 'shon', 'sho'], ['she', 'shos', 'shoves']], f: [['sha', 'shan', 'she'], ['shar', 'shos', 'shaves']] },
+  }, RIV_A = {
+    eta: { m: ['pel', 'pelon', 'peles', 'pelo'], f: ['pela', 'pelan', 'peles', 'pele'], n: ['pele', 'pele', 'peles', 'pelo'] },
+    opo: { m: ['pol', 'polon', 'polo'], f: ['pala', 'palen', 'pele'] },
+  };
+  function rivParadigm(lang, base, cls, gender) {
+    const id = lang.morphology.dialect, tri = id === 'eta', N = lang.morphology.notes || {}, T = newTable(), loan = !!base.loan;
+    const p = oanParadigm({ morphology: { dialect: tri ? 'I' : 'C' } }, loan ? { form: 'pap', stem: 'pap', infl: base.infl } : base, cls, gender); if (!p) return null;
+    const F = k => { const f = p.forms[k]; if (!f) return ''; const s = vglSay(f, id); return loan ? lvaCap(base.form, base.stem + s.slice(3)) : s; };
+    const CASE = tri ? ['Nominative', 'Accusative', 'Genitive', 'Dative'] : ['Nominative', 'Accusative', 'Dative'], W = ['I', 'you', 'he, she, it', 'we', 'you (plural)', 'they'], G = tri ? ['Masculine', 'Feminine', 'Neuter'] : ['Masculine', 'Feminine'];
+    if (cls === 'noun') {
+      const g = base.gender || gender, low = /^\p{Ll}/u.test(base.form), f = (c, n) => F(c + '|' + n);
+      CASE.forEach(c => ['One', 'Many'].forEach(n => T.put('', c, n, f(c, n))));
+      if (low && RIV_THE[id][g]) CASE.forEach((c, i) => ['One', 'Many'].forEach((n, k) => { const x = f(c, n); if (x) T.put('With \u201cthe\u201d', c, n, RIV_THE[id][g][k][i] + ' ' + x); }));
+      if (low && RIV_A[id][g]) CASE.forEach((c, i) => { const x = f(c, 'One'); if (x) T.put('With \u201ca\u201d', c, 'One', RIV_A[id][g][i] + ' ' + x); });
+      return T.done(N.noun);
+    }
+    if (base.infl === 'pro') { CASE.forEach(c => T.put('', c, '', F(c))); return T.done(N.pro); }
+    if (cls === 'adj') {
+      ['One', 'Many'].forEach(n => CASE.forEach(c => G.forEach(g => T.put(n, c, g, F([n, c, g].join('|'))))));
+      ['Greater (-ir-)', 'Greatest (-il-)'].forEach(r => G.forEach(g => T.put('Comparing', r, g, F('Comparing|' + r + '|' + g)))); T.put('Adverb', 'How', '', F('Adverb|How'));
+      return T.done(N.adj);
+    }
+    const be = base.infl === 'be', D = be ? '' : 'Doing it|', six = (t, k) => W.forEach(who => T.put('', t, who, F(D + who + '|' + (k || t)))), PS = 'Having it done to one', X = 'Forms that decline|';
+    if (be) { ['Present', 'Past', 'Future', 'Votive'].forEach(t => six(t)); return T.done(N.be); }
+    six('Present'); six('Past, ongoing');
+    if (tri) { six('Has done', 'Past, finished'); six('Had done'); six('Past, in stories'); } else { six('Past, finished'); six('Had done'); }
+    six('Future'); six('Votive'); six('If only');
+    ['Present', 'Past, ongoing', ...(tri ? ['Future'] : []), 'Votive'].forEach(t => W.forEach(who => T.put(PS, t, who, F(PS + '|' + who + '|' + t))));
+    ['Infinitive', 'Command', 'Command to several'].forEach(a => T.put('Other forms', a, '', F('Other forms|' + a)));
+    ['Doing', 'Done', 'Owed'].forEach(r => G.forEach(g => T.put('Forms that decline', r, g, F(X + r + '|' + g))));
+    return T.done(N.verb);
+  }
+  // end of the Riverlands
   // ---------- Blackwater Oldtongue: its changes from Riverland Oldtongue. Stress is always on the first syllable, so the forms carry no stress mark ----------
   // \u02bc after p, t, k, ch marks a popped consonant (an ejective)
   const BkV = '[iea\u0254ou]', BkS = 'iea\u0254ou', BkC = '(?:(?:t\u0283|d\u0292|ts|t\u026c|k\u02b7|g\u02b7|[ptkbdgf\u03b8szxhmn\u014brlwj\u0283\u0263])\u02bc?)', BkN = BkV + '\u02d0?';
@@ -4136,7 +4183,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     if (sys === 'blk') return blkIpa(w);
     if (sys === 'lpo') return lpoIpa(w);
     if (sys === 'sto') return stoIpa(w);
-    if (/^(oan|hil|coa|vel|eva|egu|rgu)$/.test(sys)) return oanIpa(w, sys);
+    if (/^(oan|hil|coa|vel|eva|egu|rgu|eta|opo)$/.test(sys)) return oanIpa(w, sys);
     if (sys === 'dot') return dotIpa(w, stress);
     if (sys === 'lva') return lvaIpa(w);
     if (sys === 'esa' || sys === 'pnt') return pntIpa(w, sys === 'esa');
@@ -4587,7 +4634,7 @@ details.trsent[open]>summary{margin-bottom:8px}
       return r.slice(0, len) + '\u2019' + r.slice(len);
     }
     // names and compounds written with a hyphen keep it where the stored form is already a spelling
-    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|dot|ppl|lhz|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
+    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|eta|opo|dot|ppl|lhz|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
     return one(w, suffix);
   }
   function mapWords(text, fn) {
@@ -4665,6 +4712,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     if (M.engine === 'lva') return lvaParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'esa') return esaParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'pnt') return pntParadigm(langs, lang, base, cls, gender);
+    if (M.engine === 'vgl' && /^(eta|opo)$/.test(M.dialect)) return typeof base === 'object' ? rivParadigm(lang, base, cls, gender) : null;
     if (M.engine === 'vgl') return vglParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'ogh') return oghParadigm(lang, base, cls, gender);
     if (M.engine === 'dor') return dorParadigm(lang, base, cls, gender);
@@ -5038,7 +5086,7 @@ document.addEventListener('pointerdown',ev=>{const b=ev.target.closest&&ev.targe
  const grab=ev.clientX>=tr.left&&ev.clientX<=tr.right?ev.clientX-tr.left:tr.width/2, go=x=>{s.scrollLeft=(x-br.left-grab)/Math.max(1,br.width-tr.width)*(s.scrollWidth-s.clientWidth);};
  const mv=e=>{e.preventDefault(); go(e.clientX);}, up=()=>{removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',up);}; go(ev.clientX); addEventListener('pointermove',mv,{passive:false}); addEventListener('pointerup',up); addEventListener('pointercancel',up); });
 // the languages of Essos and those they brought to Westeros, on their own scale (c. 7,500 BC to 300 AC; the years before 4,000 BC are drawn shorter)
-const ESSOS=['pes','ogh','lgh','mgh','hv','hwv','roy','lva','wva','nlv','brv','lor','pnt','nrv','qhr','slv','vlt','lys','myr','trs','sbv','mee','ast','yun','oan','hil','coa','egu','rgu','nan','eva','san','esa','vel','ppl','dot','lhz'];
+const ESSOS=['pes','ogh','lgh','mgh','hv','hwv','roy','lva','wva','nlv','brv','lor','pnt','nrv','qhr','slv','vlt','lys','myr','trs','sbv','mee','ast','yun','oan','hil','eta','coa','egu','rgu','opo','nan','eva','san','esa','vel','ppl','dot','lhz'];
 function dendroEssos(fam){ // fam: {ids, from, to, label} draws only those languages, on an even scale between the two years
  const ord=(fam?fam.ids:ESSOS).map(id=>L[id]).filter(Boolean), row={}, W=900,PADL=20,PADR=30,ROW=46,TOP=26,Y0=-7600,YB=-4000,Y1=330,XB=165;
  const x=y=>fam?PADL+(y-fam.from)/(fam.to-fam.from)*(W-PADR-PADL):y<YB?PADL+(y-Y0)/(YB-Y0)*(XB-PADL):XB+(y-YB)/(Y1-YB)*(W-PADR-XB); ord.forEach((l,i)=>row[l.id]=TOP+i*ROW+14); const H=TOP+ord.length*ROW+44;
@@ -5121,7 +5169,7 @@ KEYS.vlb={sym:["θ","ŋ","ē"],short:[["th","θ"],["ng","ŋ"],["kh","x"],["e:","
 KEYS.dot={sym:['’'],short:[]};
 KEYS.lhz={sym:['ä','ö','ü','á','é','í','ó','ú','â','ô','û'],short:[]};
 KEYS.ppl={sym:['ʃ','ʒ','ɣ','ɬ','ɾ','ə','ɨ'],short:[['sh','ʃ'],['zh','ʒ'],['gh','ɣ'],['lh','ɬ']]};
-KEYS.eva=KEYS.egu=KEYS.rgu=KEYS.esa=KEYS.nan=KEYS.san=KEYS.hil=KEYS.coa=KEYS.vel=KEYS.oan={sym:['ā','ē','ī','ō','ū','þ','ð'],short:[['a:','ā'],['e:','ē'],['i:','ī'],['o:','ō'],['u:','ū'],['th','þ'],['dh','ð']]};
+KEYS.eta=KEYS.opo=KEYS.eva=KEYS.egu=KEYS.rgu=KEYS.esa=KEYS.nan=KEYS.san=KEYS.hil=KEYS.coa=KEYS.vel=KEYS.oan={sym:['ā','ē','ī','ō','ū','þ','ð'],short:[['a:','ā'],['e:','ē'],['i:','ī'],['o:','ō'],['u:','ū'],['th','þ'],['dh','ð']]};
 KEYS.ast={sym:['á','é','í','ó','ú','’'],short:[]};
 function shortHint(id){const k=KEYS[id]||KEYS.pe;return k.short.map(([a,b])=>`<kbd>${esc(a)}</kbd> ${esc(b)}`).join(' · ')}
 function symBar(id){const k=KEYS[id]||KEYS.pe;return k.sym.map(c=>`<button type="button" class="sym" data-sym="${esc(c)}" aria-label="Insert ${esc(c)}">${esc(c)}</button>`).join('')}
@@ -5210,7 +5258,7 @@ function andalicView(){
  <li><b>c. 3,450 to 2,850 BC.</b> The dialects part: first ${link('vel')}, then ${link('nan')} and ${link('san')}, and last ${link('hil')} and ${link('coa')}.</li>
  <li><b>c. 2,850 BC.</b> The speech of Hugor’s hills is fixed as ${link('oan')}, the holy language of the Faith. Septons learn it ever after, but nobody is born to it.</li>
  <li><b>From 2,500 BC.</b> The Andals sail west and land in the Vale of Arryn.</li>
- ${L.eva&&L.egu&&L.rgu?`<li><b>By 2,200 BC.</b> Northern Andalish has grown into ${link('eva')}, and Coastal Andalish into ${link('egu')}, which Runestone speaks in ${link('rgu').replace(/>.*</,'>its own way<')}.</li>`:''}
+ ${L.eva&&L.egu&&L.rgu?`<li><b>By 2,200 BC.</b> Northern Andalish has grown into ${link('eva')}, and Coastal Andalish into ${link('egu')}, which Runestone speaks in ${link('rgu').replace(/>.*</,'>its own way<')}.${L.eta&&L.opo?` In the Riverlands, Hill Andalish has become ${link('eta')}, and Coastal Andalish ${link('opo')}.`:''}</li>`:''}
  ${L.esa?`<li><b>By 1,500 BC.</b> Those who stayed behind in the Flatlands speak ${link('esa')}. It later dies out, but leaves many words in ${L.pnt?link('pnt'):'Pentoshi'}, which is itself a Valyrian language.</li>`:''}
  </ul><p>The later Andalic languages of Westeros will join this page as they are built.</p></div></section>
  <section class="block"><h3>The same words across the family</h3><div class="tbl"><table class="lex"><thead><tr><th>Language</th>${W.map(w=>`<th>${w[1]}</th>`).join('')}</tr></thead><tbody>${ls.filter(l=>W.some(w=>at[w[0]+'|'+l.id])).map(l=>`<tr><td style="white-space:nowrap">${link(l.id)}</td>${W.map(w=>{const e=at[w[0]+'|'+l.id]; return `<td class="f">${e?`<a href="${wordHref(e)}">${esc(formOf(e))}</a>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div></section>
@@ -5237,7 +5285,7 @@ function langNote(l){
  return bits.filter(Boolean).join(' · ');
 }
 function languagesView(){
- return `<div>${CRUMB}<h2>Languages</h2><p class="lede">Every language in the survey, in family order, from Early Proto-Oldtongue, the speech of the First Men as they crossed the Arm of Dorne, down to its youngest descendants, and Gerna Mohr, the unchanging True Tongue of the children of the forest.${L.hv?' High Valyrian, which came to Westeros over the narrow sea, stands beside them'+(L.ast?', with its daughters in Slaver’s Bay and on Dragonstone, and the Ghiscari they replaced.':'.'):''}${L.oan?' Classical Andalish, the holy tongue of the Faith, stands beside the five dialects that the Andals spoke when they sailed west'+(L.eva?', and the first new languages they grew into in the Vale of Arryn':'')+'.':''}${L.dot?' Dothraki, the speech of the horse-lords, comes from Proto-Plains, as does the Lhazareen of the shepherds to its south.':''}</p></div>
+ return `<div>${CRUMB}<h2>Languages</h2><p class="lede">Every language in the survey, in family order, from Early Proto-Oldtongue, the speech of the First Men as they crossed the Arm of Dorne, down to its youngest descendants, and Gerna Mohr, the unchanging True Tongue of the children of the forest.${L.hv?' High Valyrian, which came to Westeros over the narrow sea, stands beside them'+(L.ast?', with its daughters in Slaver’s Bay and on Dragonstone, and the Ghiscari they replaced.':'.'):''}${L.oan?' Classical Andalish, the holy tongue of the Faith, stands beside the five dialects that the Andals spoke when they sailed west'+(L.eva?', and the first new languages they grew into in the Vale of Arryn'+(L.eta?' and the Riverlands':'')+'':'')+'.':''}${L.dot?' Dothraki, the speech of the horse-lords, comes from Proto-Plains, as does the Lhazareen of the shepherds to its south.':''}</p></div>
  <section class="block"><h3>All languages <span class="count">${TREE.length}</span></h3><ul class="langlist">${TREE.map(({l,depth,contact})=>`<li style="--d:${depth}" class="${l.kind}${contact?' contact':''}"><a href="#${l.id}">${esc(l.name)}</a><span class="ety">${esc(langNote(l))}</span></li>`).join('')}</ul></section>`;
 }
 function familiesView(){
@@ -5260,7 +5308,7 @@ function overview(){
  <section class="block"><h3>Family tree, by date</h3>${dendroBlock()}
  <p class="ety" style="margin-top:10px">${TREENOTE} The dotted line is the Unknown Western Substrate, a contact language that shaped Proto-Eldwykish without being its parent. The bold dotted line along the bottom is Gerna Mohr, the True Tongue of the children of the forest, which has never changed.${L.hv?' <a href="#hv">High Valyrian</a> and its kin have their own chart below.':''}</p></section>
  ${L.ogh?`<section class="block"><h3>Family tree of Essos, by date</h3>${dendroEssos()}
- <p class="ety" style="margin-top:10px">Ghiscari and Valyrian are distant cousins, which parted c. 7,000 BC. The long lines show descent, and dashed grey branches are planned or lost. The years before 4,000 BC are drawn shorter. The fine purple dots show words passing from one tongue to another: Ghiscari words into the Valyrian of Slaver’s Bay, and Valyrian ones into Royal Common, which is a dialect of the Common Tongue. ${L.oan?'Classical Andalish, the five dialects of 2,500 BC and their descendants stand alone: they are kin to neither. The Andals carried them west over the narrow sea, and the first languages they grew into there are those of the Vale. ':''}${L.dot?'Dothraki and Lhazareen are sisters, and with their ancestor, Proto-Plains, they stand apart from the other tongues of Essos. No source dates their parting, so its place here is the survey’s own. ':''}On a phone, swipe the chart sideways to see all of it. Tap a name to open its page.</p></section>`:''}
+ <p class="ety" style="margin-top:10px">Ghiscari and Valyrian are distant cousins, which parted c. 7,000 BC. The long lines show descent, and dashed grey branches are planned or lost. The years before 4,000 BC are drawn shorter. The fine purple dots show words passing from one tongue to another: Ghiscari words into the Valyrian of Slaver’s Bay, and Valyrian ones into Royal Common, which is a dialect of the Common Tongue. ${L.oan?'Classical Andalish, the five dialects of 2,500 BC and their descendants stand alone: they are kin to neither. The Andals carried them west over the narrow sea, and the first languages they grew into there are those of the Vale and the Riverlands. ':''}${L.dot?'Dothraki and Lhazareen are sisters, and with their ancestor, Proto-Plains, they stand apart from the other tongues of Essos. No source dates their parting, so its place here is the survey’s own. ':''}On a phone, swipe the chart sideways to see all of it. Tap a name to open its page.</p></section>`:''}
  ${editStatus()}${tryBox()}${testSummary()}<section class="block"><h3>Words loaded</h3><div class="tbl"><table class="lex"><thead><tr><th>Language</th><th>Entries</th><th class="hide-s">Source</th></tr></thead><tbody>
  ${TREE.map(t=>t.l).filter(l=>counts[l.id]).map(l=>`<tr><td><a href="#${l.id}">${esc(l.name)}</a></td><td class="chg">${counts[l.id]}</td><td class="hide-s ety">${esc(l.sources.join(', '))}</td></tr>`).join('')}
  </tbody></table></div><p class="ety">Proto-Wykish has the 37 words from its document plus 81 worked out by the sound changes (marked auto), and the Unknown Western Substrate only has the words cited as loan sources.</p></section>
@@ -5992,7 +6040,7 @@ const pairsShow=obj=>Object.entries(obj||{}).map(([a,b])=>`${a}>${b}`).join(', '
 const pairsParse=txt=>{const o={}; txt.split(',').map(s=>s.trim()).filter(Boolean).forEach(p=>{const m=p.split('>'); if(m.length===2&&m[0].trim()) o[m[0].trim()]=m[1].trim();}); return o;};
 const WHERE={anywhere:['',''],start:['word edge',''],end:['','word edge'],endpart:['','compound edge'],between:['vowel','vowel'],afterV:['vowel',''],beforeV:['','vowel'],beforeC:['','consonant'],beforeF:['','front vowel']};
 const PRESETN={anywhere:'Anywhere',start:'At the start of a word',end:'At the end of a word',endpart:'At the end of a word or compound member',between:'Between vowels',afterV:'After a vowel',beforeV:'Before a vowel',beforeC:'Before a consonant',beforeF:'Before a front vowel',custom:'Somewhere else (type below)'};
-const SPECIAL={wes:'One of the 28 changes of Westerlandic Oldtongue',man:'One of the 29 changes of Mandric Oldtongue',vgl:'One of the changes of the early Andalic languages of the Vale',hon:'One of the 30 changes of Honeywinian Oldtongue',wot:'One of the 4 changes of Western Oldtongue',blk:'One of the 29 changes of Blackwater Oldtongue',lpo:'One of the 26 changes of Late Aquiline Oldtongue',ltr:'One of the 27 changes of Late Tridentine Oldtongue',sto:'One of the 31 changes of Stormish Oldtongue',mtn:'One of the 27 changes of Early Mountain Oldtongue',val:'One of the 33 changes of Valic Oldtongue',dor:'One of the 43 changes of Dornic Oldtongue',contract:'h between vowels is lost and the vowels merge into one long vowel',syncope:'The short vowel of the second syllable is lost when the first syllable is heavy (three or more syllables)',apocope:'A final short vowel is lost when the syllable before it is heavy',umlaut:'Back vowels are fronted before i or j',reduceMedial:'Short vowels in open middle syllables are reduced',shorten:'Long vowels become short before two or more consonants',tone:'Records the tonal accent; changes no letters',reduceUnstressed:'Short vowels after the stressed (first) syllable are reduced',syncopeSchwa:'A reduced vowel between the first and last syllable is lost unless three consonants would meet; a consonant then left before r swaps with it',stressedVowel:'The vowel of the stressed (first) syllable changes',geminateStressed:'A single consonant after a short stressed vowel doubles before another vowel',harden:'Voiced fricatives become stops when doubled or next to a consonant',nasalise:'A vowel before n becomes nasal',gLoss:'g between vowels is lost and the vowels join',monophthong:'Diphthongs become long vowels',rLoss:'r is lost before a consonant or at the end of a word, and the vowel before it becomes long',weightSwap:'A long vowel before one consonant at the end of a word or compound member becomes short, and the consonant doubles',colour:'A short vowel takes the colour of a short i or u in the next syllable',lowerWeak:'Short vowels after the first syllable of a word or compound member change',epenthesis:'A short vowel is echoed between l or r and a following consonant at the end of a word',finalSpirant:'A final consonant becomes a fricative after an unstressed vowel',breakLong:'Long vowels break into diphthongs',raiseNasal:'The first vowel of a word or compound member is raised before a nasal and another consonant',dropFinal:'A final short vowel after a consonant is lost in a word of two or more syllables',finalDevoice:'A voiced consonant at the end of a word or compound member becomes voiceless'};
+const SPECIAL={wes:'One of the 28 changes of Westerlandic Oldtongue',man:'One of the 29 changes of Mandric Oldtongue',vgl:'One of the changes of the early Andalic languages of Westeros',hon:'One of the 30 changes of Honeywinian Oldtongue',wot:'One of the 4 changes of Western Oldtongue',blk:'One of the 29 changes of Blackwater Oldtongue',lpo:'One of the 26 changes of Late Aquiline Oldtongue',ltr:'One of the 27 changes of Late Tridentine Oldtongue',sto:'One of the 31 changes of Stormish Oldtongue',mtn:'One of the 27 changes of Early Mountain Oldtongue',val:'One of the 33 changes of Valic Oldtongue',dor:'One of the 43 changes of Dornic Oldtongue',contract:'h between vowels is lost and the vowels merge into one long vowel',syncope:'The short vowel of the second syllable is lost when the first syllable is heavy (three or more syllables)',apocope:'A final short vowel is lost when the syllable before it is heavy',umlaut:'Back vowels are fronted before i or j',reduceMedial:'Short vowels in open middle syllables are reduced',shorten:'Long vowels become short before two or more consonants',tone:'Records the tonal accent; changes no letters',reduceUnstressed:'Short vowels after the stressed (first) syllable are reduced',syncopeSchwa:'A reduced vowel between the first and last syllable is lost unless three consonants would meet; a consonant then left before r swaps with it',stressedVowel:'The vowel of the stressed (first) syllable changes',geminateStressed:'A single consonant after a short stressed vowel doubles before another vowel',harden:'Voiced fricatives become stops when doubled or next to a consonant',nasalise:'A vowel before n becomes nasal',gLoss:'g between vowels is lost and the vowels join',monophthong:'Diphthongs become long vowels',rLoss:'r is lost before a consonant or at the end of a word, and the vowel before it becomes long',weightSwap:'A long vowel before one consonant at the end of a word or compound member becomes short, and the consonant doubles',colour:'A short vowel takes the colour of a short i or u in the next syllable',lowerWeak:'Short vowels after the first syllable of a word or compound member change',epenthesis:'A short vowel is echoed between l or r and a following consonant at the end of a word',finalSpirant:'A final consonant becomes a fricative after an unstressed vowel',breakLong:'Long vowels break into diphthongs',raiseNasal:'The first vowel of a word or compound member is raised before a nasal and another consonant',dropFinal:'A final short vowel after a consonant is lost in a word of two or more syllables',finalDevoice:'A voiced consonant at the end of a word or compound member becomes voiceless'};
 const KINDN={map:'Sounds change in a given position',seq:'Groups of sounds change',finalVowel:'The last vowel of a word changes',none:'A note only (changes no letters)',...Object.fromEntries(Object.keys(SPECIAL).map(k=>[k,'Built-in: '+SPECIAL[k]]))};
 function presetOf(cs){const l=condShow(cs.left),r=condShow(cs.right); const k=Object.keys(WHERE).find(k=>WHERE[k][0]===l&&WHERE[k][1]===r); return k||'custom';}
 function describeEngine(en){
@@ -8521,7 +8569,7 @@ window.addEventListener('hashchange',render);
     const bin=Uint8Array.from(atob(docs.map(d=>d.data().s).join('')),c=>c.charCodeAt(0));
     return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); };
    return Promise.all([part('data',m.data), part('overlay',m.overlay)]); };
-  const fromFiles=async()=>{ const [b,o,...more]=await Promise.all([get('data/conlangs.json?v='+ver,true), get('data/overlay.json?v='+ver).catch(()=>null), ...['data/dothraki.json','data/valic.json','data/mountain.json','data/stormish.json','data/tridentine.json','data/aquiline.json','data/blackwater.json','data/western.json','data/honeywinian.json','data/mandric.json','data/westerlandic.json','data/meereenese.json','data/yunkish.json','data/lowvalyrian.json','data/andalish.json','data/vale.json','data/pentoshi.json','data/crannogish.json','data/shorian.json','data/koinewoodish.json','data/dreadish.json','data/bitish.json'].map(u=>get(u+'?v='+ver).catch(()=>null))]); const have=more.filter(Boolean); MORETEXT=have.map(m=>JSON.stringify(m)); return [addMore(b,have),o]; };
+  const fromFiles=async()=>{ const [b,o,...more]=await Promise.all([get('data/conlangs.json?v='+ver,true), get('data/overlay.json?v='+ver).catch(()=>null), ...['data/dothraki.json','data/valic.json','data/mountain.json','data/stormish.json','data/tridentine.json','data/aquiline.json','data/blackwater.json','data/western.json','data/honeywinian.json','data/mandric.json','data/westerlandic.json','data/meereenese.json','data/yunkish.json','data/lowvalyrian.json','data/andalish.json','data/vale.json','data/riverlands.json','data/pentoshi.json','data/crannogish.json','data/shorian.json','data/koinewoodish.json','data/dreadish.json','data/bitish.json'].map(u=>get(u+'?v='+ver).catch(()=>null))]); const have=more.filter(Boolean); MORETEXT=have.map(m=>JSON.stringify(m)); return [addMore(b,have),o]; };
   let base,ov,why='';
   if(inl){ base=JSON.parse(inl.textContent); ov=inlo?JSON.parse(inlo.textContent):null; }
   else { try{ [base,ov]=await within(fromDb(),8000,'stored bundle'); }catch(e1){ why=String(e1&&e1.message||e1); try{ [base,ov]=await fromFiles(); }catch(e2){ throw new Error(why+' / '+(e2&&e2.message||e2)); } } }

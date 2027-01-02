@@ -1590,7 +1590,7 @@
   }
   const OAN_C = [['tch', 't\u02d0\u0283'], ['ch', 't\u0283'], ['sh', '\u0283'], ['\u00fe', '\u03b8']], OAN_START = { hl: 'l\u0325', hr: 'r\u0325', hn: 'n\u0325', hw: '\u028d' };
   function oanIpa(w, sys) {
-    const vale = /^(eva|egu|rgu)$/.test(sys);
+    const vale = /^(eva|egu|rgu|eta|opo)$/.test(sys);
     const t = [], hy = /-/.test(w), M = { '\u0101': 'a\u02d0', '\u01e3': '\u00e6\u02d0', '\u0113': 'e\u02d0', '\u012b': 'i\u02d0', '\u014d': 'o\u02d0', '\u016b': 'u\u02d0', '\u0233': 'y\u02d0' }, G = { ia: 'i\u032fa', 'i\u014d': 'i\u032fo\u02d0', ea: 'e\u032fa', eo: 'e\u032fo', io: 'i\u032fo', 'e\u014d': 'e\u032fo\u02d0' }, isV = c => !!c && /[aeiouy\u00e6\u0153\u0101\u01e3\u0113\u012b\u014d\u016b\u0233]/.test(c);
     for (let i = 0; i < w.length;) {
       const c = w[i], two = w.substr(i, 2);
@@ -3049,6 +3049,53 @@
     return T.done(N.verb);
   }
   // end of the Vale
+  // ---------- The Riverlands, 2,430 to 2,200 BC: Early Trident Andalish (eta), from Hill, and Old Poolish (opo), from Coastal ----------
+  Object.assign(VGL, {
+    unbreath: w => w.replace(/^h(?=[rn])/, ''),
+    lower: w => w.replace(vglRe(`(^|${VGL_C})([iu])(?=r)`), (m, a, c) => a + (c === 'i' ? 'e' : 'o')),
+    unround: w => w.replace(/y/g, 'i').replace(/\u0233/g, '\u012b'),
+    hardgh: w => w.replace(/\u0263/g, 'g'),
+    ll: w => w.replace(/ld/g, 'll'),
+    weaka: w => { const n = vglVs(w), i = n[n.length - 1]; return n.length > 1 && w[i] === 'a' && i < w.length - 1 && vglStress(w) !== i ? w.slice(0, i) + 'e' + w.slice(i + 1) : w; },
+  });
+  Object.assign(VGL_OPS, { eta: ['unbreath', 'shorten', 'lower', 'last', 'unround'], opo: ['hardgh', 'shorten', 'll', 'voice', 'last', 'weaka'] });
+  // “the” and “a”, one and then several; the cases are nominative, accusative, genitive (Trident only) and dative
+  const RIV_THE = {
+    eta: { m: [['vor', 'von', 'vis', 'vu'], ['vi', 'v\u014ds', 'v\u014dron', 'v\u0153ves']], f: [['va', 'van', 'ves', 'v\u0113'], ['var', 'v\u014ds', 'v\u0101ron', 'v\u00e6ves']], n: [['ve', 've', 'vis', 'vu'], ['va', 'va', 'v\u014dron', 'v\u0153ves']] },
+    opo: { m: [['shor', 'shon', 'sho'], ['she', 'shos', 'shoves']], f: [['sha', 'shan', 'she'], ['shar', 'shos', 'shaves']] },
+  }, RIV_A = {
+    eta: { m: ['pel', 'pelon', 'peles', 'pelo'], f: ['pela', 'pelan', 'peles', 'pele'], n: ['pele', 'pele', 'peles', 'pelo'] },
+    opo: { m: ['pol', 'polon', 'polo'], f: ['pala', 'palen', 'pele'] },
+  };
+  function rivParadigm(lang, base, cls, gender) {
+    const id = lang.morphology.dialect, tri = id === 'eta', N = lang.morphology.notes || {}, T = newTable(), loan = !!base.loan;
+    const p = oanParadigm({ morphology: { dialect: tri ? 'I' : 'C' } }, loan ? { form: 'pap', stem: 'pap', infl: base.infl } : base, cls, gender); if (!p) return null;
+    const F = k => { const f = p.forms[k]; if (!f) return ''; const s = vglSay(f, id); return loan ? lvaCap(base.form, base.stem + s.slice(3)) : s; };
+    const CASE = tri ? ['Nominative', 'Accusative', 'Genitive', 'Dative'] : ['Nominative', 'Accusative', 'Dative'], W = ['I', 'you', 'he, she, it', 'we', 'you (plural)', 'they'], G = tri ? ['Masculine', 'Feminine', 'Neuter'] : ['Masculine', 'Feminine'];
+    if (cls === 'noun') {
+      const g = base.gender || gender, low = /^\p{Ll}/u.test(base.form), f = (c, n) => F(c + '|' + n);
+      CASE.forEach(c => ['One', 'Many'].forEach(n => T.put('', c, n, f(c, n))));
+      if (low && RIV_THE[id][g]) CASE.forEach((c, i) => ['One', 'Many'].forEach((n, k) => { const x = f(c, n); if (x) T.put('With \u201cthe\u201d', c, n, RIV_THE[id][g][k][i] + ' ' + x); }));
+      if (low && RIV_A[id][g]) CASE.forEach((c, i) => { const x = f(c, 'One'); if (x) T.put('With \u201ca\u201d', c, 'One', RIV_A[id][g][i] + ' ' + x); });
+      return T.done(N.noun);
+    }
+    if (base.infl === 'pro') { CASE.forEach(c => T.put('', c, '', F(c))); return T.done(N.pro); }
+    if (cls === 'adj') {
+      ['One', 'Many'].forEach(n => CASE.forEach(c => G.forEach(g => T.put(n, c, g, F([n, c, g].join('|'))))));
+      ['Greater (-ir-)', 'Greatest (-il-)'].forEach(r => G.forEach(g => T.put('Comparing', r, g, F('Comparing|' + r + '|' + g)))); T.put('Adverb', 'How', '', F('Adverb|How'));
+      return T.done(N.adj);
+    }
+    const be = base.infl === 'be', D = be ? '' : 'Doing it|', six = (t, k) => W.forEach(who => T.put('', t, who, F(D + who + '|' + (k || t)))), PS = 'Having it done to one', X = 'Forms that decline|';
+    if (be) { ['Present', 'Past', 'Future', 'Votive'].forEach(t => six(t)); return T.done(N.be); }
+    six('Present'); six('Past, ongoing');
+    if (tri) { six('Has done', 'Past, finished'); six('Had done'); six('Past, in stories'); } else { six('Past, finished'); six('Had done'); }
+    six('Future'); six('Votive'); six('If only');
+    ['Present', 'Past, ongoing', ...(tri ? ['Future'] : []), 'Votive'].forEach(t => W.forEach(who => T.put(PS, t, who, F(PS + '|' + who + '|' + t))));
+    ['Infinitive', 'Command', 'Command to several'].forEach(a => T.put('Other forms', a, '', F('Other forms|' + a)));
+    ['Doing', 'Done', 'Owed'].forEach(r => G.forEach(g => T.put('Forms that decline', r, g, F(X + r + '|' + g))));
+    return T.done(N.verb);
+  }
+  // end of the Riverlands
   // ---------- Blackwater Oldtongue: its changes from Riverland Oldtongue. Stress is always on the first syllable, so the forms carry no stress mark ----------
   // \u02bc after p, t, k, ch marks a popped consonant (an ejective)
   const BkV = '[iea\u0254ou]', BkS = 'iea\u0254ou', BkC = '(?:(?:t\u0283|d\u0292|ts|t\u026c|k\u02b7|g\u02b7|[ptkbdgf\u03b8szxhmn\u014brlwj\u0283\u0263])\u02bc?)', BkN = BkV + '\u02d0?';
@@ -3581,7 +3628,7 @@
     if (sys === 'blk') return blkIpa(w);
     if (sys === 'lpo') return lpoIpa(w);
     if (sys === 'sto') return stoIpa(w);
-    if (/^(oan|hil|coa|vel|eva|egu|rgu)$/.test(sys)) return oanIpa(w, sys);
+    if (/^(oan|hil|coa|vel|eva|egu|rgu|eta|opo)$/.test(sys)) return oanIpa(w, sys);
     if (sys === 'dot') return dotIpa(w, stress);
     if (sys === 'lva') return lvaIpa(w);
     if (sys === 'esa' || sys === 'pnt') return pntIpa(w, sys === 'esa');
@@ -4032,7 +4079,7 @@
       return r.slice(0, len) + '\u2019' + r.slice(len);
     }
     // names and compounds written with a hyphen keep it where the stored form is already a spelling
-    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|dot|ppl|lhz|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
+    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|eta|opo|dot|ppl|lhz|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
     return one(w, suffix);
   }
   function mapWords(text, fn) {
@@ -4110,6 +4157,7 @@
     if (M.engine === 'lva') return lvaParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'esa') return esaParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'pnt') return pntParadigm(langs, lang, base, cls, gender);
+    if (M.engine === 'vgl' && /^(eta|opo)$/.test(M.dialect)) return typeof base === 'object' ? rivParadigm(lang, base, cls, gender) : null;
     if (M.engine === 'vgl') return vglParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'ogh') return oghParadigm(lang, base, cls, gender);
     if (M.engine === 'dor') return dorParadigm(lang, base, cls, gender);
