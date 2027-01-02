@@ -2995,7 +2995,7 @@
   function vglApply(word, rules, opts) {
     const src = String(word).normalize('NFC').trim(), steps = [];
     if (/ /.test(src)) { const rs = src.split(/ +/).map(x => vglApply(x, rules, opts)); return { form: rs.map(r => r.form).join(' '), plain: rs.map(r => r.plain).join(' '), steps: rs.flatMap(r => r.steps), flags: {}, tokens: [] }; }
-    const rv = rules.some(r => r.engine && RVR_OPS[r.engine.op]); let a = src.toLowerCase(), w = src; if (rv) a = rvrMark(a);
+    const rv = rules.some(r => r.engine && /^[a-z]_/.test(r.engine.op || '')); let a = src.toLowerCase(), w = src; if (rv) a = rvrMark(a);
     rules.forEach((r, ri) => {
       if (!r.engine || opts && opts.after != null && r.date != null && r.date <= opts.after) return;
       if (r.engine.kind === 'vgl') a = VGL[r.engine.op] ? VGL[r.engine.op](a) : a; else try { a = show(KINDS[r.engine.kind](tokenize(rv ? rvrClean(a) : a), r.engine, {})); if (rv) a = '|' + rvrFold(a); } catch (x) {}
@@ -3004,7 +3004,7 @@
     return { form: w, plain: w, steps, flags: {}, tokens: [] };
   }
   // a form of the parent dialect as the daughter says it
-  const vglSay = (w, id) => id === 'rvr' ? w.split(' ').map(x => rvrSay(x)).join(' ') : w.split(' ').map(x => lvaCap(x, VGL_OPS[id].reduce((a, op) => VGL[op](a), x.toLowerCase()))).join(' ');
+  const vglSay = (w, id) => id === 'mdd' ? w.split(' ').map(x => mudSay(x)).join(' ') : id === 'rvr' ? w.split(' ').map(x => rvrSay(x)).join(' ') : w.split(' ').map(x => lvaCap(x, VGL_OPS[id].reduce((a, op) => VGL[op](a), x.toLowerCase()))).join(' ');
   const VGL_THE = {
     eva: { m: [['vor', 'von', 'vis', 'vu'], ['vi', 'vons', 'vōro', 'vœves']], f: [['va', 'von', 'ves', 'vē'], ['var', 'vons', 'vāro', 'væves']], n: [['ve', 've', 'vis', 'vu'], ['va', 'va', 'vōro', 'vœves']] },
     egu: { m: [['usho', 'ushon', 'yshes'], ['yshe', 'ushos', 'ushōron']], f: [['usha', 'ushan', 'ushes'], ['ushos', 'ushos', 'ushāron']] },
@@ -3196,6 +3196,97 @@
     return n < 2 ? say(x) : say(x.slice(0, at)) + '\u02c8' + say(x.slice(at));
   }
   // end of Riverish
+  // ---------- Muddish (mdd), 2,200 BC to 300 AC, from Early Trident Andalish. Uses the marks and word lists of Riverish ----------
+  const MUD_V = 'aeiou\u00e6\u0153\u0101\u0113\u012b\u014d\u016b\u01e3', MUD_L = { a: '\u0101', e: '\u0113', i: '\u012b', o: '\u014d', u: '\u016b', '\u00e6': '\u01e3' }, MUD_S = Object.fromEntries(Object.entries(MUD_L).map(([a, b]) => [b, a]));
+  const mudNuc = w => [...w.matchAll(new RegExp(`ie|uo|ei|ou|ai|au|[${MUD_V}]`, 'g'))].map(m => [m.index, m.index + m[0].length]);
+  const mudTail = (w, f) => { const n = mudNuc(w); return n.length ? w.slice(0, n[0][1]) + f(w.slice(n[0][1])) : w; };
+  // a light word has i, e, \u00e6 or \u0153 in its first syllable
+  const mudLight = w => { const n = mudNuc(w)[0]; return !!n && /[ei\u00e6\u0153\u0113\u012b\u01e3]/.test(w[n[0]]); };
+  const mudSwap = (w, cs, m) => w.replace(RVR_RE(`([${MUD_V}'])([${cs}])(?=[${MUD_V}])`), (x, a, c) => a + m[c]);
+  const MUD_END = /^(pt|st|kt|xt|rt|lt|nt|nd|rd|ld|mp|lk|rk|lp|lm|rm|lf|lv|rv|ls|rs|ns)$/;
+  const MUD_OPS = {
+    m_stress: rvrOp(w => mudTail(w, s => s.replace(/[\u0101\u0113\u012b\u014d\u016b\u01e3]/g, c => MUD_S[c]))),
+    m_match: rvrOp(w => mudLight(w) ? mudTail(w, s => s.replace(/[aou](?!')/g, 'e')) : w),
+    m_e: rvrOp(w => w.replace(/\u0153/g, 'e'), p => p.replace(/\u0153/g, 'e')),
+    m_v: rvrOp(w => w.replace(/h?w/g, m => m === 'w' ? 'v' : m)),
+    m_er: rvrOp(w => mudNuc(w).length > 1 ? w.replace(/or$/, 'er') : w),
+    m_th: rvrOp(w => w.replace(/\u00fe/g, 't').replace(/\u00f0/g, 'd').replace(/td/g, 'd')),
+    m_drop: rvrOp(w => {
+      const n = mudNuc(w); if (n.length < 2 || !/e$/.test(w) || !mudLight(w)) return w;
+      const [a1, b1] = n[n.length - 2], g = w.slice(b1, n[n.length - 1][0]).replace(/'/g, ''), one = g.length === 1;
+      if (!(one && (!/[jw]/.test(g) || MUD_S[w[a1]]) || g.length === 2 && (g[0] === g[1] || MUD_END.test(g)))) return w;
+      w = w.slice(0, -1); return n.length === 2 && one && MUD_L[w[a1]] ? w.slice(0, a1) + MUD_L[w[a1]] + w.slice(a1 + 1) : w;
+    }),
+    m_shl: rvrOp(w => w.replace(/hw/g, 'Sv').replace(/hl/g, 'Sl')),
+    m_vz: rvrOp(w => mudSwap(w, 'fs', { f: 'v', s: 'z' })),
+    m_weak: rvrOp(w => mudTail(w, s => s.replace(RVR_RE(`[${MUD_V}](?!')`), 'e'))),
+    m_soft: rvrOp(w => mudSwap(w, 'ptk', { p: 'b', t: 'd', k: 'g' })),
+    m_ei: rvrOp(w => w.replace(/\u0113/g, 'ei').replace(/\u014d/g, 'ou')),
+    m_long: rvrOp(w => w.replace(/\u01e3/g, '\u0113')),
+    m_r: rvrOp(w => { const n = mudNuc(w)[0]; if (!n) return w; const c = w.slice(n[0], n[1]); return w[n[1]] === 'r' && w.length > n[1] + 1 && /^[eo]$/.test(c) ? w.slice(0, n[0]) + (c === 'e' ? 'ie' : 'uo') + w.slice(n[1]) : w; }),
+    m_nn: rvrOp(w => w.replace(/nd/g, 'nn').replace(/mb/g, 'mm')),
+    m_middle: rvrOp(w => {
+      for (let k = 0; k < 2; k++) {
+        const n = mudNuc(w);
+        for (let i = 0; i + 2 < n.length; i++) {
+          const [a2, b2] = n[i + 1], c = w.slice(n[i][1], a2), d = w.slice(b2, n[i + 2][0]), one = c.length === 1, two = c.length === 2;
+          if (w.slice(a2, b2) !== 'e' || w[b2] === "'" || c.includes("'")) continue;
+          if (one && d.length === 1 && 'lrnmvzsdfbgCS'.includes(c) && !('mn'.includes(c) && 'lr'.includes(d)) && !'jwh'.includes(d) && !('dgb'.includes(c) && !'dlrvn'.includes(d)) || two && c[0] === c[1] && 'lrns'.includes(c[0]) && 'td'.includes(d) && d || two && d === 'd' && 'td'.includes(c[1])) {
+            w = (w.slice(0, a2) + w.slice(b2)).replace(/([lrns])\1([td])/g, '$1$2').replace(/([ptkfsCS])d/g, '$1t').replace(/gd/g, 'xt').replace(/bd/g, 'pt').replace(/zd/g, 'st').replace(/vd/g, 'ft').replace(/([lrn])[td][td]/g, '$1t'); break;
+          }
+        }
+      }
+      return w;
+    }),
+    m_sh: rvrOp(w => w.replace(/^s(?=[ptkmnlrw])/, 'S')),
+    m_ai: rvrOp(w => w.replace(/\u012b/g, 'ai').replace(/\u016b/g, 'au'), p => p.replace(/\u012b/g, 'ai')),
+    m_hard: rvrOp(w => w.replace(/'/g, '').replace(/[bdvz]+(?=[st]?$)/, m => [...m].map(c => 'ptfs'['bdvz'.indexOf(c)]).join(''))),
+    m_n: w => w,
+  };
+  Object.assign(VGL, MUD_OPS); VGL_OPS.mdd = Object.keys(MUD_OPS);
+  const mudSay = (w, how) => w ? lvaCap(w, rvrClean(VGL_OPS.mdd.reduce((a, op) => VGL[op](a), rvrMark(w.toLowerCase(), how)))) : '';
+  // a weak last -n is only said before a vowel, n, t, d or h, and at a pause
+  const mudN = s => s.replace(/(^| )((?:[^ ]*[^n ])?[ea])n(?= [^aeiou\u00e6\u0101\u0113ntdh\u2026])/g, '$1$2');
+  const MUD_AUX = ['ga', 'gas', 'gat', 'gamen', 'gat', 'gat'];
+  function mudParadigm(lang, base, cls, gender) {
+    const N = lang.morphology.notes || {}, T = newTable();
+    if (base.table) { base.table.forEach(r => T.put(...r)); return T.done(base.tableNote || ''); }
+    const p = rivParadigm({ morphology: { dialect: 'eta' } }, base.borrowed ? { ...base, loan: true } : base, cls, gender); if (!p) return null;
+    const how = rvrHow(base.form), R = w => mudSay(w, how), F = k => R(p.forms[k]), low = /^\p{Ll}/u.test(base.form), W = ['I', 'you', 'he, she, it', 'we', 'you (plural)', 'they'];
+    if (cls === 'noun') {
+      const g = { ver: 'm', va: 'f', ve: 'n' }[base.gender || gender] || base.gender || gender, one = base.only === 'pl' ? '' : F('Nominative|One'), m0 = String(p.forms['Nominative|Many'] || ''), many = base.only === 'sg' || !low ? '' : R(/^(n|4n)$/.test(base.infl) ? m0.slice(0, -1) + 'ar' : m0);
+      T.put('', 'On its own', 'One', one); T.put('', 'On its own', 'Many', many); if (!low) { if (!one) T.put('', 'On its own', '', F('Nominative|Many')); return T.done(N.name); }
+      const A = { m: ['ver', 'ven', 'vu'], f: ['va', 'van', 'vei'], n: ['ve', 've', 'vu'] }[g]; if (!A) return T.done('');
+      [['Doing it', A[0], 've'], ['Done to', A[1], 've'], ['Of it, unfinished or denied', 'ves', 'ves'], ['In it, to it', A[2], 'vef']].forEach(([r, a, b]) => { if (one) T.put('With \u201cthe\u201d', r, 'One', mudN(a + ' ' + one)); if (many) T.put('With \u201cthe\u201d', r, 'Many', b + ' ' + many); });
+      if (one) [['Doing it', 'pel'], ['Done to', g === 'n' ? 'pel' : 'pelen'], ['Of it, unfinished or denied', 'pels']].forEach(([r, a]) => T.put('With \u201ca\u201d', r, 'One', mudN(a + ' ' + one)));
+      // before an ending that begins with a vowel, a last hard sound is soft again
+      const own = (w, e) => { if (!w) return ''; const V = `[${MUD_V}]`; if (/^e/.test(e)) return (new RegExp(V + '[ptkfs]$').test(w) ? w.slice(0, -1) + { p: 'b', t: 'd', k: 'g', f: 'v', s: 'z' }[w.slice(-1)] : w.replace(/e$/, '')) + e; return (e[0] === 'j' && new RegExp(V + '[^' + MUD_V + ']e$').test(w) ? w.slice(0, -1) : w) + e; };
+      [['My', 'em'], ['Your', 'jel'], ['Our', 'ez'], ['Your (plural)', 'jez'], ['His, her, its, their own', 'sem']].forEach(([r, e]) => { T.put('Whose it is', r, 'One', own(one, e)); T.put('Whose it is', r, 'Many', own(many, e)); });
+      return T.done(g === 'm' ? N.ver : g === 'f' ? N.va : N.ve);
+    }
+    if (base.infl === 'pro') { T.put('', 'Doing it', '', F('Nominative')); T.put('', 'Done to', '', F('Accusative')); T.put('', 'To', '', F('Dative')); return T.done(N.pro); }
+    if (cls === 'adj') {
+      const num = p.forms['One|Nominative|Masculine'] ? 'One' : 'Many', both = (r, m, n) => { T.put('', r, 'Beside a ver word', F(m)); T.put('', r, 'Beside a va or ve word, or several', F(n)); };
+      both('Plain', num + '|Nominative|Masculine', num + '|Nominative|Neuter'); [['Greater', 'Greater (-ir-)'], ['Greatest', 'Greatest (-il-)']].forEach(([r, k]) => both(r, 'Comparing|' + k + '|Masculine', 'Comparing|' + k + '|Neuter'));
+      return T.done(N.adj);
+    }
+    const GO = ['umo', 'umes', 'ume\u00fe', 'umemen', 'umete', 'umo\u00fe'].map(w => mudSay(w)), row = (t, f) => W.forEach((w, i) => T.put('', t, w, f(i)));
+    if (base.infl === 'be') { row('Present', i => F('Present|' + W[i])); row('Past', i => F('Past|' + W[i])); row('Future', i => R('h\u0113\u00f0ende') + ' ' + GO[i]); return T.done(N.be); }
+    const done = F('Forms that decline|Done|Neuter'), doing = F('Forms that decline|Doing|Neuter'), X = 'Other forms';
+    row('Present', i => F('Present|' + W[i])); row('Past', i => done + ' ' + MUD_AUX[i]); row('Future', i => doing + ' ' + GO[i]);
+    if (base.old) row('Past, in one word', i => F('Past, in stories|' + W[i]));
+    T.put(X, 'Infinitive', '', R(base.form)); T.put(X, 'Command', '', F(X + '|Command')); T.put(X, 'Command to several', '', F(X + '|Command to several')); T.put(X, 'Doing', '', doing);
+    T.put(X, 'Done, beside a ver word', '', F('Forms that decline|Done|Masculine')); T.put(X, 'Done, beside a va or ve word', '', done);
+    if (!base.plain) T.put(X, 'Having it done: he, she, it', '', done + ' souvet');
+    return T.done(N.verb);
+  }
+  const MUD_KEYS = [...RVR_VERB].map(w => { const r = mudSay(w), p = rvrClean(VGL_OPS.mdd.reduce((a, op) => VGL[op](a), rvrMark(w)).split('|')[0]); return [p.length, r.slice(0, p.length) + (r.slice(p.length).match(new RegExp(`^[^${MUD_V}]*[${MUD_V}]`)) || [''])[0]]; });
+  function mudIpa(w) {
+    const x = w.replace(/-/g, ''), k = MUD_KEYS.find(([, s]) => x.startsWith(s)), at = k ? k[0] : 0, n = mudNuc(x).length;
+    const say = s => s.replace(/(ie|uo|ei|ou|ai|au)/g, m => m + '\u032f').replace(/[\u0101\u0113\u012b\u014d\u016b\u01e3]/g, m => MUD_S[m] + '\u02d0').replace(/([bdfgklmnprstvzj])\1/g, '$1\u02d0').replace(/ch/g, 't\u0283').replace(/sh/g, '\u0283').replace(/\u00fe/g, '\u03b8').replace(/\u014b/g, '\u014b').replace(/hl/g, 'l\u0325').replace(/hw/g, '\u028d').replace(/g/g, '\u0261');
+    return n < 2 ? say(x) : say(x.slice(0, at)) + '\u02c8' + say(x.slice(at));
+  }
+  // end of Muddish
   // ---------- Blackwater Oldtongue: its changes from Riverland Oldtongue. Stress is always on the first syllable, so the forms carry no stress mark ----------
   // \u02bc after p, t, k, ch marks a popped consonant (an ejective)
   const BkV = '[iea\u0254ou]', BkS = 'iea\u0254ou', BkC = '(?:(?:t\u0283|d\u0292|ts|t\u026c|k\u02b7|g\u02b7|[ptkbdgf\u03b8szxhmn\u014brlwj\u0283\u0263])\u02bc?)', BkN = BkV + '\u02d0?';
@@ -3729,6 +3820,7 @@
     if (sys === 'lpo') return lpoIpa(w);
     if (sys === 'sto') return stoIpa(w);
     if (sys === 'rvr') return rvrIpa(w);
+    if (sys === 'mdd') return mudIpa(w);
     if (/^(oan|hil|coa|vel|eva|egu|rgu|eta|opo)$/.test(sys)) return oanIpa(w, sys);
     if (sys === 'dot') return dotIpa(w, stress);
     if (sys === 'lva') return lvaIpa(w);
@@ -4180,7 +4272,7 @@
       return r.slice(0, len) + '\u2019' + r.slice(len);
     }
     // names and compounds written with a hyphen keep it where the stored form is already a spelling
-    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|eta|opo|rvr|dot|ppl|lhz|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
+    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|eta|opo|rvr|mdd|dot|ppl|lhz|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
     return one(w, suffix);
   }
   function mapWords(text, fn) {
@@ -4258,6 +4350,7 @@
     if (M.engine === 'lva') return lvaParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'esa') return esaParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'pnt') return pntParadigm(langs, lang, base, cls, gender);
+    if (M.engine === 'vgl' && M.dialect === 'mdd') return typeof base === 'object' ? mudParadigm(lang, base, cls, gender) : null;
     if (M.engine === 'vgl' && M.dialect === 'rvr') return typeof base === 'object' ? rvrParadigm(lang, base, cls, gender) : null;
     if (M.engine === 'vgl' && /^(eta|opo)$/.test(M.dialect)) return typeof base === 'object' ? rivParadigm(lang, base, cls, gender) : null;
     if (M.engine === 'vgl') return vglParadigm(langs, lang, base, cls, gender);
@@ -4390,6 +4483,6 @@ K.finalRaise=(toks)=>{const o=toks.map(cl); const last=o.length-1; const t=o[las
 // e -> ja before r + consonant (ow breaking)
 K.breakR=(toks)=>{const o=[]; toks.forEach((t,i)=>{ const n1=toks[i+1],n2=toks[i+2]; if(isV(t)&&t.v==='e'&&!t.long&&!t.diph&&isC(n1)&&n1.c==='r'&&isC(n2)){ o.push({c:'j'},{v:'a',long:false}); } else o.push(cl(t)); }); return o;};
 })();
-  const api = { vglSay, rvrHow, rvrSteps: (w, h) => { let a = rvrMark(w.toLowerCase(), h); const o = [rvrClean(a)]; VGL_OPS.rvr.forEach(op => o.push(rvrClean(a = VGL[op](a)))); return o; }, finalClusterOk: w => { const m = w.replace(/[-+=]/g, '').match(/[^aeiouy\u00f8\u025b\u0254\u00e6\u0101\u0113\u012b\u014d\u016b\u0233\u0304\u0303]+$/u); return !m || finalOk([...m[0]]); }, tokenize, show, apply, spell, KINDS, syllables, writing, paradigm, hvIpa, astPlural, finalClass, oan };
+  const api = { vglSay, rvrHow, rvrSteps: (w, h, id) => { let a = rvrMark(w.toLowerCase(), h); const o = [rvrClean(a)]; VGL_OPS[id || 'rvr'].forEach(op => o.push(rvrClean(a = VGL[op](a)))); return o; }, finalClusterOk: w => { const m = w.replace(/[-+=]/g, '').match(/[^aeiouy\u00f8\u025b\u0254\u00e6\u0101\u0113\u012b\u014d\u016b\u0233\u0304\u0303]+$/u); return !m || finalOk([...m[0]]); }, tokenize, show, apply, spell, KINDS, syllables, writing, paradigm, hvIpa, astPlural, finalClass, oan };
   if (typeof module !== 'undefined') module.exports = api; else root.SoundEngine = api;
 })(this);
