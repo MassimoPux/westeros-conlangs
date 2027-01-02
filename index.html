@@ -2350,6 +2350,71 @@ details.trsent[open]>summary{margin-bottom:8px}
     } else return null;
     return { slots, forms, frames: [], note, gendered: false, hv: true };
   }
+  // ---------- Classical Rhoynish (rho): its changes from Old Rhoynish, its sound, and every form of a word ----------
+  // inside, one letter stands for one sound: S sh, K kh, G gh, X qh, H the breathed l, R the breathed r, E the throaty catch
+  const RHO_IN = [['qqh', 'XX'], ['kkh', 'KK'], ['ggh', 'GG'], ['ssh', 'SS'], ['sh', 'S'], ['kh', 'K'], ['gh', 'G'], ['qh', 'X'], ['hl', 'H'], ['rh', 'R'], ['\u02bf', 'E'], ["'", '']];
+  const rhoEnc = w => { const s = w.normalize('NFC').toLowerCase(); let o = ''; for (let i = 0; i < s.length;) { const p = RHO_IN.find(x => s.startsWith(x[0], i)); o += p ? p[1] : s[i]; i += p ? p[0].length : 1; } return o; };
+  const RHO_OUT = { S: 'sh', K: 'kh', G: 'gh', X: 'qh', H: 'hl', R: 'rh', E: '\u02bf' };
+  const rhoDec = w => w.replace(/n(?=[gGh])/g, "n'").replace(/([rskgqtdzlm])(?=h)/g, "$1'").replace(/([SKGX])\1/g, (m, c) => RHO_OUT[c][0] + RHO_OUT[c]).replace(/[SKGXHRE]/g, c => RHO_OUT[c]);
+  const RHO_V = 'aeiou\u0101\u0113\u012b\u014d\u016b', RHO_L = { a: '\u0101', e: '\u0113', i: '\u012b', o: '\u014d', u: '\u016b' }, rhoV = c => !!c && RHO_V.includes(c), rhoC = c => !!c && !rhoV(c), rhoT = c => !!c && 'XKGq'.includes(c), rhoLong = c => '\u0101\u0113\u012b\u014d\u016b'.includes(c);
+  const rhoMap = f => w => { let o = ''; for (let i = 0; i < w.length; i++) { const r = f(w[i], i, w); if (Array.isArray(r)) { o += r[0]; i += r[1]; } else o += r; } return o; };
+  const RHO = {
+    ayin: w => w.replace(/([aiu])E/g, (m, v) => RHO_L[v]).replace(/E/g, ''),
+    breath: w => w.replace(/sl/g, 'H').replace(/sr/g, 'R'),
+    oy: w => w.replace(/\u0101(?=[yh])/g, 'o'),
+    glide: rhoMap((c, i, w) => (w[i + 1] === 'y' || w[i + 1] === 'w') && !rhoV(w[i + 2]) && ({ ay: '\u0113', iy: '\u012b', uy: '\u016b', aw: '\u014d' })[c + w[i + 1]] ? [({ ay: '\u0113', iy: '\u012b', uy: '\u016b', aw: '\u014d' })[c + w[i + 1]], 1] : c),
+    rise: rhoMap((c, i, w) => c === '\u0101' && !/[XKGq]/.test(w.slice(0, i)) && !/[rR]/.test(w[i - 1] || '') && !/[rRXKGq]/.test(w[i + 1] || '') ? '\u0113' : c),
+    el: rhoMap((c, i, w) => c === 'a' && w[i + 1] === 'l' && !rhoV(w[i + 2]) ? 'e' : c),
+    fem: w => /at$/.test(w) ? w.slice(0, -2) + (rhoT(w[w.length - 3]) ? 'a' : 'e') : w,
+    drop: w => { for (let i = 2; i < w.length - 2; i++) if (w[i] === 'i' && rhoC(w[i - 1]) && rhoV(w[i - 2]) && rhoC(w[i + 1]) && w[i + 1] !== 'y' && rhoV(w[i + 2])) { w = w.slice(0, i) + w.slice(i + 1); i--; }
+      return rhoMap((c, i, s) => c === 'i' && s[i + 1] === 'y' && rhoC(s[i + 2]) ? ['\u012b', 1] : c)(w); },
+    split: w => { const a = w[w.length - 2], b = w[w.length - 1]; return rhoC(a) && rhoC(b) && a !== b ? w.slice(0, -1) + (b === 'r' ? 'a' : 'i') + b : w; },
+  };
+  KINDS.rho = toks => toks;
+  const RHO_ALL = Object.keys(RHO), rhoCap = (s, w) => s && s[0] !== s[0].toLowerCase() ? w[0].toUpperCase() + w.slice(1) : w;
+  const rhoEach = (w, f) => String(w).normalize('NFC').split(/([ -])/).map(x => !x || x === ' ' || x === '-' ? x : f(x)).join('');
+  const rhoSay = w => rhoEach(w, x => rhoCap(x, rhoDec(RHO_ALL.reduce((a, k) => RHO[k](a), rhoEnc(x)))));
+  function rhoApply(word, rules, opts) {
+    const steps = []; let w = String(word).normalize('NFC').trim(); const parts = w.split(/([ -])/).map(x => /^[ -]?$/.test(x) ? x : { x, a: rhoEnc(x) }), show = () => parts.map(p => p.x ? rhoCap(p.x, rhoDec(p.a)) : p).join('');
+    rules.forEach((r, ri) => {
+      if (!r.engine || opts && opts.after != null && r.date != null && r.date <= opts.after || !RHO[r.engine.op]) return;
+      parts.forEach(p => { if (p.x) p.a = RHO[r.engine.op](p.a); }); const n = show(); if (n !== w) steps.push({ id: r.id, name: r.name, before: w, after: n, ri }); w = n;
+    });
+    return { form: w, plain: w, steps, flags: {}, tokens: [] };
+  }
+  const RHO_IPA = { S: '\u0283', K: 'x', G: '\u0263', X: '\u03c7', H: 'l\u0325', R: 'r\u0325', E: '\u0295', y: 'j', g: '\u0261' };
+  function rhoIpa(word) {
+    if (/[ -]/.test(word)) return word.split(/([ -])/).map(x => x === ' ' ? ' ' : x === '-' ? '' : x ? rhoIpa(x) : '').join('');
+    const w = rhoEnc(word.replace(/-/g, '')), vi = [...w].map((c, i) => rhoV(c) ? i : -1).filter(i => i >= 0), n = vi.length; let at = -1;
+    // a syllable starts with the last consonant before its vowel, or the last two if the second is r or l and a third stands before them
+    const st = vi.map((v, k) => { if (!k) return 0; const p = vi[k - 1]; return v - p === 1 ? v : v - p > 3 && 'rl'.includes(w[v - 1]) ? v - 2 : v - 1; });
+    if (n > 1) {
+      const end = w.slice(vi[n - 1]), pen = w.slice(vi[n - 2], st[n - 1]);
+      const k = end.length > 2 || end.length === 2 && rhoLong(end[0]) ? n - 1 : n === 2 || rhoLong(pen[0]) || pen.length > 1 ? n - 2 : n - 3; at = st[k];
+    }
+    return [...w].map((c, i) => (i === at ? '\u02c8' : '') + (c === 'r' ? (w[i - 1] === 'r' || w[i + 1] === 'r' ? 'r' : '\u027e') : rhoLong(c) ? c.normalize('NFD')[0] + '\u02d0' : RHO_IPA[c] || c)).join('');
+  }
+  // the seven endings serve for owners and for doers
+  const RHO_P = ['I', 'you', 'he', 'she', 'we', 'you (plural)', 'they'], RHO_OWN = ['my', 'your', 'his', 'her', 'our', 'your (plural)', 'their'], RHO_E = ['im', 'as', '', 'u', 'im\u0101', 'as\u0101', '\u016bn'];
+  function rhoParadigm(lang, base, cls) {
+    const e = typeof base === 'object' ? base : { form: base }; if (!e.early || rhoSay(e.early) !== e.form) return null; // a word changed or added by hand has no table
+    const slots = [], forms = {}, put = (group, r, c, f, label, o) => { const id = [group, r, c].filter(Boolean).join('|'); slots.push(Object.assign({ id, group, row: r, col: c, label }, o)); forms[id] = f; }; let note = '';
+    if (cls === 'noun') {
+      const own = (col, b, num) => { put('', 'Plain', col, rhoSay(b), num); RHO_OWN.forEach((p, i) => put('', p, col, rhoSay(b + (i === 2 ? 'i' : RHO_E[i])), `${num}, \u201c${p}\u201d`)); put('', 'Before a describing word', col, rhoSay(b + 'an'), num + ', joined with -an'); };
+      own('One', e.early, 'one'); if (e.woman) own('One woman', e.woman, 'one woman'); if (e.many) own('Several', e.many, 'several');
+      if (/at$/.test(e.early)) note = 'The old -at comes back before an ending.';
+    } else if (cls === 'verb') {
+      const g = e.going; if (!g) return null; const T = [['Done', '', e.early, 'done'], ['Going on', '', g, 'going on'], ['Had done', 'qel ', e.early, 'had done'], ['Was doing', 'qel ', g, 'was doing'], ['Will do', 'dan ', g, 'will do']];
+      T.forEach(([c, pre, b, l]) => { RHO_P.forEach((p, i) => put('Doing it', p, c, pre + rhoSay(b + RHO_E[i]), `${l}, \u201c${p}\u201d`)); });
+      if (e.undergo) [['Done', e.undergo[0], 'was done'], ['Going on', e.undergo[1], 'is being done']].forEach(([c, b, l]) => RHO_P.forEach((p, i) => put('Having it done to one', p, c, rhoSay(b + RHO_E[i]), `${l}, \u201c${p}\u201d`, { fold: true })));
+      put('Commands', 'To one', '', rhoSay(g + 'a'), 'command to one'); put('Commands', 'To several', '', rhoSay(g + 'as\u0101'), 'command to several'); put('Commands', '\u201cDon\u2019t\u201d, to one', '', '\u014dl ' + rhoSay(g + 'as'), 'command not to'); put('Commands', '\u201cMay he \u2026\u201d', '', 'h\u0113n ' + rhoSay(g), 'wish');
+    } else if (cls === 'adj') {
+      const f = rhoSay(e.early + 'at'); put('', 'Masculine', '', e.form, 'masculine'); put('', 'Feminine, and every plural', '', f, 'feminine and plural');
+      [['More than \u2026', e.form + ' qel', f + ' qel'], ['Less than \u2026', e.form + ' dan', f + ' dan'], ['Most', 'n\u012b ' + e.form, 'n\u012b ' + f]].forEach(([r, a, b]) => { put('Comparing', r, 'Masculine', a, r.toLowerCase() + ' masculine'); put('Comparing', r, 'Feminine, plural', b, r.toLowerCase() + ' feminine'); });
+    } else return null;
+    return { slots, forms, frames: [], note, gendered: false, hv: true };
+  }
+  // end of Classical Rhoynish
   // ---------- Lhazareen: its changes from Proto-Plains, its sound, and every form of a word ----------
   // inside, one letter stands for one sound: c t\u0283, J d\u0292, S \u0283, Z \u0292, L \u026c, M \u026e, G \u0263, P T Q K the puffed p t t\u0283 k, D dz, 0 \u0259, 1 \u0268; stressed vowels carry an accent (2 and 3 are stressed 0 and 1)
   const LZ_P = 'aeiou01\u00e4\u00f6\u00fc', LZ_A = '\u00e1\u00e9\u00ed\u00f3\u00fa23\u00e2\u00f4\u00fb', LZ_V = LZ_P + LZ_A, lzUn = c => { const i = LZ_A.indexOf(c); return i < 0 ? c : LZ_P[i]; }, lzSt = c => LZ_A[LZ_P.indexOf(c)] || c;
@@ -4565,6 +4630,7 @@ details.trsent[open]>summary{margin-bottom:8px}
   function apply(word, rules, opts = {}) {
     if (rules.some(r => r.engine && r.engine.kind === 'dot')) return dotApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'lhz')) return lhzApply(word, rules, opts);
+    if (rules.some(r => r.engine && r.engine.kind === 'rho')) return rhoApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'mee')) return meeApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'yun')) return yunApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'lva')) return lvaApply(word, rules, opts);
@@ -4650,6 +4716,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     if (sys === 'mee') return meeIpa(w, stress && stress[w] === 'f');
     if (sys === 'ppl') return pplIpa(w);
     if (sys === 'lhz') return lhzIpa(w, stress);
+    if (sys === 'rho') return rhoIpa(w);
     if (sys === 'pot' || sys === 'epot') {
       // stress on the first full vowel, never on \u0259; the little words are never stressed (in Early Proto-Oldtongue only ka)
       if (sys === 'pot' ? /^(xa|ka|ta|ira|ama|isa|ara)$/.test(w) : w === 'ka') return w;
@@ -5019,11 +5086,11 @@ details.trsent[open]>summary{margin-bottom:8px}
   // long consonants double the first letter (kkh, ggh, ddh, ssh); ch is tch
   const RO_LONG = g => g === 'ch' ? 'tch' : g === 'ch\u02bc' ? 'tch\u02bc' : g[0] + g;
   const RO_DI = ['nng','ng','tth','th','ddh','dh','ssh','sh','zzh','zh','kkh','kh','ggh','gh','tch','ch','qqh','qh','lly','ly','rrh','rh','nnh','nh','mmh','mh'];
-  const RO_HD = { gm: ['hl','hr','hw','hy'], crn: ['hw','hy'], oan: ['hl','hw'], hil: ['hl','hw'] };
+  const RO_HD = { rho: ['hl'], gm: ['hl','hr','hw','hy'], crn: ['hw','hy'], oan: ['hl','hw'], hil: ['hl','hw'] };
   const roCut = (s, di) => { const o = []; for (let i = 0; i < s.length;) { const d = di.find(x => s.startsWith(x, i)); o.push(d || s[i]); i += (d || s[i]).length; } return o; };
   function romanIpa(ipa, sys, hv, acute, seen) {
     // languages with both a rolled and a tapped r write the rolled one rr
-    const trill = /^(dor|dot|ppl|hon)$/.test(sys), s = ipa.normalize('NFD').replace(/c\u0327/g, '\u00e7').replace(/\u0261/g, 'g').replace(/[\u0301\u0302]/g, ''), T = [];
+    const trill = /^(dor|dot|ppl|hon|rho)$/.test(sys), s = ipa.normalize('NFD').replace(/c\u0327/g, '\u00e7').replace(/\u0261/g, 'g').replace(/[\u0301\u0302]/g, ''), T = [];
     let st = false;
     for (let i = 0; i < s.length;) {
       let c = s[i++];
@@ -5094,7 +5161,7 @@ details.trsent[open]>summary{margin-bottom:8px}
       return r.slice(0, len) + '\u2019' + r.slice(len);
     }
     // names and compounds written with a hyphen keep it where the stored form is already a spelling
-    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|eta|opo|rvr|mdd|aql|lak|grn|dot|ppl|lhz|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
+    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|eta|opo|rvr|mdd|aql|lak|grn|dot|ppl|lhz|rho|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
     // Aquilish: v'ent keeps its apostrophe, and a last -n or -m that makes a syllable is written plain
     if (sys === 'aql') return w.split("'").map((x, i) => one(x, suffix || i > 0).replace(/\u0329/g, '')).join("'");
     return one(w, suffix);
@@ -5197,6 +5264,7 @@ details.trsent[open]>summary{margin-bottom:8px}
     if (M.engine === 'dot') return dotParadigm(lang, base, cls, gender);
     if (M.engine === 'ppl') return pplParadigm(lang, base, cls, gender);
     if (M.engine === 'lhz') return lhzParadigm(lang, base, cls, gender);
+    if (M.engine === 'rho') return rhoParadigm(lang, base, cls);
     if (M.engine === 'hv') return cls === 'name' ? hvParadigm(lang, base, 'noun', true) : hvParadigm(lang, base, cls);
     const C = M.classes[cls] || M.classes.other;
     let rules = [];
@@ -5553,7 +5621,7 @@ document.addEventListener('pointerdown',ev=>{const b=ev.target.closest&&ev.targe
  const grab=ev.clientX>=tr.left&&ev.clientX<=tr.right?ev.clientX-tr.left:tr.width/2, go=x=>{s.scrollLeft=(x-br.left-grab)/Math.max(1,br.width-tr.width)*(s.scrollWidth-s.clientWidth);};
  const mv=e=>{e.preventDefault(); go(e.clientX);}, up=()=>{removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',up);}; go(ev.clientX); addEventListener('pointermove',mv,{passive:false}); addEventListener('pointerup',up); addEventListener('pointercancel',up); });
 // the languages of Essos and those they brought to Westeros, on their own scale (c. 7,500 BC to 300 AC; the years before 4,000 BC are drawn shorter)
-const ESSOS=['pes','ogh','lgh','mgh','hv','hwv','roy','lva','wva','nlv','brv','lor','pnt','nrv','qhr','slv','vlt','lys','myr','trs','sbv','mee','ast','yun','oan','hil','eta','rvr','mdd','aql','lak','grn','coa','egu','rgu','opo','nan','eva','san','esa','vel','ppl','dot','lhz'];
+const ESSOS=['pes','ogh','lgh','mgh','hv','hwv','roy','lva','wva','nlv','brv','lor','pnt','nrv','qhr','slv','vlt','lys','myr','trs','sbv','mee','ast','yun','oan','hil','eta','rvr','mdd','aql','lak','grn','coa','egu','rgu','opo','nan','eva','san','esa','vel','ppl','dot','lhz','rho'];
 function dendroEssos(fam){ // fam: {ids, from, to, label} draws only those languages, on an even scale between the two years
  const ord=(fam?fam.ids:ESSOS).map(id=>L[id]).filter(Boolean), row={}, W=900,PADL=20,PADR=30,ROW=46,TOP=26,Y0=-7600,YB=-4000,Y1=330,XB=165;
  const x=y=>fam?PADL+(y-fam.from)/(fam.to-fam.from)*(W-PADR-PADL):y<YB?PADL+(y-Y0)/(YB-Y0)*(XB-PADL):XB+(y-YB)/(Y1-YB)*(W-PADR-XB); ord.forEach((l,i)=>row[l.id]=TOP+i*ROW+14); const H=TOP+ord.length*ROW+44;
@@ -5635,6 +5703,7 @@ KEYS.val={sym:["ā","ē","ī","ō","ū"],short:[["a:","ā"],["e:","ē"],["i:","�
 KEYS.vlb={sym:["θ","ŋ","ē"],short:[["th","θ"],["ng","ŋ"],["kh","x"],["e:","ē"]]};
 KEYS.dot={sym:['’'],short:[]};
 KEYS.lhz={sym:['ä','ö','ü','á','é','í','ó','ú','â','ô','û'],short:[]};
+KEYS.rho={sym:['ā','ē','ī','ō','ū','ʿ'],short:[['a:','ā'],['e:','ē'],['i:','ī'],['o:','ō'],['u:','ū']]};
 KEYS.ppl={sym:['ʃ','ʒ','ɣ','ɬ','ɾ','ə','ɨ'],short:[['sh','ʃ'],['zh','ʒ'],['gh','ɣ'],['lh','ɬ']]};
 KEYS.aql={sym:['ī','ū'],short:[['i:','ī'],['u:','ū']]};
 KEYS.lak={sym:['ī','ā','ō'],short:[['i:','ī'],['a:','ā'],['o:','ō']]};
@@ -5781,7 +5850,7 @@ function overview(){
  <section class="block"><h3>Family tree, by date</h3>${dendroBlock()}
  <p class="ety" style="margin-top:10px">${TREENOTE} The dotted line is the Unknown Western Substrate, a contact language that shaped Proto-Eldwykish without being its parent. The bold dotted line along the bottom is Gerna Mohr, the True Tongue of the children of the forest, which has never changed.${L.hv?' <a href="#hv">High Valyrian</a> and its kin have their own chart below.':''}</p></section>
  ${L.ogh?`<section class="block"><h3>Family tree of Essos, by date</h3>${dendroEssos()}
- <p class="ety" style="margin-top:10px">Ghiscari and Valyrian are distant cousins, which parted c. 7,000 BC. The long lines show descent, and dashed grey branches are planned or lost. The years before 4,000 BC are drawn shorter. The fine purple dots show words passing from one tongue to another: Ghiscari words into the Valyrian of Slaver’s Bay, and Valyrian ones into Royal Common, which is a dialect of the Common Tongue. ${L.oan?'Classical Andalish, the five dialects of 2,500 BC and their descendants stand alone: they are kin to neither. The Andals carried them west over the narrow sea, and the first languages they grew into there are those of the Vale and the Riverlands. ':''}${L.dot?'Dothraki and Lhazareen are sisters, and with their ancestor, Proto-Plains, they stand apart from the other tongues of Essos. No source dates their parting, so its place here is the survey’s own. ':''}On a phone, swipe the chart sideways to see all of it. Tap a name to open its page.</p></section>`:''}
+ <p class="ety" style="margin-top:10px">Ghiscari and Valyrian are distant cousins, which parted c. 7,000 BC. The long lines show descent, and dashed grey branches are planned or lost. The years before 4,000 BC are drawn shorter. The fine purple dots show words passing from one tongue to another: Ghiscari words into the Valyrian of Slaver’s Bay, and Valyrian ones into Royal Common, which is a dialect of the Common Tongue. ${L.oan?'Classical Andalish, the five dialects of 2,500 BC and their descendants stand alone: they are kin to neither. The Andals carried them west over the narrow sea, and the first languages they grew into there are those of the Vale and the Riverlands. ':''}${L.dot?'Dothraki and Lhazareen are sisters, and with their ancestor, Proto-Plains, they stand apart from the other tongues of Essos. No source dates their parting, so its place here is the survey’s own. ':''}${L.rho?'Classical Rhoynish, the speech of Ny Sar on the Rhoyne, stands alone too: its sisters are not described yet. Nymeria carried it to Dorne in 700 BC. ':''}On a phone, swipe the chart sideways to see all of it. Tap a name to open its page.</p></section>`:''}
  ${editStatus()}${tryBox()}${testSummary()}<section class="block"><h3>Words loaded</h3><div class="tbl"><table class="lex"><thead><tr><th>Language</th><th>Entries</th><th class="hide-s">Source</th></tr></thead><tbody>
  ${TREE.map(t=>t.l).filter(l=>counts[l.id]).map(l=>`<tr><td><a href="#${l.id}">${esc(l.name)}</a></td><td class="chg">${counts[l.id]}</td><td class="hide-s ety">${esc(l.sources.join(', '))}</td></tr>`).join('')}
  </tbody></table></div><p class="ety">Proto-Wykish has the 37 words from its document plus 81 worked out by the sound changes (marked auto), and the Unknown Western Substrate only has the words cited as loan sources.</p></section>
@@ -5878,7 +5947,7 @@ function formsOf(e,W=E){
   if(loan?!e.form.startsWith(e.stem):!f||SoundEngine.vglSay(f.form,M.dialect)!==e.form) return [];
   try{const p=SoundEngine.paradigm(L,e.lang,loan?{...e,loan}:{...e,form:f.form},cls,e.gender); return p?[{cls,p}]:[];}catch(x){return [];}
  }
- if(M.engine==='dot'||M.engine==='ppl'||M.engine==='lhz'){const out=[]; for(const c of e.cells?['noun']:[...new Set(e.pos.split('/'))].filter(x=>/^(noun|verb|adj)$/.test(x))){try{const p=SoundEngine.paradigm(L,e.lang,e,c,e.gender); if(p) out.push({cls:c,p});}catch(x){}} return out;}
+ if(M.engine==='dot'||M.engine==='ppl'||M.engine==='lhz'||M.engine==='rho'){const out=[]; for(const c of e.cells?['noun']:[...new Set(e.pos.split('/'))].filter(x=>/^(noun|verb|adj)$/.test(x))){try{const p=SoundEngine.paradigm(L,e.lang,e,c,e.gender); if(p) out.push({cls:c,p});}catch(x){}} return out;}
  let base=stemOf(e);
  if(M.base==='parent'&&!(e.hc&&e.form!==e.hc.base)){const src=e.etymology?.fromId&&W[e.etymology.fromId]; if(!src||src.lang!==lang.parent) return []; base=stemOf(src);}
  if(M.base==='grandparent'){const src=e.etymology?.fromId&&W[e.etymology.fromId]; const g=src?.etymology?.fromId&&W[src.etymology.fromId]; if(!g||src.lang!==lang.parent||g.lang!==L[lang.parent].parent) return []; base=stemOf(g);}
@@ -9044,7 +9113,7 @@ window.addEventListener('hashchange',render);
     const bin=Uint8Array.from(atob(docs.map(d=>d.data().s).join('')),c=>c.charCodeAt(0));
     return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); };
    return Promise.all([part('data',m.data), part('overlay',m.overlay)]); };
-  const fromFiles=async()=>{ const [b,o,...more]=await Promise.all([get('data/conlangs.json?v='+ver,true), get('data/overlay.json?v='+ver).catch(()=>null), ...['data/dothraki.json','data/valic.json','data/mountain.json','data/stormish.json','data/tridentine.json','data/aquiline.json','data/blackwater.json','data/western.json','data/honeywinian.json','data/mandric.json','data/westerlandic.json','data/meereenese.json','data/yunkish.json','data/lowvalyrian.json','data/andalish.json','data/vale.json','data/riverlands.json','data/riverish.json','data/muddish.json','data/aquilish.json','data/lakish.json','data/grennish.json','data/pentoshi.json','data/crannogish.json','data/shorian.json','data/koinewoodish.json','data/dreadish.json','data/bitish.json'].map(u=>get(u+'?v='+ver).catch(()=>null))]); const have=more.filter(Boolean); MORETEXT=have.map(m=>JSON.stringify(m)); return [addMore(b,have),o]; };
+  const fromFiles=async()=>{ const [b,o,...more]=await Promise.all([get('data/conlangs.json?v='+ver,true), get('data/overlay.json?v='+ver).catch(()=>null), ...['data/dothraki.json','data/rhoynish.json','data/valic.json','data/mountain.json','data/stormish.json','data/tridentine.json','data/aquiline.json','data/blackwater.json','data/western.json','data/honeywinian.json','data/mandric.json','data/westerlandic.json','data/meereenese.json','data/yunkish.json','data/lowvalyrian.json','data/andalish.json','data/vale.json','data/riverlands.json','data/riverish.json','data/muddish.json','data/aquilish.json','data/lakish.json','data/grennish.json','data/pentoshi.json','data/crannogish.json','data/shorian.json','data/koinewoodish.json','data/dreadish.json','data/bitish.json'].map(u=>get(u+'?v='+ver).catch(()=>null))]); const have=more.filter(Boolean); MORETEXT=have.map(m=>JSON.stringify(m)); return [addMore(b,have),o]; };
   let base,ov,why='';
   if(inl){ base=JSON.parse(inl.textContent); ov=inlo?JSON.parse(inlo.textContent):null; }
   else { try{ [base,ov]=await within(fromDb(),8000,'stored bundle'); }catch(e1){ why=String(e1&&e1.message||e1); try{ [base,ov]=await fromFiles(); }catch(e2){ throw new Error(why+' / '+(e2&&e2.message||e2)); } } }

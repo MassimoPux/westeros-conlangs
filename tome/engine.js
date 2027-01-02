@@ -1795,6 +1795,71 @@
     } else return null;
     return { slots, forms, frames: [], note, gendered: false, hv: true };
   }
+  // ---------- Classical Rhoynish (rho): its changes from Old Rhoynish, its sound, and every form of a word ----------
+  // inside, one letter stands for one sound: S sh, K kh, G gh, X qh, H the breathed l, R the breathed r, E the throaty catch
+  const RHO_IN = [['qqh', 'XX'], ['kkh', 'KK'], ['ggh', 'GG'], ['ssh', 'SS'], ['sh', 'S'], ['kh', 'K'], ['gh', 'G'], ['qh', 'X'], ['hl', 'H'], ['rh', 'R'], ['\u02bf', 'E'], ["'", '']];
+  const rhoEnc = w => { const s = w.normalize('NFC').toLowerCase(); let o = ''; for (let i = 0; i < s.length;) { const p = RHO_IN.find(x => s.startsWith(x[0], i)); o += p ? p[1] : s[i]; i += p ? p[0].length : 1; } return o; };
+  const RHO_OUT = { S: 'sh', K: 'kh', G: 'gh', X: 'qh', H: 'hl', R: 'rh', E: '\u02bf' };
+  const rhoDec = w => w.replace(/n(?=[gGh])/g, "n'").replace(/([rskgqtdzlm])(?=h)/g, "$1'").replace(/([SKGX])\1/g, (m, c) => RHO_OUT[c][0] + RHO_OUT[c]).replace(/[SKGXHRE]/g, c => RHO_OUT[c]);
+  const RHO_V = 'aeiou\u0101\u0113\u012b\u014d\u016b', RHO_L = { a: '\u0101', e: '\u0113', i: '\u012b', o: '\u014d', u: '\u016b' }, rhoV = c => !!c && RHO_V.includes(c), rhoC = c => !!c && !rhoV(c), rhoT = c => !!c && 'XKGq'.includes(c), rhoLong = c => '\u0101\u0113\u012b\u014d\u016b'.includes(c);
+  const rhoMap = f => w => { let o = ''; for (let i = 0; i < w.length; i++) { const r = f(w[i], i, w); if (Array.isArray(r)) { o += r[0]; i += r[1]; } else o += r; } return o; };
+  const RHO = {
+    ayin: w => w.replace(/([aiu])E/g, (m, v) => RHO_L[v]).replace(/E/g, ''),
+    breath: w => w.replace(/sl/g, 'H').replace(/sr/g, 'R'),
+    oy: w => w.replace(/\u0101(?=[yh])/g, 'o'),
+    glide: rhoMap((c, i, w) => (w[i + 1] === 'y' || w[i + 1] === 'w') && !rhoV(w[i + 2]) && ({ ay: '\u0113', iy: '\u012b', uy: '\u016b', aw: '\u014d' })[c + w[i + 1]] ? [({ ay: '\u0113', iy: '\u012b', uy: '\u016b', aw: '\u014d' })[c + w[i + 1]], 1] : c),
+    rise: rhoMap((c, i, w) => c === '\u0101' && !/[XKGq]/.test(w.slice(0, i)) && !/[rR]/.test(w[i - 1] || '') && !/[rRXKGq]/.test(w[i + 1] || '') ? '\u0113' : c),
+    el: rhoMap((c, i, w) => c === 'a' && w[i + 1] === 'l' && !rhoV(w[i + 2]) ? 'e' : c),
+    fem: w => /at$/.test(w) ? w.slice(0, -2) + (rhoT(w[w.length - 3]) ? 'a' : 'e') : w,
+    drop: w => { for (let i = 2; i < w.length - 2; i++) if (w[i] === 'i' && rhoC(w[i - 1]) && rhoV(w[i - 2]) && rhoC(w[i + 1]) && w[i + 1] !== 'y' && rhoV(w[i + 2])) { w = w.slice(0, i) + w.slice(i + 1); i--; }
+      return rhoMap((c, i, s) => c === 'i' && s[i + 1] === 'y' && rhoC(s[i + 2]) ? ['\u012b', 1] : c)(w); },
+    split: w => { const a = w[w.length - 2], b = w[w.length - 1]; return rhoC(a) && rhoC(b) && a !== b ? w.slice(0, -1) + (b === 'r' ? 'a' : 'i') + b : w; },
+  };
+  KINDS.rho = toks => toks;
+  const RHO_ALL = Object.keys(RHO), rhoCap = (s, w) => s && s[0] !== s[0].toLowerCase() ? w[0].toUpperCase() + w.slice(1) : w;
+  const rhoEach = (w, f) => String(w).normalize('NFC').split(/([ -])/).map(x => !x || x === ' ' || x === '-' ? x : f(x)).join('');
+  const rhoSay = w => rhoEach(w, x => rhoCap(x, rhoDec(RHO_ALL.reduce((a, k) => RHO[k](a), rhoEnc(x)))));
+  function rhoApply(word, rules, opts) {
+    const steps = []; let w = String(word).normalize('NFC').trim(); const parts = w.split(/([ -])/).map(x => /^[ -]?$/.test(x) ? x : { x, a: rhoEnc(x) }), show = () => parts.map(p => p.x ? rhoCap(p.x, rhoDec(p.a)) : p).join('');
+    rules.forEach((r, ri) => {
+      if (!r.engine || opts && opts.after != null && r.date != null && r.date <= opts.after || !RHO[r.engine.op]) return;
+      parts.forEach(p => { if (p.x) p.a = RHO[r.engine.op](p.a); }); const n = show(); if (n !== w) steps.push({ id: r.id, name: r.name, before: w, after: n, ri }); w = n;
+    });
+    return { form: w, plain: w, steps, flags: {}, tokens: [] };
+  }
+  const RHO_IPA = { S: '\u0283', K: 'x', G: '\u0263', X: '\u03c7', H: 'l\u0325', R: 'r\u0325', E: '\u0295', y: 'j', g: '\u0261' };
+  function rhoIpa(word) {
+    if (/[ -]/.test(word)) return word.split(/([ -])/).map(x => x === ' ' ? ' ' : x === '-' ? '' : x ? rhoIpa(x) : '').join('');
+    const w = rhoEnc(word.replace(/-/g, '')), vi = [...w].map((c, i) => rhoV(c) ? i : -1).filter(i => i >= 0), n = vi.length; let at = -1;
+    // a syllable starts with the last consonant before its vowel, or the last two if the second is r or l and a third stands before them
+    const st = vi.map((v, k) => { if (!k) return 0; const p = vi[k - 1]; return v - p === 1 ? v : v - p > 3 && 'rl'.includes(w[v - 1]) ? v - 2 : v - 1; });
+    if (n > 1) {
+      const end = w.slice(vi[n - 1]), pen = w.slice(vi[n - 2], st[n - 1]);
+      const k = end.length > 2 || end.length === 2 && rhoLong(end[0]) ? n - 1 : n === 2 || rhoLong(pen[0]) || pen.length > 1 ? n - 2 : n - 3; at = st[k];
+    }
+    return [...w].map((c, i) => (i === at ? '\u02c8' : '') + (c === 'r' ? (w[i - 1] === 'r' || w[i + 1] === 'r' ? 'r' : '\u027e') : rhoLong(c) ? c.normalize('NFD')[0] + '\u02d0' : RHO_IPA[c] || c)).join('');
+  }
+  // the seven endings serve for owners and for doers
+  const RHO_P = ['I', 'you', 'he', 'she', 'we', 'you (plural)', 'they'], RHO_OWN = ['my', 'your', 'his', 'her', 'our', 'your (plural)', 'their'], RHO_E = ['im', 'as', '', 'u', 'im\u0101', 'as\u0101', '\u016bn'];
+  function rhoParadigm(lang, base, cls) {
+    const e = typeof base === 'object' ? base : { form: base }; if (!e.early || rhoSay(e.early) !== e.form) return null; // a word changed or added by hand has no table
+    const slots = [], forms = {}, put = (group, r, c, f, label, o) => { const id = [group, r, c].filter(Boolean).join('|'); slots.push(Object.assign({ id, group, row: r, col: c, label }, o)); forms[id] = f; }; let note = '';
+    if (cls === 'noun') {
+      const own = (col, b, num) => { put('', 'Plain', col, rhoSay(b), num); RHO_OWN.forEach((p, i) => put('', p, col, rhoSay(b + (i === 2 ? 'i' : RHO_E[i])), `${num}, \u201c${p}\u201d`)); put('', 'Before a describing word', col, rhoSay(b + 'an'), num + ', joined with -an'); };
+      own('One', e.early, 'one'); if (e.woman) own('One woman', e.woman, 'one woman'); if (e.many) own('Several', e.many, 'several');
+      if (/at$/.test(e.early)) note = 'The old -at comes back before an ending.';
+    } else if (cls === 'verb') {
+      const g = e.going; if (!g) return null; const T = [['Done', '', e.early, 'done'], ['Going on', '', g, 'going on'], ['Had done', 'qel ', e.early, 'had done'], ['Was doing', 'qel ', g, 'was doing'], ['Will do', 'dan ', g, 'will do']];
+      T.forEach(([c, pre, b, l]) => { RHO_P.forEach((p, i) => put('Doing it', p, c, pre + rhoSay(b + RHO_E[i]), `${l}, \u201c${p}\u201d`)); });
+      if (e.undergo) [['Done', e.undergo[0], 'was done'], ['Going on', e.undergo[1], 'is being done']].forEach(([c, b, l]) => RHO_P.forEach((p, i) => put('Having it done to one', p, c, rhoSay(b + RHO_E[i]), `${l}, \u201c${p}\u201d`, { fold: true })));
+      put('Commands', 'To one', '', rhoSay(g + 'a'), 'command to one'); put('Commands', 'To several', '', rhoSay(g + 'as\u0101'), 'command to several'); put('Commands', '\u201cDon\u2019t\u201d, to one', '', '\u014dl ' + rhoSay(g + 'as'), 'command not to'); put('Commands', '\u201cMay he \u2026\u201d', '', 'h\u0113n ' + rhoSay(g), 'wish');
+    } else if (cls === 'adj') {
+      const f = rhoSay(e.early + 'at'); put('', 'Masculine', '', e.form, 'masculine'); put('', 'Feminine, and every plural', '', f, 'feminine and plural');
+      [['More than \u2026', e.form + ' qel', f + ' qel'], ['Less than \u2026', e.form + ' dan', f + ' dan'], ['Most', 'n\u012b ' + e.form, 'n\u012b ' + f]].forEach(([r, a, b]) => { put('Comparing', r, 'Masculine', a, r.toLowerCase() + ' masculine'); put('Comparing', r, 'Feminine, plural', b, r.toLowerCase() + ' feminine'); });
+    } else return null;
+    return { slots, forms, frames: [], note, gendered: false, hv: true };
+  }
+  // end of Classical Rhoynish
   // ---------- Lhazareen: its changes from Proto-Plains, its sound, and every form of a word ----------
   // inside, one letter stands for one sound: c t\u0283, J d\u0292, S \u0283, Z \u0292, L \u026c, M \u026e, G \u0263, P T Q K the puffed p t t\u0283 k, D dz, 0 \u0259, 1 \u0268; stressed vowels carry an accent (2 and 3 are stressed 0 and 1)
   const LZ_P = 'aeiou01\u00e4\u00f6\u00fc', LZ_A = '\u00e1\u00e9\u00ed\u00f3\u00fa23\u00e2\u00f4\u00fb', LZ_V = LZ_P + LZ_A, lzUn = c => { const i = LZ_A.indexOf(c); return i < 0 ? c : LZ_P[i]; }, lzSt = c => LZ_A[LZ_P.indexOf(c)] || c;
@@ -4010,6 +4075,7 @@
   function apply(word, rules, opts = {}) {
     if (rules.some(r => r.engine && r.engine.kind === 'dot')) return dotApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'lhz')) return lhzApply(word, rules, opts);
+    if (rules.some(r => r.engine && r.engine.kind === 'rho')) return rhoApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'mee')) return meeApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'yun')) return yunApply(word, rules, opts);
     if (rules.some(r => r.engine && r.engine.kind === 'lva')) return lvaApply(word, rules, opts);
@@ -4095,6 +4161,7 @@
     if (sys === 'mee') return meeIpa(w, stress && stress[w] === 'f');
     if (sys === 'ppl') return pplIpa(w);
     if (sys === 'lhz') return lhzIpa(w, stress);
+    if (sys === 'rho') return rhoIpa(w);
     if (sys === 'pot' || sys === 'epot') {
       // stress on the first full vowel, never on \u0259; the little words are never stressed (in Early Proto-Oldtongue only ka)
       if (sys === 'pot' ? /^(xa|ka|ta|ira|ama|isa|ara)$/.test(w) : w === 'ka') return w;
@@ -4464,11 +4531,11 @@
   // long consonants double the first letter (kkh, ggh, ddh, ssh); ch is tch
   const RO_LONG = g => g === 'ch' ? 'tch' : g === 'ch\u02bc' ? 'tch\u02bc' : g[0] + g;
   const RO_DI = ['nng','ng','tth','th','ddh','dh','ssh','sh','zzh','zh','kkh','kh','ggh','gh','tch','ch','qqh','qh','lly','ly','rrh','rh','nnh','nh','mmh','mh'];
-  const RO_HD = { gm: ['hl','hr','hw','hy'], crn: ['hw','hy'], oan: ['hl','hw'], hil: ['hl','hw'] };
+  const RO_HD = { rho: ['hl'], gm: ['hl','hr','hw','hy'], crn: ['hw','hy'], oan: ['hl','hw'], hil: ['hl','hw'] };
   const roCut = (s, di) => { const o = []; for (let i = 0; i < s.length;) { const d = di.find(x => s.startsWith(x, i)); o.push(d || s[i]); i += (d || s[i]).length; } return o; };
   function romanIpa(ipa, sys, hv, acute, seen) {
     // languages with both a rolled and a tapped r write the rolled one rr
-    const trill = /^(dor|dot|ppl|hon)$/.test(sys), s = ipa.normalize('NFD').replace(/c\u0327/g, '\u00e7').replace(/\u0261/g, 'g').replace(/[\u0301\u0302]/g, ''), T = [];
+    const trill = /^(dor|dot|ppl|hon|rho)$/.test(sys), s = ipa.normalize('NFD').replace(/c\u0327/g, '\u00e7').replace(/\u0261/g, 'g').replace(/[\u0301\u0302]/g, ''), T = [];
     let st = false;
     for (let i = 0; i < s.length;) {
       let c = s[i++];
@@ -4539,7 +4606,7 @@
       return r.slice(0, len) + '\u2019' + r.slice(len);
     }
     // names and compounds written with a hyphen keep it where the stored form is already a spelling
-    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|eta|opo|rvr|mdd|aql|lak|grn|dot|ppl|lhz|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
+    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|eta|opo|rvr|mdd|aql|lak|grn|dot|ppl|lhz|rho|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
     // Aquilish: v'ent keeps its apostrophe, and a last -n or -m that makes a syllable is written plain
     if (sys === 'aql') return w.split("'").map((x, i) => one(x, suffix || i > 0).replace(/\u0329/g, '')).join("'");
     return one(w, suffix);
@@ -4642,6 +4709,7 @@
     if (M.engine === 'dot') return dotParadigm(lang, base, cls, gender);
     if (M.engine === 'ppl') return pplParadigm(lang, base, cls, gender);
     if (M.engine === 'lhz') return lhzParadigm(lang, base, cls, gender);
+    if (M.engine === 'rho') return rhoParadigm(lang, base, cls);
     if (M.engine === 'hv') return cls === 'name' ? hvParadigm(lang, base, 'noun', true) : hvParadigm(lang, base, cls);
     const C = M.classes[cls] || M.classes.other;
     let rules = [];
