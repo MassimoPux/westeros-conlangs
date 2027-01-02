@@ -2995,16 +2995,16 @@
   function vglApply(word, rules, opts) {
     const src = String(word).normalize('NFC').trim(), steps = [];
     if (/ /.test(src)) { const rs = src.split(/ +/).map(x => vglApply(x, rules, opts)); return { form: rs.map(r => r.form).join(' '), plain: rs.map(r => r.plain).join(' '), steps: rs.flatMap(r => r.steps), flags: {}, tokens: [] }; }
-    let a = src.toLowerCase(), w = src;
+    const rv = rules.some(r => r.engine && RVR_OPS[r.engine.op]); let a = src.toLowerCase(), w = src; if (rv) a = rvrMark(a);
     rules.forEach((r, ri) => {
       if (!r.engine || opts && opts.after != null && r.date != null && r.date <= opts.after) return;
-      if (r.engine.kind === 'vgl') a = VGL[r.engine.op] ? VGL[r.engine.op](a) : a; else try { a = show(KINDS[r.engine.kind](tokenize(a), r.engine, {})); } catch (x) {}
-      const n = lvaCap(src, a); if (n !== w) steps.push({ id: r.id, name: r.name, before: w, after: n, ri }); w = n;
+      if (r.engine.kind === 'vgl') a = VGL[r.engine.op] ? VGL[r.engine.op](a) : a; else try { a = show(KINDS[r.engine.kind](tokenize(rv ? rvrClean(a) : a), r.engine, {})); if (rv) a = '|' + rvrFold(a); } catch (x) {}
+      const n = lvaCap(src, rv ? rvrClean(a) : a); if (n !== w) steps.push({ id: r.id, name: r.name, before: w, after: n, ri }); w = n;
     });
     return { form: w, plain: w, steps, flags: {}, tokens: [] };
   }
   // a form of the parent dialect as the daughter says it
-  const vglSay = (w, id) => w.split(' ').map(x => lvaCap(x, VGL_OPS[id].reduce((a, op) => VGL[op](a), x.toLowerCase()))).join(' ');
+  const vglSay = (w, id) => id === 'rvr' ? w.split(' ').map(x => rvrSay(x)).join(' ') : w.split(' ').map(x => lvaCap(x, VGL_OPS[id].reduce((a, op) => VGL[op](a), x.toLowerCase()))).join(' ');
   const VGL_THE = {
     eva: { m: [['vor', 'von', 'vis', 'vu'], ['vi', 'vons', 'vōro', 'vœves']], f: [['va', 'von', 'ves', 'vē'], ['var', 'vons', 'vāro', 'væves']], n: [['ve', 've', 'vis', 'vu'], ['va', 'va', 'vōro', 'vœves']] },
     egu: { m: [['usho', 'ushon', 'yshes'], ['yshe', 'ushos', 'ushōron']], f: [['usha', 'ushan', 'ushes'], ['ushos', 'ushos', 'ushāron']] },
@@ -3096,6 +3096,106 @@
     return T.done(N.verb);
   }
   // end of the Riverlands
+  // ---------- Riverish (rvr), 2,200 BC to 300 AC, from Early Trident Andalish ----------
+  // Inside the changes C = ch, S = sh; "|" follows a verb's unstressed first part, "'" a vowel kept clear in the second half of a compound
+  const RVR_PRE = /^(?:tor|hin|ner|mal|us|ol|al|r\u0153n|ren|mol|\u012bl|re)/, RVR_V = 'aeiou\u00e6\u0153y\u0101\u0113\u012b\u014d\u016b\u01e3\u0233', RVR_S = '\u0101\u0113\u012b\u014d\u016b\u01e3', RVR_L = { a: '\u0101', e: '\u0113', i: '\u012b', o: '\u014d', u: '\u016b' }, RVR_CC = '[bcdfghjklmnprstvwzx\u0263\u014b\u00fe\u00f0CS]';
+  const RVR_VERB = new Set('alhindan allaman aluman hinho\u00f0an hint\u014dvan hinuman malb\u012bran malstr\u00e6nnan maluman mollaman molw\u014dnan nerhindan nerornan nerswelan olpakan oltawan oluman ref\u014dlan r\u0153nho\u00f0an torhindan torho\u00f0an usdr\u00e6kkan ushuman usjaldan'.split(' '));
+  const RVR_CUT = Object.fromEntries('\u012blm|prula \u014dlm|prula lisa|wne lul|hinda hw\u014dn|san hwon|dornor lufh|arna d\u014dn|san grem|\u014dme sam|erwe sel|b\u014dre luf|t\u012bna san|tale grem|awne tal|erwe grem|b\u014dre hwon|t\u0153rnor ch\u012bv|o\u00f0or run|rufor erw|alwor tal|soma b\u014dr|pere l\u014dd|sele r\u016bm|teme glis|gremor tal|welor septa|slera j\u0113m|liwor j\u0101w|ule sp\u0113r|soma sos|\u0153rdor b\u0153m|folor gam|s\u0153ptor gam|duche ant|avor ant|\u00e6mma n\u0101m|gremor'.split(' ').map(x => [x.replace('|', ''), x.indexOf('|')]));
+  const rvrNuc = w => [...w.matchAll(new RegExp(`i[oa]|ie|uo|ei|eu|ou|[${RVR_V}]`, 'g'))].map(m => [m.index, m.index + m[0].length]);
+  const rvrFold = w => w.replace(/ch/g, 'C').replace(/sh/g, 'S');
+  // how: { pre, cut } for a form of a word that has an unstressed first part or is a compound
+  const rvrHow = w => { w = w.toLowerCase(); return { pre: RVR_VERB.has(w) ? w.match(RVR_PRE)[0].length : 0, cut: RVR_CUT[w] || 0 }; };
+  function rvrMark(w0, how) {
+    const h = how || rvrHow(w0), all = rvrFold(w0), p = all.slice(0, h.pre); let w = all.slice(h.pre);
+    if (h.cut) { const n = rvrFold(w0.slice(0, h.cut)).length, i = w.slice(n).search(new RegExp(`[${RVR_V}]`)); if (i >= 0) w = w.slice(0, n + i + 1) + "'" + w.slice(n + i + 1); }
+    return p + '|' + w;
+  }
+  const rvrClean = w => w.replace(/[|']/g, '').replace(/C/g, 'ch').replace(/S/g, 'sh');
+  const rvrOp = (f, g) => x => { const i = x.indexOf('|'), p = x.slice(0, i), w = x.slice(i + 1); return (g ? g(p) : p) + '|' + f(w); };
+  const RVR_IA = { '\u0153': 'o', '\u00e6': 'a', '\u01e3': '\u0101' }, RVR_RE = s => new RegExp(s, 'g');
+  const RVR_OPS = {
+    r_breath: rvrOp(w => w.replace(/h(?=[lw])/g, '')),
+    r_lean: rvrOp(w => w.replace(/([CSj])([\u0153\u00e6\u01e3])/g, (m, a, b) => a + RVR_IA[b]).replace(/[\u0153\u00e6\u01e3]/g, m => 'i' + RVR_IA[m]), p => p.replace(/\u0153/g, 'io')),
+    r_stress: rvrOp(w => { const n = rvrNuc(w); return n.length ? w.slice(0, n[0][1]) + w.slice(n[0][1]).replace(RVR_RE(`[${RVR_S}]`), m => m === '\u01e3' ? '\u00e6' : 'aeiou'['\u0101\u0113\u012b\u014d\u016b'.indexOf(m)]) : w; }),
+    r_er: rvrOp(w => rvrNuc(w).length > 1 ? w.replace(/or$/, 'er') : w),
+    r_th: rvrOp(w => w.replace(/\u00fe/g, 't').replace(/\u00f0/g, 'd').replace(/td/g, 'd')),
+    r_gh: rvrOp(w => w.replace(/n?g/g, m => m === 'g' ? '\u0263' : m), p => p.replace(/g/g, '\u0263')),
+    r_vz: rvrOp(w => w.replace(RVR_RE(`^f(?=[lr${RVR_V}])`), 'v').replace(RVR_RE(`^s(?=[${RVR_V}])`), 'z').replace(RVR_RE(`([${RVR_V}'])([fs])(?=[${RVR_V}])`), (m, a, c) => a + (c === 'f' ? 'v' : 'z'))),
+    r_kh: rvrOp(w => w.replace(RVR_RE(`([${RVR_V}'])([kp])(?=[${RVR_V}])`), (m, a, c) => a + (c === 'k' ? 'x' : 'f'))),
+    r_weak: rvrOp(w => { const n = rvrNuc(w); if (!n.length) return w; const b = n[0][1] + (w[n[0][1]] === "'" ? 1 : 0); return w.slice(0, b) + w.slice(b).replace(RVR_RE(`(i[oa]|[${RVR_V}])('?)`), (m, a, c) => c ? m : 'e'); }, p => p.replace(/io/g, 'e')),
+    r_eu: rvrOp(w => w.replace(/io/g, 'eu').replace(/ia/g, 'ie')),
+    r_break: rvrOp(w => { const n = rvrNuc(w)[0]; return n ? w.slice(0, n[0]) + w.slice(n[0], n[1]).replace('\u0113', 'ie').replace('\u014d', 'uo') + w.slice(n[1]) : w; }),
+    r_open: rvrOp(w => { const n = rvrNuc(w)[0]; return n && n[1] - n[0] === 1 && RVR_L[w[n[0]]] && new RegExp(`^${RVR_CC}[${RVR_V}]`).test(w.slice(n[1])) ? w.slice(0, n[0]) + RVR_L[w[n[0]]] + w.slice(n[1]) : w; }),
+    r_middle: rvrOp(w => {
+      for (let k = 0; k < 2; k++) {
+        const n = rvrNuc(w);
+        for (let i = 0; i + 2 < n.length; i++) {
+          const [a2, b2] = n[i + 1], c = w.slice(n[i][1], a2), d = w.slice(b2, n[i + 2][0]), one = c.length === 1, two = c.length === 2;
+          if (w.slice(a2, b2) !== 'e' || w[b2] === "'" || c.includes("'")) continue;
+          if (one && d.length === 1 && 'lrnmvzsdfbx\u0263CS'.includes(c) && !('mn'.includes(c) && 'lr'.includes(d)) && !'jwh'.includes(d) && !('d\u0263x'.includes(c) && !'dtlrvn'.includes(d)) || two && c[1] === d && 'lrnxs'.includes(c[0]) || two && d === 't' && /^(nd|ld|rd|st|rt)$/.test(c)) {
+            w = (w.slice(0, a2) + w.slice(b2)).replace(/([lrnxs])[dt]t/g, '$1t').replace(/dt/g, 't'); break;
+          }
+        }
+      }
+      return w.replace(/v(?=[tk])/g, 'f').replace(/z(?=[tk])/g, 's');
+    }),
+    r_kht: rvrOp(w => w.replace(/[pfkCx\u0263]t/g, 'xt')),
+    r_melt: rvrOp(w => w.replace(RVR_RE(`([${RVR_V}]'?)d(?=[${RVR_V}])`), '$1j').replace(RVR_RE(`([${RVR_V}]'?)b(?=[${RVR_V}])`), '$1v')),
+    r_ng: rvrOp(w => w.replace(/nd/g, '\u014b').replace(/mb/g, 'm').replace(/ng(?=.)/g, '\u014b')),
+    r_ei: rvrOp(w => w.replace(/\u012b/g, 'ei').replace(/\u016b/g, 'ou'), p => p.replace(/\u012b/g, 'ei')),
+    r_single: rvrOp(w => w.replace(/([bdfgklmnprstvzxCS])\1/g, '$1')),
+    r_last: rvrOp(w => {
+      w = w.replace(/'/g, ''); const n = rvrNuc(w); if (n.length < 2) return w;
+      const [a1, b1] = n[n.length - 2], [a2, b2] = n[n.length - 1], t = w.slice(b2), c = w[a2 - 1], gap = a2 - b1; if (w.slice(a2, b2) !== 'e' || gap !== 1) return w;
+      if ((b1 - a1 === 2 || RVR_S.includes(w[a1])) && /^[st]?$/.test(t)) return t === 's' && 'szSC'.includes(c) || t === 't' && c === 't' ? w : w.slice(0, a2) + t;
+      return t === '' && 'jw'.includes(c) ? w.slice(0, a2) : w;
+    }),
+    r_hard: rvrOp(w => w.replace(/[bd\u0263vz]+(?=[st]?$)/, m => [...m].map(c => 'ptxfs'['bd\u0263vz'.indexOf(c)]).join(''))),
+  };
+  Object.assign(VGL, RVR_OPS); VGL_OPS.rvr = Object.keys(RVR_OPS);
+  // a word, or a form of it, of Early Trident as Riverish says it
+  const rvrSay = (w, how) => w ? lvaCap(w, rvrClean(VGL_OPS.rvr.reduce((a, op) => VGL[op](a), rvrMark(w.toLowerCase(), how)))) : '';
+  // small words that stand on their own have broken off their verbs; the other first parts stay
+  const RVR_OFF = /^(tor|hin|ner|mal|ol|ren|r\u0153n)/, RVR_HAVE = ['\u0263e', '\u0263es', '\u0263et', '\u0263emen', '\u0263et', '\u0263et'];
+  function rvrParadigm(lang, base, cls, gender) {
+    const N = lang.morphology.notes || {}, T = newTable();
+    if (base.table) { base.table.forEach(r => T.put(...r)); return T.done(base.tableNote || ''); }
+    const p = rivParadigm({ morphology: { dialect: 'eta' } }, base.borrowed ? { ...base, loan: true } : base, cls, gender); if (!p) return null;
+    const how = rvrHow(base.form), R = (w, h) => rvrSay(w, h || how), F = k => R(p.forms[k]), low = /^\p{Ll}/u.test(base.form);
+    if (cls === 'noun') {
+      const ver = /^(m|ver)$/.test(base.gender || gender), one = base.only === 'pl' ? '' : F('Nominative|One'), st = String(p.forms['Nominative|One'] || ''), many = base.only === 'sg' || !low ? '' : /^4e?$/.test(base.infl) || ver ? F('Nominative|Many') : R((base.infl === '4n' ? st : st.slice(0, -1)) + 'os');
+      T.put('', 'On its own', 'One', one); T.put('', 'On its own', 'Many', many); if (!low) { if (!one) T.put('', 'On its own', '', F('Nominative|Many')); return T.done(N.name); }
+      const the = (r, a, b) => { if (one) T.put('With \u201cthe\u201d', r, 'One', a + ' ' + one); if (many) T.put('With \u201cthe\u201d', r, 'Many', b + ' ' + many); };
+      the('Doing it', ver ? 'ver' : 've', 've'); the('Done to', ver ? 'ven' : 've', 've'); the('Of it, unfinished or denied', 'ves', 'ves');
+      if (one) [['Doing it', ver ? 'pel' : 'pele'], ['Done to', ver ? 'pelen' : 'pele'], ['Of it, unfinished or denied', 'pels']].forEach(([r, a]) => T.put('With \u201ca\u201d', r, 'One', a + ' ' + one));
+      return T.done(ver ? N.ver : /^4e?$/.test(base.infl) ? N.old : N.ve);
+    }
+    if (base.infl === 'pro') { T.put('', 'Doing it', '', F('Nominative')); T.put('', 'Done to', '', F('Accusative')); return T.done(N.pro); }
+    if (cls === 'adj') {
+      const both = (r, m, n) => { T.put('', r, 'Beside a ver word', F(m)); T.put('', r, 'Beside a ve word, or several', F(n)); };
+      const num = p.forms['One|Nominative|Masculine'] ? 'One' : 'Many'; both('Plain', num + '|Nominative|Masculine', num + '|Nominative|Neuter');
+      [['Greater', 'Greater (-ir-)'], ['Greatest', 'Greatest (-il-)']].forEach(([r, k]) => both(r, 'Comparing|' + k + '|Masculine', 'Comparing|' + k + '|Neuter'));
+      return T.done(N.adj);
+    }
+    const W = ['I', 'you', 'he, she, it', 'we', 'you (plural)', 'they'], row = (g, t, f) => W.forEach((w, i) => T.put(g, t, w, f(i)));
+    if (base.infl === 'be') { row('', 'Present', i => F('Present|' + W[i])); row('', 'Past', i => F('Past|' + W[i])); row('', 'Future', i => R(base.form) + ' ' + RVR_HAVE[i]); return T.done(N.be); }
+    const off = how.pre ? (base.form.match(RVR_OFF) || [''])[0] : '', cut = w => off && w ? w.slice(off.length) : w, tail = off ? ' \u2026 ' + off.replace('\u0153', 'e') : '';
+    const inf = R(base.form), b = base.form.replace(/[^nm]?n$/, ''), P = [R(b + 'a'), F('Present|you'), F('Present|he, she, it'), F('Present|we'), R(b + 'a\u00fe'), R(b + 'a\u00fe')], done = F('Forms that decline|Done|Neuter');
+    row('', 'Present', i => cut(P[i]) + tail); row('', 'Past', i => cut(done) + ' ' + RVR_HAVE[i] + tail); row('', 'Future', i => cut(inf) + ' ' + RVR_HAVE[i] + tail);
+    if (base.old) row('', 'Past, in one word', i => F('Past, in stories|' + W[i]));
+    const X = 'Other forms'; T.put(X, 'Infinitive', '', inf); T.put(X, 'Command', '', cut(F(X + '|Command')) + tail); T.put(X, 'Command to several', '', cut(F(X + '|Command to several')) + tail);
+    T.put(X, 'Done, beside a ver word', '', F('Forms that decline|Done|Masculine')); T.put(X, 'Done, beside a ve word', '', done);
+    if (!base.plain) T.put(X, 'Having it done: he, she, it', '', done + ' tuoft');
+    return T.done(off ? N.off : N.verb);
+  }
+  // the first syllable is stressed, except after an unstressed first part
+  const RVR_KEYS = [...RVR_VERB].map(w => { const r = rvrSay(w), p = rvrClean(VGL_OPS.rvr.reduce((a, op) => VGL[op](a), rvrMark(w)).split('|')[0]); return [p.length, r.slice(0, p.length) + (r.slice(p.length).match(new RegExp(`^[^${RVR_V}]*[${RVR_V}]`)) || [''])[0]]; });
+  function rvrIpa(w) {
+    const x = w.replace(/-/g, ''), k = RVR_KEYS.find(([, s]) => x.startsWith(s)), at = k ? k[0] : 0, n = rvrNuc(x).length;
+    const say = s => s.replace(/(ie|uo|ei|eu|ou)/g, m => m + '\u032f').replace(/[\u0101\u0113\u012b\u014d\u016b]/g, m => 'aeiou'['\u0101\u0113\u012b\u014d\u016b'.indexOf(m)] + '\u02d0').replace(/ch/g, 't\u0283').replace(/sh/g, '\u0283').replace(/\u00fe/g, '\u03b8').replace(/hl/g, 'l\u0325').replace(/hw/g, '\u028d').replace(/g/g, '\u0261');
+    return n < 2 ? say(x) : say(x.slice(0, at)) + '\u02c8' + say(x.slice(at));
+  }
+  // end of Riverish
   // ---------- Blackwater Oldtongue: its changes from Riverland Oldtongue. Stress is always on the first syllable, so the forms carry no stress mark ----------
   // \u02bc after p, t, k, ch marks a popped consonant (an ejective)
   const BkV = '[iea\u0254ou]', BkS = 'iea\u0254ou', BkC = '(?:(?:t\u0283|d\u0292|ts|t\u026c|k\u02b7|g\u02b7|[ptkbdgf\u03b8szxhmn\u014brlwj\u0283\u0263])\u02bc?)', BkN = BkV + '\u02d0?';
@@ -3628,6 +3728,7 @@
     if (sys === 'blk') return blkIpa(w);
     if (sys === 'lpo') return lpoIpa(w);
     if (sys === 'sto') return stoIpa(w);
+    if (sys === 'rvr') return rvrIpa(w);
     if (/^(oan|hil|coa|vel|eva|egu|rgu|eta|opo)$/.test(sys)) return oanIpa(w, sys);
     if (sys === 'dot') return dotIpa(w, stress);
     if (sys === 'lva') return lvaIpa(w);
@@ -4079,7 +4180,7 @@
       return r.slice(0, len) + '\u2019' + r.slice(len);
     }
     // names and compounds written with a hyphen keep it where the stored form is already a spelling
-    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|eta|opo|dot|ppl|lhz|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
+    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|eta|opo|rvr|dot|ppl|lhz|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
     return one(w, suffix);
   }
   function mapWords(text, fn) {
@@ -4157,6 +4258,7 @@
     if (M.engine === 'lva') return lvaParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'esa') return esaParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'pnt') return pntParadigm(langs, lang, base, cls, gender);
+    if (M.engine === 'vgl' && M.dialect === 'rvr') return typeof base === 'object' ? rvrParadigm(lang, base, cls, gender) : null;
     if (M.engine === 'vgl' && /^(eta|opo)$/.test(M.dialect)) return typeof base === 'object' ? rivParadigm(lang, base, cls, gender) : null;
     if (M.engine === 'vgl') return vglParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'ogh') return oghParadigm(lang, base, cls, gender);
@@ -4288,6 +4390,6 @@ K.finalRaise=(toks)=>{const o=toks.map(cl); const last=o.length-1; const t=o[las
 // e -> ja before r + consonant (ow breaking)
 K.breakR=(toks)=>{const o=[]; toks.forEach((t,i)=>{ const n1=toks[i+1],n2=toks[i+2]; if(isV(t)&&t.v==='e'&&!t.long&&!t.diph&&isC(n1)&&n1.c==='r'&&isC(n2)){ o.push({c:'j'},{v:'a',long:false}); } else o.push(cl(t)); }); return o;};
 })();
-  const api = { vglSay, finalClusterOk: w => { const m = w.replace(/[-+=]/g, '').match(/[^aeiouy\u00f8\u025b\u0254\u00e6\u0101\u0113\u012b\u014d\u016b\u0233\u0304\u0303]+$/u); return !m || finalOk([...m[0]]); }, tokenize, show, apply, spell, KINDS, syllables, writing, paradigm, hvIpa, astPlural, finalClass, oan };
+  const api = { vglSay, rvrHow, rvrSteps: (w, h) => { let a = rvrMark(w.toLowerCase(), h); const o = [rvrClean(a)]; VGL_OPS.rvr.forEach(op => o.push(rvrClean(a = VGL[op](a)))); return o; }, finalClusterOk: w => { const m = w.replace(/[-+=]/g, '').match(/[^aeiouy\u00f8\u025b\u0254\u00e6\u0101\u0113\u012b\u014d\u016b\u0233\u0304\u0303]+$/u); return !m || finalOk([...m[0]]); }, tokenize, show, apply, spell, KINDS, syllables, writing, paradigm, hvIpa, astPlural, finalClass, oan };
   if (typeof module !== 'undefined') module.exports = api; else root.SoundEngine = api;
 })(this);
