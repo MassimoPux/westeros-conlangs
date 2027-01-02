@@ -3006,8 +3006,8 @@
   // a form of the parent dialect as the daughter says it
   const vglSay = (w, id) => w.split(' ').map(x => lvaCap(x, VGL_OPS[id].reduce((a, op) => VGL[op](a), x.toLowerCase()))).join(' ');
   const VGL_THE = {
-    eva: { m: [['tor', 'ton', 'tis', 'tu'], ['ti', 'tons', 'tōro', 'toves']], f: [['ta', 'ton', 'tes', 'tē'], ['tar', 'tons', 'tāro', 'taves']], n: [['te', 'te', 'tis', 'tu'], ['ta', 'ta', 'tōro', 'toves']] },
-    egu: { m: [['uno', 'unon', 'unes'], ['une', 'unos', 'unōron']], f: [['una', 'unan', 'unes'], ['unos', 'unos', 'unāron']] },
+    eva: { m: [['vor', 'von', 'vis', 'vu'], ['vi', 'vons', 'vōro', 'vœves']], f: [['va', 'von', 'ves', 'vē'], ['var', 'vons', 'vāro', 'væves']], n: [['ve', 've', 'vis', 'vu'], ['va', 'va', 'vōro', 'vœves']] },
+    egu: { m: [['usho', 'ushon', 'yshes'], ['yshe', 'ushos', 'ushōron']], f: [['usha', 'ushan', 'ushes'], ['ushos', 'ushos', 'ushāron']] },
   };
   // base: the entry, with its stem and class, and form = the word in the parent dialect; a loan has only its own stem
   function vglParadigm(langs, lang, base, cls, gender) {
