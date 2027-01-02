@@ -3069,7 +3069,7 @@
     return { form: w, plain: w, steps, flags: {}, tokens: [] };
   }
   // a form of the parent dialect as the daughter says it
-  const vglSay = (w, id) => id === 'lak' ? w.split(' ').map(x => lakSay(x)).join(' ') : id === 'grn' ? w.split(' ').map(x => grnSay(x)).join(' ') : id === 'aql' ? w.split(' ').map(x => aqSay(x)).join(' ') : id === 'mdd' ? w.split(' ').map(x => mudSay(x)).join(' ') : id === 'rvr' ? w.split(' ').map(x => rvrSay(x)).join(' ') : w.split(' ').map(x => lvaCap(x, VGL_OPS[id].reduce((a, op) => VGL[op](a), x.toLowerCase()))).join(' ');
+  const vglSay = (w, id) => id === 'plh' ? w.split(' ').map(x => pooSay(x)).join(' ') : id === 'lak' ? w.split(' ').map(x => lakSay(x)).join(' ') : id === 'grn' ? w.split(' ').map(x => grnSay(x)).join(' ') : id === 'aql' ? w.split(' ').map(x => aqSay(x)).join(' ') : id === 'mdd' ? w.split(' ').map(x => mudSay(x)).join(' ') : id === 'rvr' ? w.split(' ').map(x => rvrSay(x)).join(' ') : w.split(' ').map(x => lvaCap(x, VGL_OPS[id].reduce((a, op) => VGL[op](a), x.toLowerCase()))).join(' ');
   const VGL_THE = {
     eva: { m: [['vor', 'von', 'vis', 'vu'], ['vi', 'vons', 'vōro', 'vœves']], f: [['va', 'von', 'ves', 'vē'], ['var', 'vons', 'vāro', 'væves']], n: [['ve', 've', 'vis', 'vu'], ['va', 'va', 'vōro', 'vœves']] },
     egu: { m: [['usho', 'ushon', 'yshes'], ['yshe', 'ushos', 'ushōron']], f: [['usha', 'ushan', 'ushes'], ['ushos', 'ushos', 'ushāron']] },
@@ -3616,6 +3616,96 @@
     return n < 2 ? say(x) : say(x.slice(0, at)) + '\u02c8' + say(x.slice(at));
   }
   // end of Lakish
+  // ---------- Poolish (plh), 2,200 BC to 300 AC, from Old Poolish. The stress never moved: inside the changes "|" stands before the stressed vowel, and "'" opens a verb with a first part ----------
+  const POO_V = 'aeiou\u0153\u00e6y\u0101\u0113\u012b\u014d\u016b\u01e3\u0233', POO_L = '\u0101\u0113\u012b\u014d\u016b\u01e3\u0233';
+  const POO_VERB = Object.fromEntries('al|hinden al|lamen al|umen ol|umen ol|tagen ol|pagen mal|umen mal|b\u012bren mal|strannen tur|hinden tur|ho\u00f0en ron|ho\u00f0en re|v\u014dlen ner|hinden ner|swelen ner|ornen hon|umen hon|ho\u00f0en hin|t\u014dven ush|umen us|jallen us|drakken mol|lamen mol|w\u014dnen'.split(' ').map(x => [x.replace('|', ''), x.indexOf('|')]));
+  const pooNuc = w => [...w.matchAll(new RegExp(`uo|ei|ui|oi|[${POO_V}]`, 'g'))].map(m => [m.index, m.index + m[0].length]);
+  const pooStress = w => {
+    const n = pooNuc(w), i = n.findIndex(([a, b]) => b - a === 2 || POO_L.includes(w[a])); if (i >= 0) return i; if (n.length < 3) return 0;
+    const g = w.slice(n[n.length - 2][1], n[n.length - 1][0]); return g.length > 1 && !/^[ptkbdgf\u00fe][lr]$/.test(g) ? n.length - 2 : n.length - 3;
+  };
+  const pooMark = (w0, pre) => { const all = w0.toLowerCase(), p = pre === undefined ? all in POO_VERB : pre, w = rvrFold(all).replace(/[|']/g, ''), n = pooNuc(w), at = n[p ? 1 : pooStress(w)]; return (p ? "'" : '') + (at ? w.slice(0, at[0]) + '|' + w.slice(at[0]) : w); };
+  const pooOp = f => x => {
+    if (x[0] === '|' && !POO_V.includes(x[1])) x = pooMark(rvrClean(x));
+    const p = x[0] === "'", i = x.replace(/'/g, '').indexOf('|'), w = x.replace(/[|']/g, ''), k = i < 0 ? 0 : pooNuc(w).findIndex(n => n[0] === i), r = f(w, Math.max(k, 0), p), at = pooNuc(r)[Math.max(k, 0)];
+    return (p ? "'" : '') + (at ? r.slice(0, at[0]) + '|' + r.slice(at[0]) : r);
+  };
+  const pooMany = w => pooNuc(w).length > 1, POO_END = /^(pt|st|kt|xt|rt|lt|nt|nd|mp|lk|rk|nk|lp|rp|lm|rm|lf|rf|lv|rv|ls|rs|rn|rl|ln|nz|rz|lz|sk|St|rd|ld|rg|lg|rS)$/;
+  const POO_OPS = {
+    h_e: x => pooOp(w => w.replace(/[\u0153\u00e6]/g, 'e').replace(/\u01e3/g, '\u0113').replace(/\u0233/g, '\u012b').replace(/y/g, 'i'))(x[0] === '|' ? pooMark(rvrClean(x)) : x),
+    h_er: pooOp(w => pooMany(w) ? w.replace(/or$/, 'er') : w),
+    h_th: pooOp(w => w.replace(/\u00fe/g, 't').replace(/\u00f0/g, 'd').replace(/td/g, 'd').replace(/tt$/, 't')),
+    h_uo: pooOp(w => w.replace(/\u014d/g, 'uo')),
+    h_o: pooOp(w => w.replace(/\u0101/g, '\u014d')),
+    h_weak: pooOp((w, k) => { const n = pooNuc(w)[k]; return n ? w.slice(0, n[1]) + w.slice(n[1]).replace(/[aiou]/g, 'e') : w; }),
+    h_knock: pooOp(w => pooMany(w) ? w.replace(new RegExp(`([${POO_V}])([lmnr])\\2?er$`), (m, v, c) => v + { l: 'lder', m: 'mber', n: 'nder', r: 'rder' }[c]) : w),
+    h_kht: pooOp(w => w.replace(/pt/g, 'xt')),
+    h_open: pooOp((w, k) => { const n = pooNuc(w)[k]; return n && n[1] - n[0] === 1 && 'aeiou'.includes(w[n[0]]) && new RegExp(`^[^${POO_V}][${POO_V}]`).test(w.slice(n[1])) ? w.slice(0, n[0]) + { a: '\u0101', e: '\u0113', i: '\u0113', o: '\u014d', u: '\u014d' }[w[n[0]]] + w.slice(n[1]) : w; }),
+    h_drop: pooOp((w, k) => {
+      for (let t = 0; t < 3; t++) {
+        const n = pooNuc(w); let hit = false;
+        for (let i = k + 1; i < n.length && !hit; i++) {
+          const [a, b] = n[i], c = w.slice(n[i - 1][1], a), d = i + 1 < n.length ? w.slice(b, n[i + 1][0]) : null; if (w[a] !== 'e' || b - a > 1) continue;
+          if (d === null ? b === w.length && (c.length === 1 || c.length === 2 && (c[0] === c[1] || POO_END.test(c))) : c.length === 1 && d.length === 1 && 'lrnmvzsdgfSCkt'.includes(c) && 'dtnlrm'.includes(d) && !('dtgk'.includes(c) && 'lrmn'.includes(d)) && !('mn'.includes(c) && 'lr'.includes(d)) && !('dt'.includes(c) && 'dt'.includes(d))) { w = w.slice(0, a) + w.slice(b); hit = true; }
+        }
+        if (!hit) break;
+      }
+      return w.replace(/([ptkfsSCx])d/g, '$1t').replace(/g(?=t)/g, 'x');
+    }),
+    h_gh: pooOp(w => w.replace(/(n?)gg?/g, (m, n) => n ? m : '\u0263').replace(/\u0263[dt]/g, 'xt')),
+    h_ei: pooOp(w => w.replace(/\u012b/g, 'ei').replace(/\u016b/g, 'ui')),
+    h_u: pooOp(w => w.replace(/uo/g, '\u016b')),
+    h_ae: pooOp(w => w.replace(/\u0101/g, '\u01e3')),
+    h_oi: pooOp(w => w.replace(/ei/g, 'oi')),
+    h_single: pooOp(w => w.replace(/([^aeiou])\1/g, '$1')),
+    h_first: pooOp(w => w.replace(/^[vz\u0263]/, m => ({ v: 'f', z: 's' })[m] || 'x')),
+    h_hard: pooOp(w => w.replace(/[bd\u0263vz]+$/, m => [...m].map(c => 'ptxfs'['bd\u0263vz'.indexOf(c)]).join(''))),
+    h_n: pooOp(w => pooMany(w) ? w.replace(/en$/, 'e') : w),
+    h_before: pooOp((w, k, p) => { if (!k || p) return w; const at = pooNuc(w)[k]; return w.slice(0, at[0]).replace(new RegExp(`uo|ei|ui|oi|[${POO_V}]`, 'g'), m => 'aiou'.includes(m) ? 'e' : m) + w.slice(at[0]); }),
+  };
+  Object.assign(VGL, POO_OPS); VGL_OPS.plh = Object.keys(POO_OPS);
+  const pooRun = (w, pre, ops) => rvrClean((ops || VGL_OPS.plh).reduce((a, op) => VGL[op](a), pooMark(w, pre))), pooSay = (w, pre) => w ? lvaCap(w, pooRun(w, pre)) : '';
+  const pooSteps = (w, pre) => { let a = pooMark(w, pre); const o = [rvrClean(a)]; VGL_OPS.plh.forEach(op => o.push(rvrClean(a = VGL[op](a)))); return o; };
+  // the swap: “the” is sher beside -er and she beside everything else
+  const pooThe = w => (/er$/.test(w) ? 'sher ' : 'she ') + w;
+  function pooParadigm(lang, base, cls, gender) {
+    const N = lang.morphology.notes || {}, T = newTable();
+    if (base.table) { base.table.forEach(r => T.put(...r)); return T.done(base.tableNote || ''); }
+    const g0 = { sher: 'm', she: 'f' }[base.gender || gender] || base.gender || gender, b0 = { ...base, gender: base.old || g0 };
+    const p = rivParadigm({ morphology: { dialect: 'opo' } }, base.borrowed ? { ...b0, loan: true } : b0, cls, b0.gender); if (!p) return null;
+    const pre = base.form.toLowerCase() in POO_VERB, R = w => pooSay(w, pre || undefined), F = k => p.forms[k] ? R(p.forms[k]) : '', one = R(base.form);
+    if (cls === 'noun') {
+      if (!/^\p{Ll}/u.test(base.form)) { T.put('', 'On its own', '', one); return T.done(N.name); }
+      const many = base.only === 'sg' ? '' : F('Nominative|Many'), put = (r, f) => { if (base.only !== 'pl') T.put('', r, 'One', f(one)); if (many) T.put('', r, 'Many', f(many)); };
+      put('Plain', x => x); put('With \u201cthe\u201d', pooThe); if (base.only !== 'pl') T.put('', 'With \u201ca\u201d', 'One', 'pel ' + one);
+      return T.done(N.noun);
+    }
+    if (base.infl === 'pro') { T.put('', 'Doing it', '', F('Nominative') || one); T.put('', 'Done to', '', F('Accusative')); return T.done(N.pro); }
+    if (cls === 'adj') {
+      const row = (r, k) => [['he-words', 'Masculine'], ['she-words', 'Feminine']].forEach(([c, g]) => T.put('', r, c, F(k + '|' + g)));
+      row('One', 'One|Nominative'); row('Many', 'Many|Nominative'); row('Greater', 'Comparing|Greater (-ir-)'); row('Greatest', 'Comparing|Greatest (-il-)'); if (F('Adverb|How')) T.put('', 'How', 'he-words', F('Adverb|How'));
+      return T.done(N.adj);
+    }
+    const W = ['I', 'you', 'he, she, it', 'we', 'you (plural)', 'they'], three = (a, b, c) => [a, b, c, c, c, c], row = (t, f) => W.forEach((w, i) => T.put('', t, w, f[i])), GO = three('\u014dm', '\u014dmes', '\u014dmet'), X = 'Other forms';
+    if (base.infl === 'be') { row('Now', three(F('Present|I'), F('Present|you'), F('Present|he, she, it'))); row('Past', [F('Past|I'), F('Past|you'), ...Array(4).fill(F('Past|I'))]); row('To come', GO.map(x => x + ' ' + one)); return T.done(N.be); }
+    const st = base.form.slice(0, -2), now = three(R(st + 'e'), R(st + 'es'), R(st + 'e\u00fe')), was = R(st + 'a\u00f0en');
+    row('Now', now); row('Past', [was, R(st + 'a\u00f0es'), was, was, was, was]); row('To come', GO.map(x => x + ' ' + one));
+    if (!base.plain) { T.put('', 'Having it done to one', 'I', 'ter ' + now[2]); }
+    T.put(X, 'Infinitive', '', one); T.put(X, 'Command', '', now[0]); T.put(X, 'Done, of a he-word', '', R(st + 'e\u00f0or')); T.put(X, 'Done, of a she-word', '', R(st + 'e\u00f0a'));
+    return T.done(N.verb);
+  }
+  const POO_KEYS = Object.entries(POO_VERB).map(([w, i]) => { const r = pooSay(w); return [r.slice(0, i), (r.match(new RegExp(`^.{${i}}[^${POO_V}]*(?:oi|ui|[${POO_V}])`)) || [r])[0]]; });
+  function pooIpa(w) {
+    const x = w.replace(/-/g, ''), k = POO_KEYS.find(([, s]) => x.startsWith(s)), n = pooNuc(x);
+    const say = s => s.replace(/(oi|ui)/g, m => m + '\u032f').replace(/[\u0101\u0113\u012b\u014d\u016b\u01e3]/g, m => MUD_S[m] + '\u02d0').replace(/([bdfgklmnprstvzjwx])\1/g, '$1\u02d0').replace(/ch/g, 't\u0283').replace(/sh/g, '\u0283').replace(/\u00fe/g, '\u03b8').replace(/g/g, '\u0261');
+    if (n.length < 2) return say(x);
+    let i = k ? 1 : n.findIndex(([a, b]) => b - a === 2 || POO_L.includes(x[a])); if (i < 0) i = n.findIndex(([a]) => 'aiou'.includes(x[a])); if (i < 0) i = 0;
+    if (!i) return '\u02c8' + say(x);
+    // the syllable takes one consonant, or two that can begin a word
+    const from = k ? k[0].length : (() => { const a = n[i - 1][1], c = x.slice(a, n[i][0]), m = c.match(/(?:[ptkbdfx\u0263][lr]|s[tp]r?|sh|ch|[^aeiou])$/); return n[i][0] - (m ? m[0].length : 0); })();
+    return say(x.slice(0, from)) + '\u02c8' + say(x.slice(from));
+  }
+  // end of Poolish
   // ---------- Blackwater Oldtongue: its changes from Riverland Oldtongue. Stress is always on the first syllable, so the forms carry no stress mark ----------
   // \u02bc after p, t, k, ch marks a popped consonant (an ejective)
   const BkV = '[iea\u0254ou]', BkS = 'iea\u0254ou', BkC = '(?:(?:t\u0283|d\u0292|ts|t\u026c|k\u02b7|g\u02b7|[ptkbdgf\u03b8szxhmn\u014brlwj\u0283\u0263])\u02bc?)', BkN = BkV + '\u02d0?';
@@ -4154,6 +4244,7 @@
     if (sys === 'aql') return aqIpa(w);
     if (sys === 'grn') return grnIpa(w);
     if (sys === 'lak') return lakIpa(w);
+    if (sys === 'plh') return pooIpa(w);
     if (/^(oan|hil|coa|vel|eva|egu|rgu|eta|opo)$/.test(sys)) return oanIpa(w, sys);
     if (sys === 'dot') return dotIpa(w, stress);
     if (sys === 'lva') return lvaIpa(w);
@@ -4606,7 +4697,7 @@
       return r.slice(0, len) + '\u2019' + r.slice(len);
     }
     // names and compounds written with a hyphen keep it where the stored form is already a spelling
-    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|eta|opo|rvr|mdd|aql|lak|grn|dot|ppl|lhz|rho|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
+    if (/-/.test(w) && /^(gm|hv|ast|yun|mee|ogh|oan|hil|coa|vel|eva|egu|rgu|eta|opo|rvr|mdd|aql|lak|grn|plh|dot|ppl|lhz|rho|lva|esa|pnt|man|wes)$/.test(sys)) return w.split('-').map((x, i) => one(x, suffix || i > 0)).join('-');
     // Aquilish: v'ent keeps its apostrophe, and a last -n or -m that makes a syllable is written plain
     if (sys === 'aql') return w.split("'").map((x, i) => one(x, suffix || i > 0).replace(/\u0329/g, '')).join("'");
     return one(w, suffix);
@@ -4686,6 +4777,7 @@
     if (M.engine === 'lva') return lvaParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'esa') return esaParadigm(langs, lang, base, cls, gender);
     if (M.engine === 'pnt') return pntParadigm(langs, lang, base, cls, gender);
+    if (M.engine === 'vgl' && M.dialect === 'plh') return typeof base === 'object' ? pooParadigm(lang, base, cls, gender) : null;
     if (M.engine === 'vgl' && M.dialect === 'lak') return typeof base === 'object' ? lakParadigm(lang, base, cls, gender) : null;
     if (M.engine === 'vgl' && M.dialect === 'grn') return typeof base === 'object' ? grnParadigm(lang, base, cls, gender) : null;
     if (M.engine === 'vgl' && M.dialect === 'aql') return typeof base === 'object' ? aqParadigm(lang, base, cls, gender) : null;
@@ -4823,6 +4915,6 @@ K.finalRaise=(toks)=>{const o=toks.map(cl); const last=o.length-1; const t=o[las
 // e -> ja before r + consonant (ow breaking)
 K.breakR=(toks)=>{const o=[]; toks.forEach((t,i)=>{ const n1=toks[i+1],n2=toks[i+2]; if(isV(t)&&t.v==='e'&&!t.long&&!t.diph&&isC(n1)&&n1.c==='r'&&isC(n2)){ o.push({c:'j'},{v:'a',long:false}); } else o.push(cl(t)); }); return o;};
 })();
-  const api = { vglSay, lakFond, rvrHow, rvrSteps: (w, h, id) => { let a = rvrMark(w.toLowerCase(), h); const o = [rvrClean(a)]; VGL_OPS[id || 'rvr'].forEach(op => o.push(rvrClean(a = VGL[op](a)))); return o; }, finalClusterOk: w => { const m = w.replace(/[-+=]/g, '').match(/[^aeiouy\u00f8\u025b\u0254\u00e6\u0101\u0113\u012b\u014d\u016b\u0233\u0304\u0303]+$/u); return !m || finalOk([...m[0]]); }, tokenize, show, apply, spell, KINDS, syllables, writing, paradigm, hvIpa, astPlural, finalClass, oan };
+  const api = { vglSay, pooSteps, lakFond, rvrHow, rvrSteps: (w, h, id) => { let a = rvrMark(w.toLowerCase(), h); const o = [rvrClean(a)]; VGL_OPS[id || 'rvr'].forEach(op => o.push(rvrClean(a = VGL[op](a)))); return o; }, finalClusterOk: w => { const m = w.replace(/[-+=]/g, '').match(/[^aeiouy\u00f8\u025b\u0254\u00e6\u0101\u0113\u012b\u014d\u016b\u0233\u0304\u0303]+$/u); return !m || finalOk([...m[0]]); }, tokenize, show, apply, spell, KINDS, syllables, writing, paradigm, hvIpa, astPlural, finalClass, oan };
   if (typeof module !== 'undefined') module.exports = api; else root.SoundEngine = api;
 })(this);
